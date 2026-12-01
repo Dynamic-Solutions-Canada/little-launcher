@@ -4,5 +4,5 @@
   "webFullscreen.maximizeLauncher": "最大化启动器（保持内容全屏）",
   "webFullscreen.restoreLauncherSize": "还原启动器大小（保持内容全屏）",
   "webFullscreen.exitButton": "退出全屏",
-  "webFullscreen.exitWithEscape": "退出全屏内容（Esc）"
+  "webFullscreen.exitWithEscape": "退出内容全屏（Esc）"
 }

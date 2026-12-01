@@ -54,7 +54,7 @@
   "sync.message.waitingForSignIn": "Warten auf die Anmeldung bei {{provider}} in deinem Browser…",
   "sync.message.signInFailed": "Anmeldung fehlgeschlagen: {{error}}",
   "sync.message.webDavForgotten": "WebDAV-Passwort auf diesem PC vergessen. URL und Benutzername bleiben erhalten.",
-  "sync.message.signedOut": "Auf diesem PC von {{provider}} abgemeldet. Entziehe der App in den Kontoeinstellungen von {{provider}} den Zugriff, um sie überall zu entfernen.",
+  "sync.message.signedOut": "Auf diesem PC von {{provider}} abgemeldet. Entziehe der App in den Kontoeinstellungen von {{provider}} den Zugriff, um die Anmeldung überall zu entfernen.",
   "sync.message.webDavEnterPassword": "Gib zuerst das WebDAV-Passwort ein.",
   "sync.message.webDavChecking": "WebDAV-Server wird geprüft…",
   "sync.message.jsonFiles": "JSON-Dateien",

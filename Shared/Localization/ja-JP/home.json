@@ -5,7 +5,7 @@
   "home.buildType.portable": "（ポータブル）",
   "home.update.message": "新しいバージョン（{{latest}}）を利用できます。現在のバージョンは {{current}} です。",
   "home.whatsNew.title": "新機能: Web ランチャー",
-  "home.whatsNew.message": "ランチャーで、ショートカットの一覧の代わりに Web ページを開けるようになりました。Home Assistant のダッシュボードや Web メールなど、どのサイトもトレイアイコンから直接開けます。ログイン状態は保持され、閉じている間はリソースを使いません。",
+  "home.whatsNew.message": "ランチャーで、ショートカットの一覧の代わりに Web ページを開けるようになりました。Home Assistant のダッシュボードや Web メールなど、どのサイトもトレイアイコンから直接開けます。サインイン状態は保持され、閉じている間はリソースを使いません。",
   "home.whatsNew.action": "設定する",
   "home.launchersCard.description": "ランチャーとショートカットを管理",
   "home.syncCard.description": "OneDrive、Google Drive、ネットワーク共有、SFTP",

@@ -4,7 +4,7 @@
   "linuxUpdates.install": "インストールして再起動",
   "linuxUpdates.discard": "ダウンロードを破棄",
   "linuxUpdates.automatic": "更新を自動的に確認",
-  "linuxUpdates.notice": "書き込み可能な AppImage を実行している場合は、自動更新を利用できます。ダウンロードはインストール前に検証されます。設定とブラウザーのログイン情報は既存のフォルダーに残ります。",
+  "linuxUpdates.notice": "書き込み可能な AppImage を実行している場合は、自動更新を利用できます。ダウンロードはインストール前に検証されます。設定とブラウザーのサインイン情報は既存のフォルダーに残ります。",
   "linuxUpdates.status.idle": "新しい Linux AppImage があるか確認します。",
   "linuxUpdates.status.preferenceNotSaved": "自動更新の設定を保存できませんでした。",
   "linuxUpdates.status.downloading": "AppImage をダウンロードして検証中…",

@@ -9,7 +9,7 @@
   "web.minimize": "最小化",
   "web.maximize": "最大化",
   "web.restoreSize": "还原大小",
-  "web.exitFullscreen": "退出全屏内容",
+  "web.exitFullscreen": "退出内容全屏",
   "web.showAddressBar": "显示地址栏",
   "web.hideAddressBar": "隐藏地址栏",
   "web.addToBookmarks": "添加到书签",

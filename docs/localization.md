@@ -47,11 +47,22 @@ Area files prefixed `linux` (for example `linuxUpdates.json`) hold Linux-only co
 | `pt-BR` | AI-drafted | AI-drafted | None yet |
 | `ja-JP` | AI-drafted | AI-drafted | None yet |
 
-Update the row when a review happens. The Store listing is `store-assets/microsoft/listings.json`; see [its companion](../store-assets/microsoft/listings.md).
+Fixes from an AI review of every catalog (2026-12-01) have been applied; that pass is not a native-speaker review, so every row above stays AI-drafted. Update the row when a review happens. The Store listing is `store-assets/microsoft/listings.json`; see [its companion](../store-assets/microsoft/listings.md).
 
 ### Product terms
 
 Listing text and interface text use the same word for each of these, taken from the catalogs: launcher (`es-ES` lanzador, `fr-FR` lanceur, `de-DE` Launcher, `zh-CN` 启动器, `pt-BR` inicializador, `ja-JP` ランチャー), flyout (`es-ES` ventana emergente, `fr-FR` panneau, `de-DE` Flyout, `zh-CN` 浮出窗口, `pt-BR` painel suspenso, `ja-JP` フライアウト), and the view modes, shortcuts and Cloud Sync labels as the `launcherSettings` and `sync` areas name them. Product and service names stay in English.
+
+The family-wide terms of the app standards (LOC-15) win over any choice here:
+
+| English | Catalog | Term | Note |
+| --- | --- | --- | --- |
+| Settings | `es-ES` | Configuración | Windows' word; not "Ajustes" |
+| Sign in, sign-in, sign out | `ja-JP` | サインイン, サインアウト | Not ログイン or ログアウト. A saved website login (password) stays ログイン情報, and a sign-in to the desktop session (`Login startup`) stays ログイン |
+| Email | `fr-FR` | courriel | The French catalog also serves fr-CA |
+| Tray (notification area) | `de-DE` | Infobereich | "Symbol im Infobereich" for a tray icon, on Windows and Linux alike; "Taskleiste" is only the taskbar |
+
+Within this app, the French tray icon is "icône dans la zone de notification" (or "icône de la zone de notification"), never "icône de notification", which reads as a notification's own icon. In German, a position after an item or group is "hinter", not "nach", which reads as a destination.
 
 ## Windows
 

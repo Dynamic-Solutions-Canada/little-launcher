@@ -14,7 +14,7 @@
   "sharing.verify.fileUnreadable": "ファイルは存在しますが、解析できませんでした。",
   "sharing.sftp.fileNotFound": "リモートサーバー上に共有ランチャーのファイルが見つかりません。",
   "sharing.sftp.hostNotConfigured": "この共有ランチャーには SFTP ホストが設定されていません。",
-  "sharing.oneDrive.signInFirst": "先に OneDrive にログインしてください。",
+  "sharing.oneDrive.signInFirst": "先に OneDrive にサインインしてください。",
   "sharing.oneDrive.consentMissing": "OneDrive の共有権限がまだ許可されていません。",
   "sharing.oneDrive.published": "OneDrive に公開しました。",
   "sharing.oneDrive.noShareLink": "OneDrive から共有リンクが返されませんでした。",

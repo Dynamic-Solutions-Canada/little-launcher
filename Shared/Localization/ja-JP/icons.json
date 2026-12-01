@@ -41,7 +41,7 @@
   "icons.pageIcon.retryAccessibleName": "ページのアイコンの自動取得を再試行",
   "icons.pageIcon.missing": "保存されたページのアイコンはありません。再試行してページを確認してください。",
   "icons.pageIcon.loading": "ページのアイコンを読み込み中…",
-  "icons.pageIcon.retryFailed": "ページのアイコンを取得できませんでした。このランチャーを開き、必要に応じてログインしてから再試行してください。保存済みのアイコンは変更されていません。",
+  "icons.pageIcon.retryFailed": "ページのアイコンを取得できませんでした。このランチャーを開き、必要に応じてサインインしてから再試行してください。保存済みのアイコンは変更されていません。",
   "icons.pageIcon.ready": "ページのアイコンを取得しました。使用するには確定してください。",
   "icons.pageIcon.savedPreview": "保存済みのページのアイコン",
   "icons.pageIcon.addressChanged": "ランチャーのアドレスまたは種類が変更されました。現在のページのアイコンを選ぶには、アイコンの選択画面を開き直してください。",

@@ -4,7 +4,7 @@
   "taskbarPin.checking": "Comprobando el anclaje en la barra de tareas…",
   "taskbarPin.alreadyPinned": "Anclado a la barra de tareas.",
   "taskbarPin.changedHint": "Desancla y vuelve a anclar para aplicar estos cambios.",
-  "taskbarPin.detailsUnknown": "Anclado a la barra de tareas. Desáncalo antes de volver a anclarlo.",
+  "taskbarPin.detailsUnknown": "Anclado a la barra de tareas. Desánclalo antes de volver a anclarlo.",
   "taskbarPin.pin": "Anclar a la barra de tareas",
   "taskbarPin.pinAgain": "Volver a anclar",
   "taskbarPin.pinned": "Anclado",
