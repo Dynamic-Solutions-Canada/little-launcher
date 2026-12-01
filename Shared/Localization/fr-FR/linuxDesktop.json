@@ -1,6 +1,6 @@
 {
   "linuxDesktop.title": "Intégration au bureau",
-  "linuxDesktop.placement.title": "Ouvrir les lanceurs à côté de leur icône de notification",
+  "linuxDesktop.placement.title": "Ouvrir les lanceurs à côté de leur icône dans la zone de notification",
   "linuxDesktop.placement.description": "Garder les fenêtres des lanceurs à côté de l’icône sur laquelle vous cliquez, plutôt que de les ouvrir au milieu de l’écran.",
   "linuxDesktop.enable": "Activer le positionnement près de la zone de notification",
   "linuxDesktop.update": "Mettre à jour le positionnement près de la zone de notification",

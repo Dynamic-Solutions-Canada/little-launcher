@@ -16,7 +16,7 @@
   "webExtensions.installed": "{{extension}} está instalada y en ejecución en este lanzador.",
   "webExtensions.notLoaded": "{{extension}} aún no está cargada en este lanzador. Vuelve a abrirlo e inténtalo de nuevo.",
   "webExtensions.packageFailed": "No se pudo preparar el paquete de la extensión. Se conservaron las extensiones y los inicios de sesión existentes.",
-  "webExtensions.profilesIntro": "Cada perfil de navegador tiene su propia configuración de extensiones e inicios de sesión. Los lanzadores que usan el mismo perfil la comparten.",
+  "webExtensions.profilesIntro": "Cada perfil de navegador tiene su propia configuración de extensiones e inicios de sesión. Los lanzadores que usan el mismo perfil los comparten.",
   "webExtensions.profile.shared": "Perfil de navegador compartido",
   "webExtensions.profile.private": "Perfil de navegador privado",
   "webExtensions.profile.entry": "{{launcher}} · {{profile}}",

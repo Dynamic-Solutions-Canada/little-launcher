@@ -13,9 +13,9 @@
   "system.animations.description": "Launcher-Flyouts wie das Startmenü ein- und ausgleiten lassen",
   "system.startMenu.title": "Startmenü-Verknüpfungen",
   "system.startMenu.description": "Web-Launcher im Startmenü auflisten, damit sie über die Startsuche und Tools wie die PowerToys-Befehlspalette geöffnet werden können",
-  "system.trayNote": "Tray-Symbol und launcherspezifische Einstellungen werden auf der Seite „Launcher“ verwaltet.",
+  "system.trayNote": "Das Symbol im Infobereich und launcherspezifische Einstellungen werden auf der Seite „Launcher“ verwaltet.",
   "system.startup.title": "Bei Anmeldung starten",
-  "system.startup.description": "Minimiert im Tray starten",
+  "system.startup.description": "Minimiert im Infobereich starten",
   "system.extensions.section": "Browsererweiterungen",
   "system.extensions.title": "Erweiterungen",
   "system.extensions.description": "Laufen in jedem Web-Launcher. Installiere sie in einem Launcher aus dem Chrome Web Store oder füge hier einen entpackten Ordner hinzu",
@@ -40,7 +40,7 @@
   "system.backup.suggestedFileName": "Little Launcher Einstellungen {{timestamp}}",
   "system.theme.description": "Desktop-Darstellung verwenden oder Hell bzw. Dunkel wählen",
   "system.launcherAppearance.title": "Launcher-Darstellung",
-  "system.launcherAppearance.description": "Tray-Symbol, Layout und Verhalten jedes Launchers änderst du auf der Seite „Launcher“.",
+  "system.launcherAppearance.description": "Symbol im Infobereich, Layout und Verhalten jedes Launchers änderst du auf der Seite „Launcher“.",
   "system.launcherAppearance.manage": "Launcher verwalten",
   "system.extensions.manageDescription": "Füge eine Erweiterungs-ZIP oder einen Ordner hinzu. Launcher mit demselben Browserprofil teilen Erweiterungsdaten.",
   "system.backup.launchersTitle": "Launcher exportieren / importieren",
@@ -49,5 +49,5 @@
   "system.backup.importLaunchers": "Launcher importieren…",
   "system.backup.exportLaunchersTitle": "Launcher exportieren",
   "system.backup.importLaunchersTitle": "Launcher importieren",
-  "system.reset.kept": "Deine Launcher mit ihren Elementen und Lesezeichen, deine Synchronisierungsziele, Browsererweiterungen und der Start mit Windows bleiben unverändert."
+  "system.reset.kept": "Deine Launcher mit ihren Einträgen und Lesezeichen, deine Synchronisierungsziele, Browsererweiterungen und der Start mit Windows bleiben unverändert."
 }

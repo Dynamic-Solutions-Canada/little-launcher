@@ -1,5 +1,5 @@
 {
-  "webMenu.sectionSettingsLink": "Ouvrir les paramètres {{section}}…",
+  "webMenu.sectionSettingsLink": "Ouvrir les paramètres « {{section}} »…",
   "webMenu.tabBar": "Barre d’onglets",
   "webMenu.addressBar": "Barre d’adresse",
   "webMenu.bookmarksBar": "Barre de favoris",

@@ -3,7 +3,7 @@
   "taskbarPin.description": "Verknüpfung für schnellen Zugriff an die Taskleiste anheften",
   "taskbarPin.checking": "Anheftung wird geprüft…",
   "taskbarPin.alreadyPinned": "An die Taskleiste angeheftet.",
-  "taskbarPin.changedHint": "Löse und hefte erneut an, um diese Änderungen zu übernehmen.",
+  "taskbarPin.changedHint": "Löse die Anheftung und hefte erneut an, um diese Änderungen zu übernehmen.",
   "taskbarPin.detailsUnknown": "An die Taskleiste angeheftet. Löse ihn, bevor du ihn erneut anheftest.",
   "taskbarPin.pin": "An Taskleiste anheften",
   "taskbarPin.pinAgain": "Erneut anheften",

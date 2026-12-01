@@ -60,7 +60,7 @@
   "icons.selfhStLoading": "Cargando iconos de selfh.st…",
   "icons.selfhStChooseTab": "Elige esta pestaña para cargar el catálogo de iconos de selfh.st.",
   "icons.selfhStUnavailable": "El catálogo de selfh.st no está disponible. Reintenta o elige otro origen de iconos.",
-  "icons.selfhStShowing.one": "Se muestran {{shown}} de {{count}} icono. Busca para acotar la lista.",
+  "icons.selfhStShowing.one": "Se muestra {{shown}} de {{count}} icono. Busca para acotar la lista.",
   "icons.selfhStShowing.other": "Se muestran {{shown}} de {{count}} iconos. Busca para acotar la lista.",
   "icons.selfhStSelected": "Seleccionado: {{name}}",
   "icons.selfhStIconLoading": "Cargando icono… Se conserva tu selección anterior hasta que esté listo.",

@@ -12,5 +12,5 @@
   "about.update.available": "Version {{latest}} ist verfügbar (installiert: {{current}})",
   "about.update.viewRelease": "Release ansehen",
   "about.update.upToDate": "Du bist auf dem neuesten Stand ({{current}})",
-  "about.trayDescription": "Ein anpassbarer Launcher für Anwendungen und Websites, der im Tray deines Desktops wohnt."
+  "about.trayDescription": "Ein anpassbarer Launcher für Anwendungen und Websites, der im Infobereich deines Desktops wohnt."
 }

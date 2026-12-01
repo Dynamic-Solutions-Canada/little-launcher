@@ -5,7 +5,7 @@
   "linuxBrowser.closePage": "Seite schließen",
   "linuxBrowser.disconnected": "Little Launcher ist getrennt. Beenden kann Medien oder Downloads unterbrechen.",
   "linuxBrowser.keepRunning": "Weiter ausführen",
-  "linuxBrowser.kdeWindowStacking": "Verwende das KDE-Fenstermenü für die Fensteranordnung",
+  "linuxBrowser.kdeWindowStacking": "Verwende das KDE-Fenstermenü für die Stapelreihenfolge der Fenster",
   "linuxBrowser.sessionTabLimit": "Dieser Launcher hat mehr als 64 Tabs. Seine zuletzt gespeicherte Sitzung bleibt erhalten, bis Tabs geschlossen werden.",
   "linuxBrowser.sessionSaveFailed": "Browser-Tabs konnten auf diesem Gerät nicht gespeichert werden. Vorhandene Sitzungsdaten wurden beibehalten.",
   "linuxBrowser.notificationIntegrationFailed": "Die Integration für Website-Benachrichtigungen konnte nicht starten. Die Seite kann trotzdem geöffnet werden.",

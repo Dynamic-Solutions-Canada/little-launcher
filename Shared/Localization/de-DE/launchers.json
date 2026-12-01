@@ -1,6 +1,6 @@
 {
   "launchers.title": "Launcher",
-  "launchers.description": "Jeder Launcher hat eigene Launcher-Einträge und ein eigenes Tray-Symbol.",
+  "launchers.description": "Jeder Launcher hat eigene Launcher-Einträge und ein eigenes Symbol im Infobereich.",
   "launchers.addButton": "Launcher hinzufügen",
   "launchers.addMenu.shortcuts": "Verknüpfungen",
   "launchers.addMenu.webPage": "Webseite",
