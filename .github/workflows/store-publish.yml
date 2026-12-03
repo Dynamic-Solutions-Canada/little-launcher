@@ -2,8 +2,8 @@
 # Keep the `uses:` tag equal to the external/winui-app-kit pin; the kit's workflow stops at its first
 # step if they differ. A v* tag runs the gate, uploads both architectures to Partner Center as a draft
 # with the notes from release-notes/, and stops. A manual run on that tag with submit_draft set
-# submits it; hold_publication (on by default here) keeps a certified update waiting until it is
-# released by hand in Partner Center. inspect_draft reports a submission without changing it, and
+# submits it, and a certified update is published automatically; hold_publication (off by default)
+# instead keeps it waiting until it is released by hand in Partner Center. inspect_draft reports a submission without changing it, and
 # dry_run builds and checks everything without any Store call.
 name: Publish to Microsoft Store
 
@@ -44,8 +44,7 @@ on:
       hold_publication:
         description: 'With submit_draft: hold the release for manual publication in Partner Center'
         type: boolean
-        # This app's practice: a certified update waits for a person to release it.
-        default: true
+        default: false
       inspect_draft:
         description: 'Submission ID to report (status, pricing, publishing mode) without changing anything'
         type: string

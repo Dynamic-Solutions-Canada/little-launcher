@@ -220,10 +220,10 @@ These are inputs of the kit's Store workflow, run manually from `store-publish.y
 (the kit README's "Publishing to the Microsoft Store" section documents each):
 
 - `repair_draft` replaces both architectures in an existing draft (with `no_commit`).
-- `submit_draft` with `hold_publication` (on by default here) sets the submission to
-  manual publication, commits only if Partner Center kept that setting and the draft's own
-  price, then checks it again. The certified update waits until someone releases it in
-  Partner Center. Re-running after the commit only reads status.
+- `submit_draft` publishes a certified update automatically. With `hold_publication` (off by
+  default, as in every app) it sets the submission to manual publication instead, commits only
+  if Partner Center kept that setting and the draft's own price, then checks it again, and the
+  certified update waits until someone releases it in Partner Center. Re-running after the commit only reads status.
 - `inspect_draft` reports status, pricing model, price tier, publishing mode and packages
   without changing anything.
 
