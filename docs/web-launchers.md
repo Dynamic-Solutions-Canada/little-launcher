@@ -554,7 +554,9 @@ had nowhere to put a second page. It now becomes a tab, unless `Launcher.WebLink
 
   Off, the MAIN-world script is never registered, `navigator.credentials.get` is never patched, and
   the request reaches Windows Hello, which works in the flyout. **Verified end to end against a real
-  GitHub sign-in.** Each launcher has its own WebView2 profile, so this is set per launcher and the
+  GitHub sign-in.** Switching the whole extension off (see *Browser extensions*) should do the same at
+  the cost of its password filling, and an open page needs a reload. The Bitwarden setting belongs to
+  the browser profile: once for the shared profile, and once for each launcher with its own. The
   user's real browser is untouched, which costs nothing: Bitwarden passkeys cannot work in a
   launcher either way.
 
@@ -2161,6 +2163,16 @@ no browser-action UI**, so `Services/BrowserExtensionService.cs` and
   **using the launcher's own user-data folder**. On any other profile the popup loads, looks right,
   and behaves as though the extension had never run. Extensions with no popup get no button; an MV3
   blocker does its whole job through `declarativeNetRequest` and content scripts with no UI at all.
+- **Switching one off is `BrowserExtension.Disabled`, app-wide and not synced.** The toggle is in
+  Settings, System and in the flyout's extensions menu, which also has **Manage extensions…**.
+  `ApplyAsync` makes each profile match the setting with `EnableAsync` as its browser starts, and
+  `SetEnabledAsync` runs it on every running launcher at once. The setting decides rather than the
+  profile, because each profile keeps its own state and one that was closed has to catch up. An open
+  page can keep an extension's scripts until it is reloaded.
+- **Removing one reaches every profile.** `UninstallAsync` removes it from running launchers with
+  `RemoveAsync` before deleting its folder, and `ApplyAsync` removes anything a profile still holds
+  that is no longer listed, which is how a launcher that was closed at the time catches up. Only this
+  app adds extensions to these profiles, so anything unlisted was put there by it.
 - **Manifest V3 only**, since WebView2 tracks Chromium's extension platform. uBlock Origin proper is
   MV2 and cannot load; uBlock Origin Lite is the MV3 product and does.
 
@@ -2180,6 +2192,13 @@ no browser-action UI**, so `Services/BrowserExtensionService.cs` and
 - **Startup preloading uses `PrepareContentAsync` too.** Keep-running launchers must restore
   their session before creating a home tab. Calling `ShowHomeContentAsync` directly from preload
   replaced saved tabs with the home page before the user even opened the launcher.
+- **A restored home tab records the configured address it stands for** (`WebTab.RestoredForUrl`), and
+  `WebTab.StandsFor` is what `ShowHomeContentAsync` and `ApplyLauncherChanges` ask before navigating.
+  A saved address is rarely spelled like the configured one (`https://web.whatsapp.com/` against
+  `web.whatsapp.com`, or wherever the site redirected), and comparing them directly reloaded every
+  preloaded chat the first time it was opened, throwing the preload away. Sending the tab anywhere
+  else clears it, so changing the launcher's address still moves the page. `WebSessionAddress` records
+  the address the session was saved under, so one changed while nothing was running wins too.
 - **The save is guarded while a restore is mid-flight** (`_restoringSession`), or the half-built
   list overwrites the stored one as each tab is created.
 - **Saved from `NavigationCompleted`, not only from `RefreshTabBar`.** This was the bug that made

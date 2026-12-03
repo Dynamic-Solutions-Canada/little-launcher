@@ -683,6 +683,14 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// <summary>Which of <see cref="WebSessionTabs"/> was in front. Out of range means the first.</summary>
     public int WebSessionActiveTab { get; set; }
 
+    /// <summary>The launcher's address when <see cref="WebSessionTabs"/> was saved.</summary>
+    /// <remarks>
+    /// Lets a restore tell "same launcher, left on another page" from "the address was changed while
+    /// nothing was running", where the new address wins. Null in older files, read as unchanged.
+    /// Local, like the session itself.
+    /// </remarks>
+    public string? WebSessionAddress { get; set; }
+
     /// <summary>Bookmarks shown as a bar along the bottom of the web flyout.</summary>
     public ObservableCollection<WebBookmark> WebBookmarks { get; set; } = [];
 

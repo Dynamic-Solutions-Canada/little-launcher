@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "Perfil de login a gerenciar ou abrir",
   "webExtensions.open": "Abrir extensão",
   "webExtensions.toggle": "Habilitar/desabilitar",
+  "webExtensions.enabled": "Ativada",
   "webExtensions.addZip": "Adicionar ZIP de extensão…",
   "webExtensions.loadFolder": "Carregar pasta de extensão…",
   "webExtensions.chooseProfile": "Escolha um perfil de inicializador web. Abra o inicializador antes de abrir o pop-up de uma extensão.",

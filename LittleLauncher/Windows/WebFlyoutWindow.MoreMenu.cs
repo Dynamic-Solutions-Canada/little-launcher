@@ -595,7 +595,8 @@ public sealed partial class WebFlyoutWindow
     /// window is left alone — it is not topmost unless the user pinned it, and closing the page
     /// they still have open would be a steep price for reaching a settings window.
     /// </remarks>
-    private void OpenAppSettings()
+    /// <param name="page">The Settings page to open, or null for wherever Settings opens.</param>
+    private void OpenAppSettings(Type? page = null)
     {
         var owner = _owner ?? MainWindow.Current;
         if (owner == null)
@@ -609,6 +610,10 @@ public sealed partial class WebFlyoutWindow
         }
 
         SettingsWindow.ShowInstance(owner);
+        if (page != null)
+        {
+            SettingsWindow.GetCurrent()?.NavigateTo(page);
+        }
     }
 
     /// <summary>The pin's label, which names what it does in this launcher's current mode.</summary>

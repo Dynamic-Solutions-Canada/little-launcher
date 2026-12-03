@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "管理する、または開くサインインプロファイル",
   "webExtensions.open": "拡張機能を開く",
   "webExtensions.toggle": "有効/無効",
+  "webExtensions.enabled": "有効",
   "webExtensions.addZip": "拡張機能の ZIP を追加…",
   "webExtensions.loadFolder": "拡張機能のフォルダーを読み込む…",
   "webExtensions.chooseProfile": "Web ランチャーのプロファイルを選んでください。拡張機能のポップアップを開く前に、そのランチャーを開いてください。",

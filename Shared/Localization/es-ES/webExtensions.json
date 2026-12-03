@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "Perfil de inicio de sesión que gestionar o abrir",
   "webExtensions.open": "Abrir extensión",
   "webExtensions.toggle": "Habilitar / Deshabilitar",
+  "webExtensions.enabled": "Habilitada",
   "webExtensions.addZip": "Añadir ZIP de extensión…",
   "webExtensions.loadFolder": "Cargar carpeta de extensión…",
   "webExtensions.chooseProfile": "Elige un perfil de lanzador web. Abre su lanzador antes de abrir el panel de una extensión.",

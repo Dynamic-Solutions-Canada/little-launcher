@@ -136,6 +136,21 @@ public sealed partial class WebFlyoutWindow
         public string NavigatedUrl { get; set; } = "";
 
         /// <summary>
+        /// For a home tab restored from the session: the configured address it stands for.
+        /// </summary>
+        /// <remarks>
+        /// A restored page is rarely spelled like the launcher's address: the saved one carries a
+        /// trailing slash, or is where the site redirected to. Comparing the two directly reloaded
+        /// a preloaded page the first time it was opened. Null once the tab is sent anywhere else.
+        /// </remarks>
+        public string? RestoredForUrl { get; set; }
+
+        /// <summary>Whether the tab already answers for <paramref name="url"/>, so it need not be sent there.</summary>
+        public bool StandsFor(string url) =>
+            string.Equals(NavigatedUrl, url, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(RestoredForUrl, url, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
         /// True once something has finished loading in this tab.
         /// </summary>
         /// <remarks>

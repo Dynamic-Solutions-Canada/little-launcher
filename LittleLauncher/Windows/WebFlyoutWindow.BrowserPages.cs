@@ -56,6 +56,7 @@ public sealed partial class WebFlyoutWindow
             // destination — and "has a destination" is the test that decides whether this tab gets
             // the address bar and the notice that say what an empty tab is for.
             tab.NavigatedUrl = "";
+            tab.RestoredForUrl = null;
 
             try { core.Navigate("about:blank"); }
             catch (Exception ex) { Logger.Debug(ex, "Blanking a tab failed"); }

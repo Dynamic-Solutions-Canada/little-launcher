@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "Profil de connexion à gérer ou à ouvrir",
   "webExtensions.open": "Ouvrir l’extension",
   "webExtensions.toggle": "Activer / désactiver",
+  "webExtensions.enabled": "Activée",
   "webExtensions.addZip": "Ajouter une extension ZIP…",
   "webExtensions.loadFolder": "Charger un dossier d’extension…",
   "webExtensions.chooseProfile": "Choisissez le profil d’un lanceur web. Ouvrez son lanceur avant d’ouvrir la fenêtre d’une extension.",

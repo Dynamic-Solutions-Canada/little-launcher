@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "Sign-in profile to manage or open",
   "webExtensions.open": "Open extension",
   "webExtensions.toggle": "Enable / disable",
+  "webExtensions.enabled": "Enabled",
   "webExtensions.addZip": "Add extension ZIP…",
   "webExtensions.loadFolder": "Load extension folder…",
   "webExtensions.chooseProfile": "Choose a web launcher profile. Open its launcher before opening an extension popup.",

@@ -2444,7 +2444,7 @@ public sealed partial class WebFlyoutWindow : Window
             return;   // still starting; its own creation navigates
         }
 
-        bool navigating = !string.Equals(tab.NavigatedUrl, url, StringComparison.OrdinalIgnoreCase);
+        bool navigating = !tab.StandsFor(url);
         bool reloading = !navigating && _launcher.WebReloadOnShow;
 
         // Resuming a suspended browser puts its last painted frame back on screen instantly, so
@@ -2494,9 +2494,13 @@ public sealed partial class WebFlyoutWindow : Window
     /// itself: <paramref name="navigateTo"/> is then where it is going rather than an instruction to
     /// send it there, and navigating here as well would load the page twice.
     /// </param>
+    /// <param name="restoredForUrl">
+    /// For the home tab of a restored session, the configured address it stands for. Set before the
+    /// browser starts, so an open that overlaps the restore does not send it home either.
+    /// </param>
     /// <returns>The tab, with its core ready, or null when the browser could not be started.</returns>
     private async Task<WebTab?> CreateTabAsync(string? homeKey, string? navigateTo, bool background = false,
-                                               bool adopted = false)
+                                               bool adopted = false, string? restoredForUrl = null)
     {
         // Re-entrancy only matters for the launcher's own page: two shows racing must not build two
         // browsers for it. A link tab is a distinct request every time and is never deduplicated.
@@ -2537,6 +2541,7 @@ public sealed partial class WebFlyoutWindow : Window
             View = webView,
             HomeKey = homeKey,
             NavigatedUrl = IsBlankAddress(navigateTo) ? "" : navigateTo!,
+            RestoredForUrl = restoredForUrl,
         };
         _tabs.Add(tab);
 
@@ -3379,7 +3384,14 @@ public sealed partial class WebFlyoutWindow : Window
             return;
         }
 
-        tab!.NavigatedUrl = url;
+        // The first navigation of a restored tab is to the address it was built with. Any other
+        // destination is a new one, and the tab no longer stands in for the configured address.
+        if (!string.Equals(tab!.NavigatedUrl, url, StringComparison.OrdinalIgnoreCase))
+        {
+            tab.RestoredForUrl = null;
+        }
+
+        tab.NavigatedUrl = url;
         SaveSession();
 
         try
@@ -4117,7 +4129,7 @@ public sealed partial class WebFlyoutWindow : Window
         string url = NormalizeUrl(CurrentTargetUrl());
         if (_activeTab is { HomeKey: not null } home &&
             !string.IsNullOrEmpty(url) &&
-            !string.Equals(home.NavigatedUrl, url, StringComparison.OrdinalIgnoreCase))
+            !home.StandsFor(url))
         {
             if (home.View.CoreWebView2 != null)
             {
@@ -4126,6 +4138,7 @@ public sealed partial class WebFlyoutWindow : Window
             else
             {
                 home.NavigatedUrl = "";
+                home.RestoredForUrl = null;
             }
         }
 

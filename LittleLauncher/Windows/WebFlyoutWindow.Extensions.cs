@@ -236,6 +236,56 @@ public sealed partial class WebFlyoutWindow
         ShowNotice(UiText.Format("webExtensions.installed", ("extension", name)));
     }
 
+    /// <summary>
+    /// Brings every running browser and header in line with the extension settings.
+    /// </summary>
+    /// <remarks>
+    /// One browser per launcher is enough, because extensions belong to its profile. A page that is
+    /// already open can keep an extension's scripts until it is reloaded, as in any browser.
+    /// </remarks>
+    internal static async Task ApplyExtensionsToRunningAsync()
+    {
+        foreach (var panel in Instances.Values.ToList())
+        {
+            if (panel._webView?.CoreWebView2 is { } core)
+            {
+                await BrowserExtensionService.ApplyAsync(core);
+            }
+
+            panel.RefreshExtensionButtons();
+        }
+    }
+
+    /// <summary>Removes an extension, by name, from every running launcher's profile.</summary>
+    /// <remarks>
+    /// The removal is persisted by the profile. A closed profile drops it when its browser next
+    /// starts. Best effort: a failure here leaves it until that browser restarts.
+    /// </remarks>
+    internal static async Task RemoveExtensionFromRunningAsync(string name)
+    {
+        foreach (var panel in Instances.Values.ToList())
+        {
+            try
+            {
+                if (panel._webView?.CoreWebView2 is { } core)
+                {
+                    var installed = await core.Profile.GetBrowserExtensionsAsync();
+                    var match = installed.FirstOrDefault(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase));
+                    if (match != null)
+                    {
+                        await match.RemoveAsync();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Removing browser extension {Name} from launcher {Launcher} failed", name, panel._launcher.Name);
+            }
+
+            panel.RefreshExtensionButtons();
+        }
+    }
+
     // ── Showing an extension's panel ────────────────────────────────
 
     /// <summary>
@@ -287,7 +337,7 @@ public sealed partial class WebFlyoutWindow
         _headerButtons.Children.Remove(_extensionsButton);
         _headerButtons.Children.Insert(slot++, _extensionsButton);
 
-        foreach (var extension in installed.Where(e => IsPinned(e.Id, e.Name)))
+        foreach (var extension in installed.Where(e => !e.Disabled && IsPinned(e.Id, e.Name)))
         {
             if (BrowserExtensionService.ReadAction(extension.Folder) is not { } action)
             {
@@ -346,11 +396,15 @@ public sealed partial class WebFlyoutWindow
             var action = BrowserExtensionService.ReadAction(extension.Folder);
             var item = new MenuFlyoutSubItem { Text = extension.Name };
 
+            var enabled = new ToggleMenuFlyoutItem { Text = UiText.Get("webExtensions.enabled"), IsChecked = !extension.Disabled };
+            enabled.Click += (_, _) => _ = BrowserExtensionService.SetEnabledAsync(extension, enabled.IsChecked);
+            item.Items.Add(enabled);
+
             // An extension with no popup still appears, and says so rather than being absent — its
             // absence would read as "not installed" for exactly the kind that needs no UI.
             if (action is { } popup)
             {
-                var open = new MenuFlyoutItem { Text = UiText.Get("common.open") };
+                var open = new MenuFlyoutItem { Text = UiText.Get("common.open"), IsEnabled = !extension.Disabled };
                 open.Click += (_, _) => _ = ShowExtensionPopupAsync(extension.Folder, extension.Name);
                 item.Items.Add(open);
             }
@@ -365,7 +419,7 @@ public sealed partial class WebFlyoutWindow
                 IsChecked = IsPinned(extension.Id, extension.Name),
 
                 // Nothing to pin without a popup: the button would open nothing.
-                IsEnabled = action != null,
+                IsEnabled = action != null && !extension.Disabled,
             };
             pin.Click += (_, _) =>
             {
@@ -381,6 +435,11 @@ public sealed partial class WebFlyoutWindow
         {
             return;
         }
+
+        var manage = new MenuFlyoutItem { Text = UiText.Get("webExtensions.manage") };
+        manage.Click += (_, _) => OpenAppSettings(typeof(Pages.SystemPage));
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(manage);
 
         menu.Opened += (_, _) => _isMenuOpen = true;
         menu.Closed += (_, _) => _isMenuOpen = false;

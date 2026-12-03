@@ -37,7 +37,14 @@ public partial class SystemPage : Page
 
         _ = RefreshProfileCleanupAsync();
         RefreshExtensionList();
+
+        // Redrawn when a launcher's menu changes the list, so a switch here never shows stale state.
+        Services.BrowserExtensionService.Changed += OnExtensionsChanged;
+        Unloaded += (_, _) => Services.BrowserExtensionService.Changed -= OnExtensionsChanged;
     }
+
+    /// <summary>Redraws the extension list after it changed elsewhere; queued, so a switch is not rebuilt mid-toggle.</summary>
+    private void OnExtensionsChanged() => DispatcherQueue.TryEnqueue(RefreshExtensionList);
 
     // ── The kit's shared rows ──────────────────────────────────────
 
@@ -102,19 +109,19 @@ public partial class SystemPage : Page
     }
 
     /// <summary>
-    /// Lists what is installed, with a way to remove each.
+    /// Lists what is installed, with a way to switch off or remove each.
     /// </summary>
     /// <remarks>
     /// App-wide, because extensions belong to a WebView2 <em>profile</em> and most launchers share
-    /// one — see <c>BrowserExtensionService</c>. Removing takes effect for a launcher the next time
-    /// its browser starts; nothing here reaches into a running one.
+    /// one — see <c>BrowserExtensionService</c>. Removing it or switching it on or off reaches running
+    /// browsers too.
     /// </remarks>
     private void RefreshExtensionList()
     {
         ExtensionList.Children.Clear();
 
-        var folders = Services.BrowserExtensionService.InstalledFolders;
-        if (folders.Count == 0)
+        var extensions = Services.BrowserExtensionService.Installed.Where(e => !string.IsNullOrEmpty(e.Folder)).ToList();
+        if (extensions.Count == 0)
         {
             ExtensionList.Children.Add(new TextBlock
             {
@@ -125,19 +132,21 @@ public partial class SystemPage : Page
             return;
         }
 
-        foreach (string folder in folders.ToList())
+        foreach (var extension in extensions)
         {
-            string captured = folder;
+            string captured = extension.Folder;
+            string name = Services.BrowserExtensionService.ReadName(captured);
             bool missing = !Directory.Exists(captured);
 
             var row = new Grid();
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             label.Children.Add(new TextBlock
             {
-                Text = Services.BrowserExtensionService.ReadName(captured),
+                Text = name,
                 FontSize = 13,
                 TextTrimming = TextTrimming.CharacterEllipsis,
             });
@@ -154,16 +163,30 @@ public partial class SystemPage : Page
                 });
             }
 
-            var remove = new Button { Content = UiText.Get("common.remove") };
-            remove.Click += (_, _) =>
+            var toggle = new ToggleSwitch
             {
-                Services.BrowserExtensionService.Uninstall(captured);
+                IsOn = !extension.Disabled,
+                IsEnabled = !missing,
+                OnContent = UiText.Get("common.on"),
+                OffContent = UiText.Get("common.off"),
+                MinWidth = 0,
+                Margin = new Thickness(0, 0, 8, 0),
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, name);
+            toggle.Toggled += (_, _) => _ = Services.BrowserExtensionService.SetEnabledAsync(extension, toggle.IsOn);
+
+            var remove = new Button { Content = UiText.Get("common.remove") };
+            remove.Click += async (_, _) =>
+            {
+                await Services.BrowserExtensionService.UninstallAsync(captured);
                 RefreshExtensionList();
             };
 
             Grid.SetColumn(label, 0);
-            Grid.SetColumn(remove, 1);
+            Grid.SetColumn(toggle, 1);
+            Grid.SetColumn(remove, 2);
             row.Children.Add(label);
+            row.Children.Add(toggle);
             row.Children.Add(remove);
             ExtensionList.Children.Add(row);
         }

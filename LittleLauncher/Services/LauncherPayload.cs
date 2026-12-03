@@ -370,7 +370,7 @@ internal static class LauncherPayload
         // send the size without the rule that governs it.
         existing.WebLockSize = downloaded.WebLockSize;
 
-        // Deliberately NOT synced: WebSessionTabs / WebSessionActiveTab. What one machine had open
+        // Deliberately NOT synced: WebSessionTabs / WebSessionActiveTab / WebSessionAddress. What one machine had open
         // is not a preference about the launcher, and restoring another machine's tabs would both
         // surprise and cost a browser each. Same reasoning as the position below.
         //
@@ -424,6 +424,7 @@ internal static class LauncherPayload
         launcher.WebFlyoutPosition = "";
         launcher.WebSessionTabs = null;
         launcher.WebSessionActiveTab = 0;
+        launcher.WebSessionAddress = null;
     }
 
     /// <summary>

@@ -89,15 +89,36 @@ public sealed partial class WebFlyoutWindow
         // reachable now for tabs that exist but have no address yet, never for a teardown.
         var stored = urls.Count == 0 ? null : urls;
 
-        if (SameAsStored(stored, active))
+        string? address = SessionAddress();
+
+        if (SameAsStored(stored, active)
+            && string.Equals(_launcher.WebSessionAddress, address, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
         _launcher.WebSessionTabs = stored;
         _launcher.WebSessionActiveTab = active;
+        _launcher.WebSessionAddress = address;
         SettingsManager.SaveSettings();
     }
+
+    /// <summary>The address to record with the session.</summary>
+    /// <remarks>
+    /// The address can change while a link tab is in front, which leaves the home tab on the old page
+    /// until it is next shown. The old address is kept until then, so a restart still moves it.
+    /// </remarks>
+    private string? SessionAddress() =>
+        FindHomeTab(PrimaryTabKey) is { } home && !home.StandsFor(NormalizeUrl(CurrentTargetUrl()))
+            ? _launcher.WebSessionAddress
+            : _launcher.WebAddress;
+
+    /// <summary>Whether the launcher still opens where it did when the session was saved.</summary>
+    /// <remarks>An address the user steered to this run outranks the configured one either way.</remarks>
+    private bool SessionMatchesAddress() =>
+        !string.IsNullOrEmpty(_rememberedUrl)
+        || _launcher.WebSessionAddress == null
+        || string.Equals(_launcher.WebSessionAddress, _launcher.WebAddress, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the launcher already holds this exact session, so nothing need be written.</summary>
     /// <remarks>
@@ -131,6 +152,7 @@ public sealed partial class WebFlyoutWindow
 
         _launcher.WebSessionTabs = null;
         _launcher.WebSessionActiveTab = 0;
+        _launcher.WebSessionAddress = null;
         SettingsManager.SaveSettings();
     }
 
@@ -175,6 +197,7 @@ public sealed partial class WebFlyoutWindow
             // what "the launcher's own page" actually means - a link tab, the thing the role exists
             // to exclude, is by definition somewhere a page sent the user, which is elsewhere.
             int home = IndexOfHomeTab(urls);
+            string? homeUrl = SessionMatchesAddress() ? NormalizeUrl(CurrentTargetUrl()) : null;
 
             for (int i = 0; i < urls.Count; i++)
             {
@@ -184,7 +207,8 @@ public sealed partial class WebFlyoutWindow
                 await CreateTabAsync(
                     homeKey: isHome ? PrimaryTabKey : null,
                     navigateTo: url,
-                    background: i != active);
+                    background: i != active,
+                    restoredForUrl: isHome ? homeUrl : null);
             }
         }
         catch (Exception ex)

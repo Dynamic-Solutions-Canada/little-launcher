@@ -208,7 +208,8 @@ model default, which would have flipped it on for every existing launcher.
   kind rather than a "show in taskbar" toggle**: the taskbar button and the Alt-Tab entry are the
   same switch and cannot be separated, which was measured four ways; see
   [web-launchers.md](web-launchers.md)
-- `WebSessionTabs` (`List<string>?`) / `WebSessionActiveTab` (`int`): the pages this launcher had
+- `WebSessionTabs` (`List<string>?`) / `WebSessionActiveTab` (`int`) / `WebSessionAddress` (`string?`, the
+  launcher's address when they were saved): the pages this launcher had
   open when it was last used, restored on its next **open** (never at startup, which is what keeps
   the resource contract intact). Plain auto-properties, not `[ObservableProperty]`: nothing binds to
   them. **Deliberately not synced**, for the reason `WebFlyoutPosition` is not: a set of open tabs
@@ -253,7 +254,8 @@ the profile can only answer once.
   `[JsonIgnore]`**: it was, to keep it out of the sync payload, and since local settings use the same
   class that dropped it from disk too: every extension came back after a restart with an empty path
   and vanished. `BrowserExtensionService.Portable()` is what keeps it out of the payload, by
-  projecting id and name into fresh objects
+  projecting id and name into fresh objects. `Disabled` (bool, default `false`) is the on/off switch;
+  it stays on this machine for the same reason
 - `PinnedBrowserExtensions` (`List<string>?`), which extensions get a header button of their own
   beside the puzzle menu, by store id or (for a local-only one) name. Absent means none pinned, which
   is the shipped behaviour and the state `WhenWritingDefault` writes as nothing

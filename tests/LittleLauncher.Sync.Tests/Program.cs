@@ -277,9 +277,9 @@ try
         downloaded.PinAumid = "foreign-pin";
         await LauncherPayload.ApplyAsync([downloaded]);
         Check(existing.WebSessionTabs.Single() == "https://local.example" && existing.PinAumid == "local-pin" && existing.WebFlyoutPosition == "1,2");
-        downloaded = new Launcher { Id = "new", WebSessionTabs = ["https://foreign.example"], PinAumid = "foreign-pin" };
+        downloaded = new Launcher { Id = "new", WebSessionTabs = ["https://foreign.example"], WebSessionAddress = "foreign.example", PinAumid = "foreign-pin" };
         await LauncherPayload.ApplyAsync([JsonSerializer.Deserialize<Launcher>(JsonSerializer.Serialize(existing))!, downloaded]);
-        Check(downloaded.WebSessionTabs == null && downloaded.PinAumid == "");
+        Check(downloaded.WebSessionTabs == null && downloaded.WebSessionAddress == null && downloaded.PinAumid == "");
     });
     await Test("image content survives arbitrary JSON property order while local path edits invalidate it", () =>
     {

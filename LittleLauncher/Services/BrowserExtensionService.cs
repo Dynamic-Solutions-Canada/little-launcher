@@ -262,10 +262,6 @@ internal static class BrowserExtensionService
         }
     }
 
-    /// <summary>Folders still on disk, for the code that only needs paths.</summary>
-    internal static List<string> InstalledFolders =>
-        [.. Installed.Select(e => e.Folder).Where(f => !string.IsNullOrEmpty(f))];
-
     /// <summary>
     /// Brings the old folder-only list onto the record model.
     /// </summary>
@@ -315,16 +311,38 @@ internal static class BrowserExtensionService
         AutoSyncService.NotifyLaunchersChanged();
     }
 
+    /// <summary>Raised on the UI thread after an extension is switched on or off, or removed.</summary>
+    /// <remarks>Lets an open Settings page redraw a list that was changed from a launcher's menu.</remarks>
+    internal static event Action? Changed;
+
+    /// <summary>Switches an extension on or off in every web launcher, including running ones.</summary>
+    internal static async Task SetEnabledAsync(Models.BrowserExtension extension, bool enabled)
+    {
+        extension.Disabled = !enabled;
+        SettingsManager.SaveSettings();
+        Logger.Info("Browser extension {Name} switched {State}", extension.Name, enabled ? "on" : "off");
+
+        Changed?.Invoke();
+        await Windows.WebFlyoutWindow.ApplyExtensionsToRunningAsync();
+    }
+
     /// <summary>Forgets an extension and deletes the copy that was made for it.</summary>
     /// <remarks>
     /// The removal is what travels: the synced list is authoritative, so an extension gone from it
-    /// is uninstalled on every other machine when they next read it.
+    /// is uninstalled on every other machine when they next read it. Running launchers drop it at
+    /// once, and a closed one when its browser next starts (see <see cref="RemoveUnlistedAsync"/>).
     /// </remarks>
-    internal static void Uninstall(string folder)
+    internal static async Task UninstallAsync(string folder)
     {
+        string name = ReadName(folder);
+
         Installed.RemoveAll(e => string.Equals(e.Folder, folder, StringComparison.OrdinalIgnoreCase));
         SettingsManager.SaveSettings();
         AutoSyncService.NotifyLaunchersChanged();
+        Changed?.Invoke();
+
+        // Before the folder goes, so a running browser is not left executing files being deleted.
+        await Windows.WebFlyoutWindow.RemoveExtensionFromRunningAsync(name);
 
         // Only ever a folder this service made, under its own root — never the source the user
         // picked from, which may be anywhere and is not ours to delete.
@@ -609,39 +627,98 @@ internal static class BrowserExtensionService
     /// </remarks>
     internal static async Task ApplyAsync(CoreWebView2 core)
     {
-        var folders = InstalledFolders;
-        if (folders.Count == 0)
-        {
-            return;
-        }
+        // No early return on an empty list: removing the last extension still has to reach profiles.
+        var extensions = Installed.Where(e => !string.IsNullOrEmpty(e.Folder)).ToList();
 
         try
         {
             var existing = await core.Profile.GetBrowserExtensionsAsync();
-            var present = existing.Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            foreach (string folder in folders.ToList())
+            foreach (var extension in extensions)
             {
-                if (!Directory.Exists(folder))
-                {
-                    Logger.Warn("Extension folder {Folder} has gone; leaving it listed so the user can see why", folder);
-                    continue;
-                }
-
-                if (present.Contains(ReadName(folder)))
-                {
-                    continue;
-                }
-
-                await core.Profile.AddBrowserExtensionAsync(folder);
-                Logger.Info("Loaded browser extension from {Folder}", folder);
+                // One at a time, so one the browser rejects does not stop the rest.
+                await ApplyOneAsync(core, existing, extension);
             }
+
+            await RemoveUnlistedAsync(existing);
         }
         catch (Exception ex)
         {
             // Never fatal to opening a launcher: a page that loads without its ad blocker is worth
             // far more than a flyout that refuses to open.
             Logger.Warn(ex, "Applying browser extensions failed");
+        }
+    }
+
+    /// <summary>
+    /// Removes from a profile any extension no longer on the list.
+    /// </summary>
+    /// <remarks>
+    /// A profile keeps its own registrations, so one that was closed when an extension was removed
+    /// would otherwise go on loading it. Only this app adds extensions to these profiles, so anything
+    /// unlisted was put there by it.
+    /// </remarks>
+    private static async Task RemoveUnlistedAsync(IReadOnlyList<CoreWebView2BrowserExtension> existing)
+    {
+        var listed = Installed
+            .SelectMany(e => new[] { e.Name, string.IsNullOrEmpty(e.Folder) ? "" : ReadName(e.Folder) })
+            .Where(n => !string.IsNullOrEmpty(n))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var loaded in existing.Where(e => !listed.Contains(e.Name)))
+        {
+            try
+            {
+                await loaded.RemoveAsync();
+                Logger.Info("Removed browser extension {Name}: it is no longer installed", loaded.Name);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "Removing browser extension {Name} failed", loaded.Name);
+            }
+        }
+    }
+
+    /// <summary>Loads, enables or disables one extension in a profile to match its setting.</summary>
+    /// <param name="existing">What the profile already has, read once by the caller.</param>
+    private static async Task ApplyOneAsync(CoreWebView2 core,
+        IReadOnlyList<CoreWebView2BrowserExtension> existing, Models.BrowserExtension extension)
+    {
+        string folder = extension.Folder;
+        try
+        {
+            if (!Directory.Exists(folder))
+            {
+                Logger.Warn("Extension folder {Folder} has gone; leaving it listed so the user can see why", folder);
+                return;
+            }
+
+            string name = ReadName(folder);
+            var loaded = existing.FirstOrDefault(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (loaded != null)
+            {
+                // Settings decide, not the profile: each profile holds its own state, and one
+                // that was closed when the switch moved catches up here.
+                if (loaded.IsEnabled == extension.Disabled)
+                {
+                    await loaded.EnableAsync(!extension.Disabled);
+                }
+
+                return;
+            }
+
+            // Nothing to switch off in a profile that has never had it.
+            if (extension.Disabled)
+            {
+                return;
+            }
+
+            await core.Profile.AddBrowserExtensionAsync(folder);
+            Logger.Info("Loaded browser extension from {Folder}", folder);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warn(ex, "Applying the browser extension in {Folder} failed", folder);
         }
     }
 

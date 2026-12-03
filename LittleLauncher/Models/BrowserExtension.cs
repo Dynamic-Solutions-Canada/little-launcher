@@ -49,6 +49,13 @@ public class BrowserExtension
     /// </remarks>
     public string Folder { get; set; } = "";
 
+    /// <summary>True when the user has switched this extension off on this machine.</summary>
+    /// <remarks>
+    /// Stored as the negative so files written before it existed keep every extension on. Local,
+    /// like <see cref="Folder"/>: <c>BrowserExtensionService.Portable</c> does not copy it.
+    /// </remarks>
+    public bool Disabled { get; set; }
+
     /// <summary>True when another machine could fetch this one for itself.</summary>
     [JsonIgnore]
     public bool IsPortable => !string.IsNullOrEmpty(Id);

@@ -135,7 +135,7 @@ def sync_envelope(document: JsonObject) -> JsonObject:
         "Launchers": deepcopy(document["Launchers"]),
     }
     for launcher in envelope['Launchers']:
-        for field in ('WebFlyoutPosition', 'WebSessionTabs', 'WebSessionActiveTab', 'PinAumid'):
+        for field in ('WebFlyoutPosition', 'WebSessionTabs', 'WebSessionActiveTab', 'WebSessionAddress', 'PinAumid'):
             launcher.pop(field, None)
     if 'Extensions' in document:
         envelope['Extensions'] = deepcopy(document['Extensions'])

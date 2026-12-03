@@ -18,7 +18,7 @@ from .icons import LauncherIcons
 from .storage import atomic_write
 
 # State produced by a particular machine must never arrive from another.
-LOCAL_LAUNCHER_FIELDS = ('WebFlyoutPosition', 'WebSessionTabs', 'WebSessionActiveTab', 'PinAumid')
+LOCAL_LAUNCHER_FIELDS = ('WebFlyoutPosition', 'WebSessionTabs', 'WebSessionActiveTab', 'WebSessionAddress', 'PinAumid')
 
 
 def fingerprint(document):

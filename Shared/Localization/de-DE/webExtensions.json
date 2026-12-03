@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "Anmeldeprofil zum Verwalten oder Öffnen",
   "webExtensions.open": "Erweiterung öffnen",
   "webExtensions.toggle": "Aktivieren / Deaktivieren",
+  "webExtensions.enabled": "Aktiviert",
   "webExtensions.addZip": "Erweiterungs-ZIP hinzufügen…",
   "webExtensions.loadFolder": "Erweiterungsordner laden…",
   "webExtensions.chooseProfile": "Wähle ein Web-Launcher-Profil. Öffne dessen Launcher, bevor du ein Erweiterungs-Popup öffnest.",

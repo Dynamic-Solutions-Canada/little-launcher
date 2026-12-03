@@ -23,6 +23,7 @@
   "webExtensions.profile.label": "要管理或打开的登录配置文件",
   "webExtensions.open": "打开扩展",
   "webExtensions.toggle": "启用/禁用",
+  "webExtensions.enabled": "已启用",
   "webExtensions.addZip": "添加扩展 ZIP…",
   "webExtensions.loadFolder": "加载扩展文件夹…",
   "webExtensions.chooseProfile": "请选择网页启动器配置文件。先打开其启动器，再打开扩展弹出窗口。",
