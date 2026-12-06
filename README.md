@@ -8,10 +8,11 @@
   A tray launcher for apps and websites, with settings sync.
 </p>
 
+<!-- Badges follow README-3 (D-134): the store first, then the shared Linux badge copied from app-standards. -->
 <p align="center">
-  <a href="https://apps.microsoft.com/detail/9p3zzbdq6pjf">
-    <img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download Little Launcher from the Microsoft Store" height="56">
-  </a>
+  <a href="https://apps.microsoft.com/detail/9p3zzbdq6pjf"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Download Little Launcher for Windows from the Microsoft Store" height="56" align="middle"></a>
+  &nbsp;
+  <a href="https://github.com/Dynamic-Solutions-Canada/little-launcher/releases/latest"><img src="assets/badges/linux.svg" alt="Download Little Launcher for Linux (AppImage)" height="56" align="middle"></a>
 </p>
 
 <p align="center">
