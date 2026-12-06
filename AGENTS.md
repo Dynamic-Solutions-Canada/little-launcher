@@ -49,7 +49,7 @@ Local verification uses the sideloaded Release MSIX through the `desktop` skill;
 
 ## Release
 
-`<Version>` in `Directory.Build.props` is the only version string. A `v*` tag runs `build-msix.yml` (the GitHub Release, with the Linux AppImage) and `store-publish.yml` (a Store draft; submitting it is a separate manual run). Use the `release` skill; [docs/versioning.md](docs/versioning.md) and [docs/installer.md](docs/installer.md) have the detail.
+`<Version>` in `Directory.Build.props` is the only version string. A `v*` tag runs `build-msix.yml` (the GitHub Release, with the Linux AppImage) and `store-publish.yml` (a Store draft; submitting it is a separate manual run). Use the `release` skill; [docs/versioning.md](docs/versioning.md) and [docs/installer.md](docs/installer.md) have the detail. The skill ends by bringing the website's Little Launcher pages (product page, privacy policy, images) in line with the release and deploying them (REL-9, D-133), without waiting to be asked.
 
 ## Guidance map
 
