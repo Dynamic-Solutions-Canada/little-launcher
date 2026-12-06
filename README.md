@@ -15,19 +15,15 @@
 </p>
 
 <p align="center">
-  <img src="store-assets/web/screenshots/01-icon-flyout-dark.png" alt="A launcher's flyout in icon view, opened from the taskbar" width="250">
-  &nbsp;
-  <img src="store-assets/web/screenshots/04-list-flyout-columns-dark.png" alt="A launcher's flyout in list view, with groups in several columns" width="250">
-  &nbsp;
-  <img src="store-assets/web/screenshots/05-launchers-page-dark.png" alt="The Launchers page in Settings" width="250">
+  <img src="store-assets/microsoft/screenshots/en-US/00-hero-dark.png" alt="Little Launcher's name and the headline &quot;Your apps and websites, one click from the tray.&quot; on a rose panel, beside a launcher's real tray flyout in icon view, enlarged: Notepad, Paint, Calculator, File Explorer, Snipping Tool, Photos, Clock, Terminal and Settings." width="760">
 </p>
 
 <p align="center">
+  <img src="store-assets/web/screenshots/04-list-flyout-columns-dark.png" alt="A launcher's flyout in list view, with groups in several columns" width="250">
+  &nbsp;
   <img src="store-assets/web/screenshots/09-web-launcher-dashboard-dark.png" alt="Web launcher: a Home Assistant dashboard in the flyout" width="250">
   &nbsp;
-  <img src="store-assets/web/screenshots/10-web-launcher-cameras-dark.png" alt="Web launcher: camera feeds in the flyout" width="250">
-  &nbsp;
-  <img src="store-assets/web/screenshots/11-web-launcher-video-dark.png" alt="Web launcher: a video site in the flyout" width="250">
+  <img src="store-assets/web/screenshots/05-launchers-page-dark.png" alt="The Launchers page in Settings" width="250">
 </p>
 
 Little Launcher puts named launchers in your system tray. Click one and a flyout opens with your app and website shortcuts. A launcher can also open a web page of its own, such as a dashboard, webmail or a chat app, already signed in. It is for anyone who reaches for the same handful of apps and sites every day and wants them one click away on every PC. For Windows and Linux.
