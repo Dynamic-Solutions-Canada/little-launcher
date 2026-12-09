@@ -120,8 +120,8 @@ The packaging script is winui-app-kit's `build/build-msix.ps1`, the one script e
 ### Sideloading over the installed package from WSL
 
 Run `npm run install:desktop`. The shared bridge signs with the shared development
-certificate and installs under the dev identity (`LittleLauncher`), beside any Store copy;
-`-- --store-identity` instead builds a Store-identity bundle to update over a Store install
+certificate and installs under the dev identity (`LittleLauncher`); stop the Store copy first and uninstall the dev copy when the test ends (D-137).
+`-- --store-identity` instead builds a Store-identity bundle to update over a Store install, only when asked
 (see [windows-development.md](windows-development.md)). It assigns a higher dev revision only in disposable C: staging, updates in place,
 checks the installed version, and launches the app. Never uninstall to bypass
 `0x80073CFB`: package settings, profiles and caches are removed on uninstall.

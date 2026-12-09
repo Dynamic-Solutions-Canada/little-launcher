@@ -45,7 +45,7 @@ Source is authoritative in WSL, with submodules initialised (`git submodule upda
 
 Before finishing a change, run `npm run validate` and `npm run verify:desktop`. `tests-native/` drives a real desktop and never runs from these commands.
 
-Local verification uses the sideloaded Release MSIX through the `desktop` skill; dev builds have their own identity and install beside a Store copy (DIST-3). Use a debug or unpackaged build only when asked for one.
+Local verification uses the sideloaded Release MSIX through the `desktop` skill; dev builds have their own identity (DIST-3), and a dev copy lives only as long as its test: stop the Store copy first, then uninstall the dev copy and restart the Store copy when done (D-137). Use a debug or unpackaged build only when asked for one.
 
 ## Release
 
