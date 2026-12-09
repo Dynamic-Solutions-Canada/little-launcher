@@ -2356,6 +2356,12 @@ public sealed partial class WebFlyoutWindow : Window
             ApplyFullScreen(false);
         }
 
+        // Record where every tab is right now, while the browsers can still be asked: the restore
+        // that follows this teardown reads nothing else. Catches any address change no event saved,
+        // and replaces a queued save that would otherwise run after the tabs are gone.
+        CancelQueuedSessionSave();
+        SaveSession();
+
         _webView = null;
         _revealOnNavigationCompleted = false;
 
@@ -2783,6 +2789,25 @@ public sealed partial class WebFlyoutWindow : Window
             }
 
             UpdateTabChip(tab);
+        };
+
+        // A single-page app changes its address without a new document: Gmail going from the
+        // inbox to an email and back is a fragment or pushState change, which never raises
+        // NavigationCompleted. Without this the session kept whichever address the last full load
+        // or tab event happened to catch, and an idle unload then reopened the launcher on an
+        // email the user had long since left. New documents are already saved on completion.
+        // Queued rather than immediate, because some pages rewrite their address constantly.
+        // The arguments are released here for the reason given above NavigationCompleted.
+        core.SourceChanged += (_, e) =>
+        {
+            try
+            {
+                if (!e.IsNewDocument)
+                {
+                    QueueSessionSave();
+                }
+            }
+            finally { ReleaseWebViewObject(e); }
         };
 
         // The chip is the only place a background tab says what it is, so its title follows the

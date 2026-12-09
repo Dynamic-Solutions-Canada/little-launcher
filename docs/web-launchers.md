@@ -2206,6 +2206,7 @@ no browser-action UI**, so `Services/BrowserExtensionService.cs` and
   once and then browsed within recorded the address it started at, or, far more often, nothing at
   all. `NavigationCompleted` is the moment a tab's address is finally real, and it runs **per tab**,
   not per active tab.
+- **Also saved from `SourceChanged` for same-document changes, and once more before an idle unload.** A single-page app moves without a new document: Gmail going from the inbox to an email and back is a fragment change, which raises no `NavigationCompleted`. The session kept whichever address the last full load or tab event caught (typically an email that was open when a link from it was opened in a tab), and the next open after an unload landed on that email instead of the inbox it was left on. These saves wait two seconds for the address to settle (`QueueSessionSave`), because some pages rewrite it constantly (a map on every pan) and each save writes the whole settings file. `UnloadWebView` cancels a queued save and saves directly before closing the browsers, because the restore that follows reads nothing else.
 - **A browser that has not navigated yet reports `Source` as the empty string, not `null`.** So
   `Source ?? NavigatedUrl` never fired, and the save that runs during tab creation found nothing to
   record. Test with `IsBlankAddress`, including `about:blank`: a pending initial document must not

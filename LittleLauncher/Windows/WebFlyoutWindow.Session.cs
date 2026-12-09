@@ -32,6 +32,37 @@ public sealed partial class WebFlyoutWindow
     /// </remarks>
     private bool _restoringSession;
 
+    /// <summary>How long in-page address changes settle before the session is written.</summary>
+    private static readonly TimeSpan SessionSaveDelay = TimeSpan.FromSeconds(2);
+
+    /// <summary>Coalesces the saves <see cref="QueueSessionSave"/> asks for; created on first use.</summary>
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _sessionSaveTimer;
+
+    /// <summary>Saves the session shortly, coalescing repeat requests into one write.</summary>
+    /// <remarks>
+    /// For in-page address changes, which some sites make constantly: a map rewriting its URL on
+    /// every pan, or a page tracking the section scrolled to. Each save writes the whole settings
+    /// file on the UI thread, so these wait for the address to settle. <see cref="UnloadWebView"/>
+    /// cancels a pending one and saves directly, so a teardown never loses the last change.
+    /// </remarks>
+    private void QueueSessionSave()
+    {
+        if (_sessionSaveTimer == null)
+        {
+            _sessionSaveTimer = DispatcherQueue.CreateTimer();
+            _sessionSaveTimer.Interval = SessionSaveDelay;
+            _sessionSaveTimer.IsRepeating = false;
+            _sessionSaveTimer.Tick += (_, _) => SaveSession();
+        }
+
+        // Restarting is what makes it a debounce: the write happens once the changes stop.
+        _sessionSaveTimer.Stop();
+        _sessionSaveTimer.Start();
+    }
+
+    /// <summary>Drops a save <see cref="QueueSessionSave"/> has not run yet.</summary>
+    private void CancelQueuedSessionSave() => _sessionSaveTimer?.Stop();
+
     /// <summary>Records the open tabs, so the next run can put them back.</summary>
     /// <remarks>
     /// <b>No tabs is never a session.</b> A launcher reaches zero tabs two ways, and only one of
