@@ -9,7 +9,7 @@
 
   <!-- This app's own packages. -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageVersion Include="SSH.NET" Version="2026.0.1" />
   </ItemGroup>
 </Project>
