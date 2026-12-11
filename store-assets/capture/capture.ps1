@@ -1,6 +1,7 @@
 # Little Launcher's Store screenshots in one listing language (store-assets/README.md, "Screenshots"). ASCII only.
 #
-# Run by capture.sh through app_test_ui, in the guest's desktop session, after screenshot-desktop.ps1
+# Run by capture-locale.sh through app_test_ui, in the guest's desktop session, once per language in
+# one throwaway session (windows-build-tools' capture-locales.sh), after screenshot-desktop.ps1
 # -Mode Prepare, with a dev package installed and Windows in this locale's display language. Reads its
 # inputs from C:\apptest\capture-input.json (locale, scale), writes seed-settings.json with every name
 # replaced by this locale's from sample-data.json, and saves the eight raw captures with their
@@ -86,11 +87,20 @@ function Get-FlyoutWindow([int]$MinWidth) {
 
 <#
 Write the seed settings for this locale: every Name replaced by its translation, the app's language
-set to this locale, and the installed version as the last run, so no upgrade notice shows. Then
-restart the app on them.
+set to this locale, and the installed version as the last run, so no upgrade notice shows. The web
+profiles are removed first, so nothing carries over from the previous language. Then restart the app
+on them.
 #>
 function Start-Seeded {
     Stop-App
+    # Languages share one session, so the web launchers' WebView2 profiles (cookies, site settings)
+    # from the previous language go too; its helper processes can hold files for a moment.
+    $profiles = Join-Path $dataDir 'WebProfiles'
+    for ($i = 0; $i -lt 10 -and (Test-Path $profiles); $i++) {
+        Remove-Item $profiles -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path $profiles) { Start-Sleep -Seconds 1 }
+    }
+    if (Test-Path $profiles) { throw "Could not remove $profiles" }
     $seed = Get-Content C:\apptest\seed-settings.json -Raw -Encoding UTF8 | ConvertFrom-Json
     $seed.PSObject.Properties.Remove('_comment')
     $seed.LanguageOverride = $locale
@@ -273,7 +283,7 @@ function Save-SettingsCaptures {
 
 # Windows itself must already be in this language; the app is set to it in the seed.
 $ui = Get-DisplayLanguage   # not Get-UICulture, which reads en-US for zh-CN and ja-JP in a console (ui-lib.ps1)
-if ($ui -ne $locale) { throw "Windows is in $ui, not ${locale}; switch it first (capture.sh, CAPTURE_PREPARE_LOCALE)" }
+if ($ui -ne $locale) { throw "Windows is in $ui, not ${locale}; capture-locales.sh switches it before each language" }
 
 New-Item -ItemType Directory -Force $UiOut | Out-Null
 Get-ChildItem $UiOut -File | Where-Object Extension -in '.png', '.json' | Remove-Item
@@ -305,5 +315,7 @@ finally {
     tzutil /s $savedTimeZone
 }
 
-# The Everyday pin stays until screenshot-desktop.ps1 -Mode Restore, which removes pins a run added.
+# The Everyday pin stays for now. capture-locales.sh runs screenshot-desktop.ps1 -Mode Prepare before
+# the next language, whose unpin step should take it off (not yet seen on the VM), and the session's
+# rollback removes it with everything else.
 Write-Output "capture finished: $locale"
