@@ -145,7 +145,7 @@ publisher and never removes packages or forces a downgrade.
 
 ## Third-party notices
 
-`LittleLauncher/THIRD-PARTY-NOTICES.txt` lists every NuGet package the app ships, with its licence, and ships in the package (HYG-3). winui-app-kit's generator writes it from the restore graph: run `npm run generate:notices` after any package change and commit the file with the change. `npm run check:notices`, part of `validate`, fails when it is stale or when the About page's link (`AboutContent.NoticesPath`) names another path. A Dependabot NuGet PR leaves the file stale, so redo the bump on `main` with the regenerated file and close the PR (see the kit README's "Third-party notices").
+The Windows package carries `THIRD-PARTY-NOTICES.txt`, listing every NuGet package the app ships with its licence (HYG-3). winui-app-kit's packaging script writes it into every package and fails when the package lacks it, so nothing is committed and a Dependabot NuGet PR needs no follow-up. The About page's link opens that bundled copy. `npm run notices`, part of `validate`, writes a preview to `.artifacts/THIRD-PARTY-NOTICES.txt` and fails when a package's licence can't be shipped (see the kit README's "Third-party notices").
 
 ## Toast notifications in MSIX
 
