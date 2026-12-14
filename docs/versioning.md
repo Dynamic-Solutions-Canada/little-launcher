@@ -43,10 +43,7 @@ Use the `release` skill; it holds the full procedure (REL-8, REL-12). In short: 
 
 ## Version bump guidance
 
-Before preparing a Store update, account for versions already handed off for upload as well as
-published Git tags. Store submissions can precede GitHub releases. Changed package contents need
-a newer release version; reusing the same version and filename makes replacement builds ambiguous
-and can conflict with packages already submitted to Partner Center.
+Before preparing a Store update, account for versions already handed off for upload as well as published Git tags. Store submissions can precede GitHub releases. Changed package contents need a newer release version; reusing the same version and filename makes replacement builds ambiguous and can conflict with packages already submitted to Partner Center.
 
 - **Patch** (`v1.0.1`): Bug fixes, minor tweaks, no new features
 - **Minor** (`v1.1.0`): New features, non-breaking changes
@@ -54,7 +51,4 @@ and can conflict with packages already submitted to Partner Center.
 
 ## Local WSL build and install
 
-Use `npm run package:desktop:dev`, `npm run verify:desktop`, `npm run install:desktop`,
-and `npm run package:desktop` from WSL. See [the common desktop workflow](windows-development.md).
-Direct PowerShell packaging commands above describe release internals, not the
-local development entry point. Never uninstall to bypass a same-version error.
+Use `npm run package:desktop:dev`, `npm run verify:desktop`, `npm run install:desktop`, and `npm run package:desktop` from WSL. See [the common desktop workflow](windows-development.md). Direct PowerShell packaging commands above describe release internals, not the local development entry point. Never uninstall to bypass a same-version error.

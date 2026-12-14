@@ -4,21 +4,11 @@ Little Launcher has native Windows and Linux hosts with compatible portable laun
 
 ## Windows high-level flow
 
-Messaging presets in `Models/WebLauncherPresets.cs` feed the existing launcher creation and
-browser paths. They create normal editable launchers, with no new persisted preset identity.
+Messaging presets in `Models/WebLauncherPresets.cs` feed the existing launcher creation and browser paths. They create normal editable launchers, with no new persisted preset identity.
 
-Web fullscreen retains its presentation across dismissal while the page remains loaded.
-`WebFlyoutWindow.FullscreenTitleBar.cs` reuses the existing header as a hover-revealed overlay
-with window controls and dragging, without changing the fullscreen browser viewport.
-Contained fullscreen can use the existing temporary maximize state without exiting page fullscreen.
-`WebFlyoutWindow.ContentFullscreen.cs` detects visible videos for the header's fullscreen action;
-the explicit click requests browser fullscreen with user activation, and normal fullscreen events
-apply the launcher's contained/display policy.
+Web fullscreen retains its presentation across dismissal while the page remains loaded. `WebFlyoutWindow.FullscreenTitleBar.cs` reuses the existing header as a hover-revealed overlay with window controls and dragging, without changing the fullscreen browser viewport. Contained fullscreen can use the existing temporary maximize state without exiting page fullscreen. `WebFlyoutWindow.ContentFullscreen.cs` detects visible videos for the header's fullscreen action; the explicit click requests browser fullscreen with user activation, and normal fullscreen events apply the launcher's contained/display policy.
 
-Tray icons are the kit's `TrayIconHost`, one icon per launcher; a click anchors at the icon's centre
-from the kit's `TrayIcon.GetAnchor`. Notification activation uses the icon's rectangle through
-`MainWindow.TryResolveTrayAnchorPoint` (the kit's `TrayIcon.TryGetAnchor`), and when the shell has
-none falls back to the launcher's taskbar button, then the cursor.
+Tray icons are the kit's `TrayIconHost`, one icon per launcher; a click anchors at the icon's centre from the kit's `TrayIcon.GetAnchor`. Notification activation uses the icon's rectangle through `MainWindow.TryResolveTrayAnchorPoint` (the kit's `TrayIcon.TryGetAnchor`), and when the shell has none falls back to the launcher's taskbar button, then the cursor.
 
 ```
 App.xaml  →  MainWindow (invisible, owns tray icon)
@@ -58,31 +48,18 @@ The shared view owns templates, rendering, hover/group affordances, custom reord
 
 **Geometry contract:** entering edit mode may add column headers/empty targets to height but must not change column width or item size. The toolbar stays outside the item body in both hosts. Height uses arithmetic throughout; label width measures only strings with the in-tree measurer. The regular host scrolls the natural extent, while the popup applies monitor clamping. Never add `UpdateLayout` or feed measured container sizes back into the layout arithmetic.
 
-**Source of truth:** `_launcher.Items` is authoritative and `_columnLists` is a derived view.
-Structural edits (add/remove/rename) mutate the flat list and let the rebuild regenerate
-columns: they must *not* call `SyncColumnsToFlatList()`, which clears `_launcher.Items` and
-would resurrect anything just removed. Drag-and-drop is the opposite: it mutates `_columnLists`
-and flushes back via `PersistFlyoutReorder()`.
+**Source of truth:** `_launcher.Items` is authoritative and `_columnLists` is a derived view. Structural edits (add/remove/rename) mutate the flat list and let the rebuild regenerate columns: they must *not* call `SyncColumnsToFlatList()`, which clears `_launcher.Items` and would resurrect anything just removed. Drag-and-drop is the opposite: it mutates `_columnLists` and flushes back via `PersistFlyoutReorder()`.
 
-Drag-and-drop supports cross-column and cross-group moves. All ListViews use
-`CanDragItems="True"` with custom `DragOver`/`Drop` handlers: WinUI 3''s `CanReorderItems` is
-intentionally avoided because it takes full internal control of drag events and cannot support
-cross-collection moves. See [docs/drag-drop.md](docs/drag-drop.md).
+Drag-and-drop supports cross-column and cross-group moves. All ListViews use `CanDragItems="True"` with custom `DragOver`/`Drop` handlers: WinUI 3''s `CanReorderItems` is intentionally avoided because it takes full internal control of drag events and cannot support cross-collection moves. See [docs/drag-drop.md](docs/drag-drop.md).
 
 The same handlers also accept drags from **outside** the app (`LauncherItemsView.ExternalDrop.cs`): a drag arriving with no `_dragItem` set came from File Explorer, the desktop, the Start Menu or a browser, and `DroppedItemFactory` maps its payload to launcher items. This is edit-mode-only out of necessity rather than symmetry; the flyout dismisses on `Deactivated`, so only a pinned flyout survives the user switching to Explorer to pick something up. The Windows 11 Start Menu is *not* a usable drag source: its data package exposes only the app name as text, with the shell item hidden in a clipboard format WinUI 3''s `DataPackageView` does not surface. Dragging the same apps from their `.lnk` files under `Start Menu\Programs` in Explorer works.
 
 
 ## Web launchers
 
-`Launcher.Kind` decides which window a tray click opens. `Windows/LauncherPanels.cs` is the only
-place that resolves it: tray clicks, the companion exe's `PostMessage`, launcher deletion and
-sync-driven removal all route through `Toggle` / `Dispose` / `SyncKind` / `WarmUp` rather than
-naming a window class.
+`Launcher.Kind` decides which window a tray click opens. `Windows/LauncherPanels.cs` is the only place that resolves it: tray clicks, the companion exe's `PostMessage`, launcher deletion and sync-driven removal all route through `Toggle` / `Dispose` / `SyncKind` / `WarmUp` rather than naming a window class.
 
-`WebFlyoutWindow` presents exactly like `FlyoutWindow`: borderless, always on top,
-`WS_EX_TOOLWINDOW`, anchored above the taskbar, the same slide-and-fade, dismissed on focus loss: 
-but its **resource model is the inverse**, and that is the feature rather than an implementation
-detail:
+`WebFlyoutWindow` presents exactly like `FlyoutWindow`: borderless, always on top, `WS_EX_TOOLWINDOW`, anchored above the taskbar, the same slide-and-fade, dismissed on focus loss: but its **resource model is the inverse**, and that is the feature rather than an implementation detail:
 
 | | FlyoutWindow | WebFlyoutWindow |
 |---|---|---|
@@ -90,170 +67,55 @@ detail:
 | Dismissed | Parked off screen, fully resident | Parked, browser collapsed + suspended, memory target `Low` |
 | Idle | Stays resident forever | Browser closed after `WebIdleUnloadMinutes` (default policy) |
 
-The flyout keeps everything because its content is cheap to hold and expensive to re-rasterise. A
-browser is the opposite: a dashboard of camera cards keeps decoding video and polling for as long as
-its renderer lives, so it is built late and torn down early. Suspension (`TrySuspendAsync`) is
-best-effort, it declines during media capture or downloads, so the idle unload, not the suspend,
-is what makes "costs nothing while hidden" true.
+The flyout keeps everything because its content is cheap to hold and expensive to re-rasterise. A browser is the opposite: a dashboard of camera cards keeps decoding video and polling for as long as its renderer lives, so it is built late and torn down early. Suspension (`TrySuspendAsync`) is best-effort, it declines during media capture or downloads, so the idle unload, not the suspend, is what makes "costs nothing while hidden" true.
 
-Measured end to end: opening the flyout started six `msedgewebview2` processes, dismissing left them
-suspended, and the idle timer returned the process count to exactly its pre-open baseline. Reopening
-after that rebuilds from nothing and lands at the same anchored position.
+Measured end to end: opening the flyout started six `msedgewebview2` processes, dismissing left them suspended, and the idle timer returned the process count to exactly its pre-open baseline. Reopening after that rebuilds from nothing and lands at the same anchored position.
 
-A web launcher holds a list of bookmarks; the first is the page it opens and the rest show as a
-browser-style bar along the bottom: several web launchers in one tray icon. See
-[docs/web-launchers.md](docs/web-launchers.md) for the single-source rule that keeps
-"which URL is showing" answerable in one place.
+A web launcher holds a list of bookmarks; the first is the page it opens and the rest show as a browser-style bar along the bottom: several web launchers in one tray icon. See [docs/web-launchers.md](docs/web-launchers.md) for the single-source rule that keeps "which URL is showing" answerable in one place.
 
-The flyout is resized by dragging its edges: invisible XAML grips, since a window with no
-non-client area has no system sizing border to grab, and the dragged size is persisted onto the
-launcher. Its header gear opens `LauncherSettingsWindow` under the same modal contract the item
-flyout uses (pin open, drop always-on-top, restore activation on close).
+The flyout is resized by dragging its edges: invisible XAML grips, since a window with no non-client area has no system sizing border to grab, and the dragged size is persisted onto the launcher. Its header gear opens `LauncherSettingsWindow` under the same modal contract the item flyout uses (pin open, drop always-on-top, restore activation on close).
 
-The header also **maximizes the flyout to the monitor's work area, temporarily**: unlike a drag, it
-writes nothing to the launcher and is dropped when the flyout is dismissed, so the next open is at
-the configured size again. That is a different thing from page fullscreen, which the page enters,
-which hides the chrome for the duration. It takes the whole monitor by default, or stays inside
-the resizable launcher under **Fullscreen fills launcher**. **Fit fullscreen to video** optionally
-fits that viewport to the video's intrinsic aspect ratio (`Windows/WebFlyoutWindow.VideoFit.cs`).
-The automatic size is temporary; a manual resize takes over and follows the normal persistence policy.
+The header also **maximizes the flyout to the monitor's work area, temporarily**: unlike a drag, it writes nothing to the launcher and is dropped when the flyout is dismissed, so the next open is at the configured size again. That is a different thing from page fullscreen, which the page enters, which hides the chrome for the duration. It takes the whole monitor by default, or stays inside the resizable launcher under **Fullscreen fills launcher**. **Fit fullscreen to video** optionally fits that viewport to the video's intrinsic aspect ratio (`Windows/WebFlyoutWindow.VideoFit.cs`). The automatic size is temporary; a manual resize takes over and follows the normal persistence policy.
 
-**Double-clicking the caption does the same thing**, in both directions, because that is what a
-double-click on a title bar means on every other window. The caption is the three strips that
-already drag the window: the header, the empty part of the tab strip and the empty part of the
-bookmark bar. It is recognised inside `BeginWindowMove` against the system's own double-click time
-and slop box rather than by handling `DoubleTapped`: those strips mark their own `PointerPressed`
-handled to start the drag, and XAML raises no tap gestures for a pointer whose press was taken.
+**Double-clicking the caption does the same thing**, in both directions, because that is what a double-click on a title bar means on every other window. The caption is the three strips that already drag the window: the header, the empty part of the tab strip and the empty part of the bookmark bar. It is recognised inside `BeginWindowMove` against the system's own double-click time and slop box rather than by handling `DoubleTapped`: those strips mark their own `PointerPressed` handled to start the drag, and XAML raises no tap gestures for a pointer whose press was taken.
 
-**Resting on that same button drops a position picker** (`Windows/WebFlyoutWindow.PositionPicker.cs`),
-a 3x3 grid of little screens, the way Windows 11 hangs snap layouts off the maximize button. It moves
-the window and writes nothing, borrowing nine of the presets the "Opens at" setting offers without
-touching the setting itself: that menu says where a launcher *opens*, this says where it should be
-right now.
+**Resting on that same button drops a position picker** (`Windows/WebFlyoutWindow.PositionPicker.cs`), a 3x3 grid of little screens, the way Windows 11 hangs snap layouts off the maximize button. It moves the window and writes nothing, borrowing nine of the presets the "Opens at" setting offers without touching the setting itself: that menu says where a launcher *opens*, this says where it should be right now.
 
-The header's **"…" menu** groups launcher settings into General, Appearance, Size and position,
-Behavior, and Privacy and sign-ins. A shared ordered definition list supplies the same labels and
-order to the settings window's expanders. Each menu group links to its settings section, while
-bar visibility, zoom, anchor, size memory, window mode, pin, and fullscreen controls remain immediate
-quick controls. Address, icon, dimensions, and profile edits use their existing owned settings
-window. Page actions, keyboard shortcuts, app settings, and Advanced troubleshooting remain
-accessible; opening a section runs no maintenance or privacy action.
+The header's **"…" menu** groups launcher settings into General, Appearance, Size and position, Behavior, and Privacy and sign-ins. A shared ordered definition list supplies the same labels and order to the settings window's expanders. Each menu group links to its settings section, while bar visibility, zoom, anchor, size memory, window mode, pin, and fullscreen controls remain immediate quick controls. Address, icon, dimensions, and profile edits use their existing owned settings window. Page actions, keyboard shortcuts, app settings, and Advanced troubleshooting remain accessible; opening a section runs no maintenance or privacy action.
 
-In launcher settings, General, Appearance, and Size and position start expanded; Behavior and
-Privacy and sign-ins start collapsed. All Sync destination sections still start expanded. Users
-may collapse and reopen sections without an automatic scroll request. Explicit launcher section
-links expand their target if needed and use one ordinary framework `StartBringIntoView` request
-after the form loads.
-Advanced remains the existing troubleshooting submenu, closed until opened.
+In launcher settings, General, Appearance, and Size and position start expanded; Behavior and Privacy and sign-ins start collapsed. All Sync destination sections still start expanded. Users may collapse and reopen sections without an automatic scroll request. Explicit launcher section links expand their target if needed and use one ordinary framework `StartBringIntoView` request after the form loads. Advanced remains the existing troubleshooting submenu, closed until opened.
 
-An **address bar** can sit under the header (`Launcher.WebShowAddressBar`, off by default). It is
-switched on from that menu; there is no separate reveal-for-this-visit button, because one
-affordance beats two that differ only in how long they last.
+An **address bar** can sit under the header (`Launcher.WebShowAddressBar`, off by default). It is switched on from that menu; there is no separate reveal-for-this-visit button, because one affordance beats two that differ only in how long they last.
 
-**A web launcher is a list of bookmarks whose first entry is the address it opens.** "A single web
-address" is simply a launcher with one bookmark; add a second: in settings, or with the star in the
-flyout, and they appear as a bar along the bottom. There is no mode switch between the two and no
-setting for the bar: one page has nothing to pick between, two does. A launcher written before
-the two merged is brought forward by `Launcher.MigrateWebModel`, which runs on load *and* on every
-sync merge: the older build goes on sending the legacy fields for as long as another machine has
-not been upgraded.
+**A web launcher is a list of bookmarks whose first entry is the address it opens.** "A single web address" is simply a launcher with one bookmark; add a second: in settings, or with the star in the flyout, and they appear as a bar along the bottom. There is no mode switch between the two and no setting for the bar: one page has nothing to pick between, two does. A launcher written before the two merged is brought forward by `Launcher.MigrateWebModel`, which runs on load *and* on every sync merge: the older build goes on sending the legacy fields for as long as another machine has not been upgraded.
 
-The bar behaves like a browser's and holds no state of its own
-(`Windows/WebFlyoutWindow.Bookmarks.cs`): clicking a bookmark loads it in the tab in front, a
-middle-click or a Shift/Ctrl-click opens it in a new one, clicking the bookmark for the page already
-showing loads it again, and nothing in the bar is highlighted: what is showing is the tab's
-business. Extra browsers are only ever made by a gesture that asks for one.
+The bar behaves like a browser's and holds no state of its own (`Windows/WebFlyoutWindow.Bookmarks.cs`): clicking a bookmark loads it in the tab in front, a middle-click or a Shift/Ctrl-click opens it in a new one, clicking the bookmark for the page already showing loads it again, and nothing in the bar is highlighted: what is showing is the tab's business. Extra browsers are only ever made by a gesture that asks for one.
 
-That bar is also **edited from itself**, not only from settings: a star at the end of the address
-bar adds or removes whatever the address box shows: the page you are on, or an address you have
-typed but not yet visited, and the "…" menu carries the same action, since the address bar is off
-by default. Right-clicking a bookmark opens it here or in a new tab, renames it, points it somewhere
-else, copies or opens its address, makes it the one that opens by default, moves it or removes it;
-and dragging one along the bar reorders it, with an accent caret marking where it will land. Neither
-editing nor deleting a bookmark disturbs the page on screen. Launcher settings still holds the full
-list, which is the right shape for a launcher being set up rather than one being used. See
-[docs/web-launchers.md](docs/web-launchers.md).
+That bar is also **edited from itself**, not only from settings: a star at the end of the address bar adds or removes whatever the address box shows: the page you are on, or an address you have typed but not yet visited, and the "…" menu carries the same action, since the address bar is off by default. Right-clicking a bookmark opens it here or in a new tab, renames it, points it somewhere else, copies or opens its address, makes it the one that opens by default, moves it or removes it; and dragging one along the bar reorders it, with an accent caret marking where it will land. Neither editing nor deleting a bookmark disturbs the page on screen. Launcher settings still holds the full list, which is the right shape for a launcher being set up rather than one being used. See [docs/web-launchers.md](docs/web-launchers.md).
 
-**Every browser a web launcher owns is a tab** (`Windows/WebFlyoutWindow.Tabs.cs`), and a link
-asking for a new window becomes one instead of leaving for the real browser: using the browser's
-own `NewWindowRequested.NewWindow`, so an OAuth popup keeps its opener and can hand its result back.
-A strip between the header and the address bar switches between them, appearing on its own once
-there are two. The load-bearing distinction is **who chose the address**: tabs the launcher owns
-(its own page) may write its icon and be re-navigated when its settings change; a tab opened from a
-link, or from a middle-clicked bookmark, is the user's own place and nothing configured may move
-it. See [docs/web-launchers.md](docs/web-launchers.md).
+**Every browser a web launcher owns is a tab** (`Windows/WebFlyoutWindow.Tabs.cs`), and a link asking for a new window becomes one instead of leaving for the real browser: using the browser's own `NewWindowRequested.NewWindow`, so an OAuth popup keeps its opener and can hand its result back. A strip between the header and the address bar switches between them, appearing on its own once there are two. The load-bearing distinction is **who chose the address**: tabs the launcher owns (its own page) may write its icon and be re-navigated when its settings change; a tab opened from a link, or from a middle-clicked bookmark, is the user's own place and nothing configured may move it. See [docs/web-launchers.md](docs/web-launchers.md).
 
-Web launchers also get a **Start Menu shortcut each**, in a `Programs\Little Launcher\` group kept
-in sync by `Services/StartMenuShortcutService`, so they can be opened from Start search, PowerToys
-Command Palette or anything else that indexes the Start Menu. The shortcuts run the same command a
-taskbar pin does, and deliberately carry **no AUMID**: an earlier version of them did, competed
-with the companion's relaunch properties for pin identity, and produced duplicate pins.
+Web launchers also get a **Start Menu shortcut each**, in a `Programs\Little Launcher\` group kept in sync by `Services/StartMenuShortcutService`, so they can be opened from Start search, PowerToys Command Palette or anything else that indexes the Start Menu. The shortcuts run the same command a taskbar pin does, and deliberately carry **no AUMID**: an earlier version of them did, competed with the companion's relaunch properties for pin identity, and produced duplicate pins.
 
-A web launcher can also stop being a flyout altogether: `Launcher.WebRegularWindow` (Behavior) drops
-always-on-top and dismiss-on-focus-loss and puts it in the taskbar and the task switcher, so its
-pinned button shows the running indicator and closes it when clicked. **The switcher entry cannot be
-declined**: taskbar eligibility is `WS_EX_TOOLWINDOW`, which governs both, and four ways round it
-were measured and failed; see [docs/web-launchers.md](docs/web-launchers.md). That
-is why the setting names a window kind rather than offering a taskbar-only toggle. In that mode the
-header also carries a **minimize** button, and the window stamps the three
-`PKEY_AppUserModel_Relaunch*` properties alongside its AUMID so its taskbar button can be **pinned**
-from its own right-click menu: an AUMID names a group but does not say how to start it again, so
-without them there was nothing for a pin to record.
+A web launcher can also stop being a flyout altogether: `Launcher.WebRegularWindow` (Behavior) drops always-on-top and dismiss-on-focus-loss and puts it in the taskbar and the task switcher, so its pinned button shows the running indicator and closes it when clicked. **The switcher entry cannot be declined**: taskbar eligibility is `WS_EX_TOOLWINDOW`, which governs both, and four ways round it were measured and failed; see [docs/web-launchers.md](docs/web-launchers.md). That is why the setting names a window kind rather than offering a taskbar-only toggle. In that mode the header also carries a **minimize** button, and the window stamps the three `PKEY_AppUserModel_Relaunch*` properties alongside its AUMID so its taskbar button can be **pinned** from its own right-click menu: an AUMID names a group but does not say how to start it again, so without them there was nothing for a pin to record.
 
-**Always-on-top is a band, not a place.** Several launchers can sit in it at once, so the one that
-takes focus re-asserts its position at the head of it (`RaiseWithinTopmostBand`), and `SetTopmost`
-refuses to re-apply a value the window already has. Without the second half, `ApplyLauncherChanges`
-firing on a background favicon fetch pushed an idle launcher in front of the one being read.
+**Always-on-top is a band, not a place.** Several launchers can sit in it at once, so the one that takes focus re-asserts its position at the head of it (`RaiseWithinTopmostBand`), and `SetTopmost` refuses to re-apply a value the window already has. Without the second half, `ApplyLauncherChanges` firing on a background favicon fetch pushed an idle launcher in front of the one being read.
 
-Per-launcher WebView2 profiles live in `%AppData%\LittleLauncher\WebProfiles\{launcherId}`, which is
-what keeps a dashboard signed in across app restarts.
+Per-launcher WebView2 profiles live in `%AppData%\LittleLauncher\WebProfiles\{launcherId}`, which is what keeps a dashboard signed in across app restarts.
 
-**Site permissions and notifications** are the host's job, not the browser's: WebView2 raises
-`PermissionRequested` and `NotificationReceived` and does nothing further, so an unhandled
-notification is dropped and an unhandled permission falls back to a prompt sized for a browser
-window. `Windows/WebFlyoutWindow.Permissions.cs` answers both: camera, microphone, location and the
-rest are asked for in a bar above the page and remembered per launcher profile, and page
-notifications become Windows toasts that reopen the launcher they came from. Notifications need a
-running page, which is exactly what the resource model above takes away, so granting them **offers**
-to move the launcher to `KeepRunning` rather than changing it silently.
+**Site permissions and notifications** are the host's job, not the browser's: WebView2 raises `PermissionRequested` and `NotificationReceived` and does nothing further, so an unhandled notification is dropped and an unhandled permission falls back to a prompt sized for a browser window. `Windows/WebFlyoutWindow.Permissions.cs` answers both: camera, microphone, location and the rest are asked for in a bar above the page and remembered per launcher profile, and page notifications become Windows toasts that reopen the launcher they came from. Notifications need a running page, which is exactly what the resource model above takes away, so granting them **offers** to move the launcher to `KeepRunning` rather than changing it silently.
 
-WebView2 reports only *non-persistent* notifications (`new Notification(...)`); one raised through
-`ServiceWorkerRegistration.showNotification()` is created inside Chromium and never reaches the
-host, so it is shown nowhere and dropped in silence. Since that persistent API is the one every
-messaging site actually uses, a document-created script rewrites it in the page to the flavour the
-host can see: tag replacement and `getNotifications()` included.
+WebView2 reports only *non-persistent* notifications (`new Notification(...)`); one raised through `ServiceWorkerRegistration.showNotification()` is created inside Chromium and never reaches the host, so it is shown nowhere and dropped in silence. Since that persistent API is the one every messaging site actually uses, a document-created script rewrites it in the page to the flavour the host can see: tag replacement and `getNotifications()` included.
 
-**Every toast has to be taken back off again**, and nothing here used to. Clicking one withdraws it,
-which Windows does itself, and that was the only route, so opening a launcher any other way left
-its toasts sitting there, including toasts for messages already read on a phone. A full Action
-Center queue does *not* block new notifications (it is per app, FIFO, and a toast expires after
-three days), but the queue being per *app* means every launcher splits one budget of twenty evicted
-oldest-first, and Windows scores the whole app on how often its notifications get acted on before
-offering to switch them off: all of them, since the launchers share one identity. So a toast is taken back off when the page closes its
-notification (relayed out of the service worker as well as the page), when the launcher is next
-brought to the front, when the launcher is deleted, and by Windows itself on the next reboot. Each
-launcher's toasts are filed under a group of their own, so clearing one leaves the others and the
-app's own notices alone, and each carries a header with its launcher's name so Notification Center
-files them under the launcher rather than under the app. Windows does not clear a header's
-notifications when it is clicked, its documentation says so outright, so the app does that itself.
-A launcher is also held to five toasts at a time, since twenty is the whole app's budget and every
-launcher spends from it.
+**Every toast has to be taken back off again**, and nothing here used to. Clicking one withdraws it, which Windows does itself, and that was the only route, so opening a launcher any other way left its toasts sitting there, including toasts for messages already read on a phone. A full Action Center queue does *not* block new notifications (it is per app, FIFO, and a toast expires after three days), but the queue being per *app* means every launcher splits one budget of twenty evicted oldest-first, and Windows scores the whole app on how often its notifications get acted on before offering to switch them off: all of them, since the launchers share one identity. So a toast is taken back off when the page closes its notification (relayed out of the service worker as well as the page), when the launcher is next brought to the front, when the launcher is deleted, and by Windows itself on the next reboot. Each launcher's toasts are filed under a group of their own, so clearing one leaves the others and the app's own notices alone, and each carries a header with its launcher's name so Notification Center files them under the launcher rather than under the app. Windows does not clear a header's notifications when it is clicked, its documentation says so outright, so the app does that itself. A launcher is also held to five toasts at a time, since twenty is the whole app's budget and every launcher spends from it.
 
-A notification object is owned by the browser that raised it, and calling into one after that
-browser has closed is a fail-fast that kills the app rather than throwing. The handler therefore
-finishes with the notification before it builds the toast: `AppNotificationManager.Show()` pumps
-the message loop, and the idle unload can run inside it, and tracked notifications are dropped when
-the browser unloads.
+A notification object is owned by the browser that raised it, and calling into one after that browser has closed is a fail-fast that kills the app rather than throwing. The handler therefore finishes with the notification before it builds the toast: `AppNotificationManager.Show()` pumps the message loop, and the idle unload can run inside it, and tracked notifications are dropped when the browser unloads.
 
-See [docs/web-launchers.md](docs/web-launchers.md) for the WinUI WebView2 limits
-worked around (no controller access, so zoom is CSS; focus-loss must be re-verified against
-`GetForegroundWindow` because the browser's HWNDs are children of the window).
+See [docs/web-launchers.md](docs/web-launchers.md) for the WinUI WebView2 limits worked around (no controller access, so zoom is CSS; focus-loss must be re-verified against `GetForegroundWindow` because the browser's HWNDs are children of the window).
 
 ## Owned editor windows
 
-Editing UI opened from the flyout uses standalone windows, not `ContentDialog`: a dialog
-renders inside its host window''s content area and cannot overflow the HWND, and the flyout is
-frequently narrower and shorter than the form.
+Editing UI opened from the flyout uses standalone windows, not `ContentDialog`: a dialog renders inside its host window''s content area and cannot overflow the HWND, and the flyout is frequently narrower and shorter than the form.
 
 | Window | Purpose |
 |---|---|
@@ -261,17 +123,9 @@ frequently narrower and shorter than the form.
 | `TextPromptWindow` | Single-field prompt (group name) |
 | `LauncherSettingsWindow` | Per-launcher settings in shared ordered sections; owned section links from the flyout and normal entry from the Launchers page |
 
-The item editor's app picker labels duplicate catalog names with executable filenames,
-without changing the name or target saved on selection. Duplicate detection runs before search
-filtering. `AppPickerRowActions` gives each recycled list container a full-target tooltip and
-a keyboard-accessible menu: Open uses the shared item launch path immediately, including for
-uninstallers, and Open containing folder is disabled for virtual targets or missing parents.
+The item editor's app picker labels duplicate catalog names with executable filenames, without changing the name or target saved on selection. Duplicate detection runs before search filtering. `AppPickerRowActions` gives each recycled list container a full-target tooltip and a keyboard-accessible menu: Open uses the shared item launch path immediately, including for uninstallers, and Open containing folder is disabled for virtual targets or missing parents.
 
-All three share `WindowChrome` for the app icon (set through the kit's DPI-aware `WindowIcon`) and a themed custom title bar (a default WinUI
-title bar does not follow `RequestedTheme`). The flyout **drops its always-on-top flag** while
-one is open, owner relationship alone does not beat a topmost owner, and closes any open
-editor when edit mode ends, so an orphaned window cannot commit into a launcher the user has
-navigated away from.
+All three share `WindowChrome` for the app icon (set through the kit's DPI-aware `WindowIcon`) and a themed custom title bar (a default WinUI title bar does not follow `RequestedTheme`). The flyout **drops its always-on-top flag** while one is open, owner relationship alone does not beat a topmost owner, and closes any open editor when edit mode ends, so an orphaned window cannot commit into a launcher the user has navigated away from.
 ## Launch modes
 
 By default, launching the app opens the Settings window. Silent mode (tray icon only, no Settings window) is used for Windows startup and companion exe cold-starts:
@@ -296,33 +150,11 @@ By default, launching the app opens the Settings window. Silent mode (tray icon 
 
 ## Icon selection and rendering
 
-`Classes/IconGallery.cs` owns one shared picker core for items and launchers. The wrappers retain
-item app icons/reset versus launcher presets. Browse is an image option in the first tab;
-Confirm/Cancel stay visible outside the scrolling icon list. The picker uses the owning monitor's work area and DPI instead of the size
-of its settings window, and it reads the current selection again on each opening. Every Browse
-entry point initializes the same image picker with its actual owner HWND.
+`Classes/IconGallery.cs` owns one shared picker core for items and launchers. The wrappers retain item app icons/reset versus launcher presets. Browse is an image option in the first tab; Confirm/Cancel stay visible outside the scrolling icon list. The picker uses the owning monitor's work area and DPI instead of the size of its settings window, and it reads the current selection again on each opening. Every Browse entry point initializes the same image picker with its actual owner HWND.
 
-`Classes/IconCatalogView.cs` virtualizes the grouped Fluent and emoji catalogs in a native
-`GridView` with `ItemsWrapGrid` and a modest viewport cache. It owns scrolling inside the finite
-content row; the small preset/image scroller is a sibling. Only nearby tiles are created, and
-recycling refreshes their accessible names, tint and selection borders. Sources are released
-on tab changes and close. `Classes/SelectionReveal.cs` restores saved choices into view only after
-layout, with source/query/open-state guards. Small image lists wrap inside their constrained width;
-large symbol catalogs keep their native virtualization. Use page icon is a web-only pending preset in the shared chooser;
-confirmation restores managed favicon adoption rather than copying the favicon to a custom file.
-`Classes/AutomaticPageIconChoice.cs` decodes the actual saved preview and owns cancellable Retry
-state. `Windows/WebFlyoutWindow.IconPreview.cs` tries an already loaded, awake matching page,
-then the actual site through `Services/FaviconService.IconPreview.cs`, without adopting an icon
-or starting a browser. Direct preview reads reuse HTML/manifest/favicon selection with fresh,
-bounded, cancellable requests and no cache writes or Google fallback. Failed reads explain that
-opening/signing in may be needed. `Classes/PageIconPreview.cs` keeps pending URL-bound PNG bytes in memory and atomically stores the exact confirmed preview, including a smaller explicit choice. Cancel, failure and stale completions leave the custom choice intact. Background adoption still keeps its size safeguard. Confirmation explicitly refreshes derived icons even when the managed path and Custom mode are unchanged, and launcher cards bypass the URI image cache when reloading that path.
+`Classes/IconCatalogView.cs` virtualizes the grouped Fluent and emoji catalogs in a native `GridView` with `ItemsWrapGrid` and a modest viewport cache. It owns scrolling inside the finite content row; the small preset/image scroller is a sibling. Only nearby tiles are created, and recycling refreshes their accessible names, tint and selection borders. Sources are released on tab changes and close. `Classes/SelectionReveal.cs` restores saved choices into view only after layout, with source/query/open-state guards. Small image lists wrap inside their constrained width; large symbol catalogs keep their native virtualization. Use page icon is a web-only pending preset in the shared chooser; confirmation restores managed favicon adoption rather than copying the favicon to a custom file. `Classes/AutomaticPageIconChoice.cs` decodes the actual saved preview and owns cancellable Retry state. `Windows/WebFlyoutWindow.IconPreview.cs` tries an already loaded, awake matching page, then the actual site through `Services/FaviconService.IconPreview.cs`, without adopting an icon or starting a browser. Direct preview reads reuse HTML/manifest/favicon selection with fresh, bounded, cancellable requests and no cache writes or Google fallback. Failed reads explain that opening/signing in may be needed. `Classes/PageIconPreview.cs` keeps pending URL-bound PNG bytes in memory and atomically stores the exact confirmed preview, including a smaller explicit choice. Cancel, failure and stale completions leave the custom choice intact. Background adoption still keeps its size safeguard. Confirmation explicitly refreshes derived icons even when the managed path and Custom mode are unchanged, and launcher cards bypass the URI image cache when reloading that path.
 
-`MainWindow.RenderGlyphBitmap` preserves the existing Fluent icon tint renderer. Complete emoji
-strings instead go through `Classes/GlyphIconRenderer.cs`, which shapes with DirectWrite and draws
-Direct2D color glyphs on a software device. It fits visible ink bounds before drawing and preserves
-premultiplied alpha through bitmap readback. Tray, pin, composite-item and jump-list exports share
-that path, including sequences with surrogate pairs, variation selectors and ZWJ ligatures.
-Native declarations remain in `Classes/NativeMethods.cs`. See [docs/icons.md](docs/icons.md).
+`MainWindow.RenderGlyphBitmap` preserves the existing Fluent icon tint renderer. Complete emoji strings instead go through `Classes/GlyphIconRenderer.cs`, which shapes with DirectWrite and draws Direct2D color glyphs on a software device. It fits visible ink bounds before drawing and preserves premultiplied alpha through bitmap readback. Tray, pin, composite-item and jump-list exports share that path, including sequences with surrogate pairs, variation selectors and ZWJ ligatures. Native declarations remain in `Classes/NativeMethods.cs`. See [docs/icons.md](docs/icons.md).
 
 ## Launcher item icons
 
@@ -342,8 +174,7 @@ After bulk icon changes, callers invoke `FlyoutWindow.InvalidateItems()` so the 
 
 ## Global launcher sync
 
-All launchers sync between machines as one `launchers.json`. The transport is selected by
-`UserSettings.SyncProvider` (`Models/SyncProviders.cs`):
+All launchers sync between machines as one `launchers.json`. The transport is selected by `UserSettings.SyncProvider` (`Models/SyncProviders.cs`):
 
 | Value | Provider | Implementation | Auth |
 |---|---|---|---|
@@ -354,50 +185,19 @@ All launchers sync between machines as one `launchers.json`. The transport is se
 | 4 | Any other folder | `FolderSyncService` | none |
 | 5 | WebDAV (Nextcloud, ownCloud, NAS) | `CloudSyncService` -> `WebDavFileStore` | Basic auth, typed in |
 
-`LauncherSyncService` is the single entry point and dispatches on the provider; nothing outside
-`Services/` names a transport. It exposes `TestAsync()`, `UploadLaunchersAsync()`,
-`DownloadLaunchersAsync(force:)`, `IsConfigured`, and `UsesCredentials`.
+`LauncherSyncService` is the single entry point and dispatches on the provider; nothing outside `Services/` names a transport. It exposes `TestAsync()`, `UploadLaunchersAsync()`, `DownloadLaunchersAsync(force:)`, `IsConfigured`, and `UsesCredentials`.
 
-**OneDrive and Google Drive use their vendor APIs, not synced folders.** They implement the
-narrow `ICloudFileStore` (download / upload / remote-modified-time) over the app-private folder
-each vendor offers: Graph's app folder under `Files.ReadWrite.AppFolder`, and Drive's hidden
-app-data folder under `drive.appdata`. Neither can see anything else in the user's storage. That
-buys what a folder cannot: the service confirms the upload, no sync client need be installed,
-there is no placeholder to hydrate, and the remote's modified time is readable. OneDrive is
-**personal accounts only**; Microsoft has never extended app-folder permission to OneDrive for
-Business.
+**OneDrive and Google Drive use their vendor APIs, not synced folders.** They implement the narrow `ICloudFileStore` (download / upload / remote-modified-time) over the app-private folder each vendor offers: Graph's app folder under `Files.ReadWrite.AppFolder`, and Drive's hidden app-data folder under `drive.appdata`. Neither can see anything else in the user's storage. That buys what a folder cannot: the service confirms the upload, no sync client need be installed, there is no placeholder to hydrate, and the remote's modified time is readable. OneDrive is **personal accounts only**; Microsoft has never extended app-folder permission to OneDrive for Business.
 
-**WebDAV** rides the same `ICloudFileStore` path, but its credentials are typed into the app
-rather than obtained in a browser, so `SignInAsync` verifies a URL/username/password instead of
-opening one. One implementation reaches every WebDAV server, and it costs no app registration,
-consent screen, verification review or client secret: nothing a vendor can revoke. It uses
-`PROPFIND` Depth 0 to verify, `HEAD` for the modified time, and pre-emptive Basic auth (some
-servers answer an unauthenticated `PROPFIND` with 404 rather than 401, which would otherwise look
-like a wrong path).
+**WebDAV** rides the same `ICloudFileStore` path, but its credentials are typed into the app rather than obtained in a browser, so `SignInAsync` verifies a URL/username/password instead of opening one. One implementation reaches every WebDAV server, and it costs no app registration, consent screen, verification review or client secret: nothing a vendor can revoke. It uses `PROPFIND` Depth 0 to verify, `HEAD` for the modified time, and pre-emptive Basic auth (some servers answer an unauthenticated `PROPFIND` with 404 rather than 401, which would otherwise look like a wrong path).
 
-`OAuthPkceClient` implements Authorization Code + PKCE with a loopback redirect, shared by the two
-OAuth providers: hand-rolled rather than pulling in MSAL and the Google SDK for one small file each.
-Sign-in happens in the system browser, so the app never sees credentials. `ProtectedStore`
-persists every sync credential, OAuth tokens and the WebDAV password, DPAPI-encrypted per
-Windows user in `%AppData%\LittleLauncher\cloud-*.dat`, never in settings.json, which this very
-feature uploads. `CloudSyncCredentials` holds the client
-IDs; until they are filled in the two providers report themselves unconfigured.
+`OAuthPkceClient` implements Authorization Code + PKCE with a loopback redirect, shared by the two OAuth providers: hand-rolled rather than pulling in MSAL and the Google SDK for one small file each. Sign-in happens in the system browser, so the app never sees credentials. `ProtectedStore` persists every sync credential, OAuth tokens and the WebDAV password, DPAPI-encrypted per Windows user in `%AppData%\LittleLauncher\cloud-*.dat`, never in settings.json, which this very feature uploads. `CloudSyncCredentials` holds the client IDs; until they are filled in the two providers report themselves unconfigured.
 
-Folder providers (3 and 4) cover everything else: Dropbox, Seafile, Syncthing, a USB stick, and
-OneDrive for Business. There the sync client, not this app, moves the bytes, so a successful
-upload means the file reached disk. `FolderSyncService` writes via `LauncherPayload.WriteAtomic`
-(a temp file and a move: clients upload the instant a file changes, so a plain write can be
-uploaded half-written), reads whole files on a background thread (they may be online-only
-placeholders that block while hydrating), and probes write access with a throwaway file rather
-than trusting `Directory.CreateDirectory`.
+Folder providers (3 and 4) cover everything else: Dropbox, Seafile, Syncthing, a USB stick, and OneDrive for Business. There the sync client, not this app, moves the bytes, so a successful upload means the file reached disk. `FolderSyncService` writes via `LauncherPayload.WriteAtomic` (a temp file and a move: clients upload the instant a file changes, so a plain write can be uploaded half-written), reads whole files on a background thread (they may be online-only placeholders that block while hydrating), and probes write access with a throwaway file rather than trusting `Directory.CreateDirectory`.
 
-`CloudFolderService` locates OneDrive and Google Drive *folders* on the machine: now used only
-by the shared-launcher dialog, since global sync reaches those two through their APIs.
+`CloudFolderService` locates OneDrive and Google Drive *folders* on the machine: now used only by the shared-launcher dialog, since global sync reaches those two through their APIs.
 
-`LauncherPayload` holds what the transports must not duplicate: the timestamped envelope format
-(with a legacy plain-array fallback), the guard that stops an automatic download overwriting
-newer local work, and the in-place merge into the live launcher collection. Only an explicit
-user-initiated download passes `force: true`.
+`LauncherPayload` holds what the transports must not duplicate: the timestamped envelope format (with a legacy plain-array fallback), the guard that stops an automatic download overwriting newer local work, and the in-place merge into the live launcher collection. Only an explicit user-initiated download passes `force: true`.
 
 Full conventions, including how to add a transport: [docs/sync.md](docs/sync.md).
 
@@ -409,17 +209,14 @@ Individual launchers share independently of global sync. `Launcher.SharedSyncMod
 
 The sharing UI lives in `LaunchersPage.xaml.cs`. Transport and direction changes update localized guidance immediately. Share describes publishing, Add Shared Launcher describes recipient setup without guessing direction, and the resulting OneDrive link dialog explains both app editing policy and file permissions. Existing shared-launcher Settings retains its current direction/update workflow, including for subscribers.
 
-`AutoSyncService` manages automatic sync triggers, and is transport-agnostic: everything goes
-through `LauncherSyncService`:
+`AutoSyncService` manages automatic sync triggers, and is transport-agnostic: everything goes through `LauncherSyncService`:
 - Downloads launchers on startup, then syncs shared launchers.
 - Debounced upload (3 s) when items change.
 - Periodic download on a configurable interval, followed by shared launcher sync.
 - Automatic downloads are skipped while local launcher item edits are pending upload, so a periodic pull cannot overwrite newer flyout/editor changes before the debounced upload completes.
 - Every trigger is gated on the auto-sync toggle **and** `LauncherSyncService.IsConfigured`, never on `SftpHost`, which is meaningless under a folder provider.
 
-The SFTP transport supports both private-key (`PrivateKeyFile`) and password-based
-authentication. Folder providers need no credentials from the app: OneDrive, Google Drive and
-Windows have already authenticated the folder before it is visible.
+The SFTP transport supports both private-key (`PrivateKeyFile`) and password-based authentication. Folder providers need no credentials from the app: OneDrive, Google Drive and Windows have already authenticated the folder before it is visible.
 
 ## Theme system
 
@@ -472,51 +269,17 @@ For pinned taskbar launches, `MainWindow` now tries to resolve the actual taskba
 
 ### Native launcher pinning
 
-Explicit pinning requests Windows confirmation from the companion using one physical Start menu
-snapshot per launcher. It preserves the stable companion target, launcher argument, name, icon and
-fresh AUMID. Actual process package identity, desktop API support and LAF checks gate native
-pinning; unsupported systems retain manual pinning. A snapshot shortcut and window relaunch
-metadata are mutually exclusive, including on a regular web window created before re-pinning.
+Explicit pinning requests Windows confirmation from the companion using one physical Start menu snapshot per launcher. It preserves the stable companion target, launcher argument, name, icon and fresh AUMID. Actual process package identity, desktop API support and LAF checks gate native pinning; unsupported systems retain manual pinning. A snapshot shortcut and window relaunch metadata are mutually exclusive, including on a regular web window created before re-pinning.
 
-Re-pinning requires manual old-pin removal only when a live query confirms it is still pinned.
-Unknown old state proceeds without that warning or acknowledgement; users may remove duplicates. Windows has no supported normal-app unpin API. A completed false result or explicit dialog Cancel restores
-the old shortcut bytes and leaves saved `PinAumid` unchanged. Only native success or explicit
-manual-pin confirmation saves the new identity. All immutable pin icons remain available for older
-pins. See [docs/icons.md](docs/icons.md) for exit codes and diagnostics.
+Re-pinning requires manual old-pin removal only when a live query confirms it is still pinned. Unknown old state proceeds without that warning or acknowledgement; users may remove duplicates. Windows has no supported normal-app unpin API. A completed false result or explicit dialog Cancel restores the old shortcut bytes and leaves saved `PinAumid` unchanged. Only native success or explicit manual-pin confirmation saves the new identity. All immutable pin icons remain available for older pins. See [docs/icons.md](docs/icons.md) for exit codes and diagnostics.
 
-An unresponsive native request is bounded by 45 seconds plus five seconds for advisory cancellation.
-An unknown outcome retains its shortcut/icon and a local `pin-pending-{id}.txt` marker; it does not
-replace `PinAumid`. The next attempt may request native confirmation again; the earlier marker alone
-does not force manual mode or old-pin acknowledgement. Current unknown outcomes still retain their
-resources for any late pin. A completed false/dialog cancel restores the earlier snapshot/marker;
-confirmation clears the current marker. This local record never enters the sync payload.
+An unresponsive native request is bounded by 45 seconds plus five seconds for advisory cancellation. An unknown outcome retains its shortcut/icon and a local `pin-pending-{id}.txt` marker; it does not replace `PinAumid`. The next attempt may request native confirmation again; the earlier marker alone does not force manual mode or old-pin acknowledgement. Current unknown outcomes still retain their resources for any late pin. A completed false/dialog cancel restores the earlier snapshot/marker; confirmation clears the current marker. This local record never enters the sync payload.
 
-Pin replacement checks the saved old identity live in an isolated read-only helper process before
-touching its Start snapshot. The pinning process sets its new AUMID once during startup, before any
-UI or WinRT, and never adopts the old identity. The query child must exit before snapshot replacement;
-a ten-second outer bound stops only that owned read-only child. This avoids relying on a process-wide
-TaskbarManager identity reset after releasing a COM object. A known
-unpinned launcher proceeds directly; an unchanged known pin is retained and reported inline. Failed
-resolution stays Unknown diagnostically and permits a fresh attempt without old-pin instructions. Confirmed local snapshot metadata compares
-rendered icon bytes as well as the displayed name and launch command, so automatic favicon and
-composite-icon changes use the same effective-detail comparison as a manual icon change.
+Pin replacement checks the saved old identity live in an isolated read-only helper process before touching its Start snapshot. The pinning process sets its new AUMID once during startup, before any UI or WinRT, and never adopts the old identity. The query child must exit before snapshot replacement; a ten-second outer bound stops only that owned read-only child. This avoids relying on a process-wide TaskbarManager identity reset after releasing a COM object. A known unpinned launcher proceeds directly; an unchanged known pin is retained and reported inline. Failed resolution stays Unknown diagnostically and permits a fresh attempt without old-pin instructions. Confirmed local snapshot metadata compares rendered icon bytes as well as the displayed name and launch command, so automatic favicon and composite-icon changes use the same effective-detail comparison as a manual icon change.
 
-Launcher settings also queries current state on open and return to the window, using the same
-isolated unshown `--check-only` path through `TaskbarPinStatusService`. It caches that per-identity
-result while name/icon/save events recompute details locally. Known absence hides removal warnings;
-a known unchanged pin shows Pinned with no redundant action; changed pins offer Pin Again.
-Unknown uses the standard pin row/action, including missing/mismatched caller registration. The row uses one
-ordinary subtitle rather than an indented third line. Cancellation/generation guards reject stale
-results, close stops the read-only child, and replacement waits for it to exit. Native confirmation
-seeds the cache directly; manual/unconfirmed outcomes are rechecked without altering resources.
+Launcher settings also queries current state on open and return to the window, using the same isolated unshown `--check-only` path through `TaskbarPinStatusService`. It caches that per-identity result while name/icon/save events recompute details locally. Known absence hides removal warnings; a known unchanged pin shows Pinned with no redundant action; changed pins offer Pin Again. Unknown uses the standard pin row/action, including missing/mismatched caller registration. The row uses one ordinary subtitle rather than an indented third line. Cancellation/generation guards reject stale results, close stops the read-only child, and replacement waits for it to exit. Native confirmation seeds the cache directly; manual/unconfirmed outcomes are rechecked without altering resources.
 
-The native request uses a compact rounded foreground card with the launcher icon/name and a short
-reminder to look for the Windows pinning prompt,
-without a classic caption, progress bar or buttons. Unsupported systems retain the instructional manual fallback.
-Its high-contrast scheme pointer is borrowed, following Microsoft's implementation rather than the
-conflicting Learn free instruction. It is never freed. Narrow card/ready/timer milestones distinguish
-setup from a submitted pin request; a failed ready queue exits Unknown instead of waiting forever.
-Read-only `--pin --check-only` uses the same old-identity path unshown and never submits a pin.
+The native request uses a compact rounded foreground card with the launcher icon/name and a short reminder to look for the Windows pinning prompt, without a classic caption, progress bar or buttons. Unsupported systems retain the instructional manual fallback. Its high-contrast scheme pointer is borrowed, following Microsoft's implementation rather than the conflicting Learn free instruction. It is never freed. Narrow card/ready/timer milestones distinguish setup from a submitted pin request; a failed ready queue exits Unknown instead of waiting forever. Read-only `--pin --check-only` uses the same old-identity path unshown and never submits a pin.
 
 ### Companion exe deployment
 
@@ -528,38 +291,15 @@ Start Menu shortcuts are not a counter-example. They do land in the real profile
 
 ## Taskbar jump lists
 
-Right-clicking a pinned launcher's taskbar button shows that launcher's own contents: its items,
-flattened as the flyout flattens them, or its bookmarks for a web launcher.
-`Services/JumpListService.cs` publishes them.
+Right-clicking a pinned launcher's taskbar button shows that launcher's own contents: its items, flattened as the flyout flattens them, or its bookmarks for a web launcher. `Services/JumpListService.cs` publishes them.
 
-- **A jump list belongs to an AppUserModelID, not to a process.** That is what allows one list per
-  launcher from a single app: `Launcher.PinAumid` records the identity minted when the launcher was
-  pinned, and the shell is told which one is being published for, one launcher at a time. For
-  launchers pinned before the app recorded it, the taskbar's own pin store
-  (`HKCU\...\Explorer\Taskband`) is read as a fallback. **That fallback is for publishing only** -
-  it is deliberately never written back to `PinAumid`, because that value is also read as *window*
-  identity, and a window carrying an AUMID that does not match its pin raises a second taskbar
-  button beside it.
-- **Nothing published can be a live menu.** The shell never tells an app its jump list was opened,
-  so the list sits in the user's profile until republished. `SettingsManager.Saved` triggers a
-  debounced rebuild, skipped entirely when the resulting list is identical to the one already out
-  there - which is most saves.
-- **A task can only be a command line**, because it is a shell link. Each runs the companion exe
-  with the entry's position **and a token hashed from what the entry launches**. A published list is
-  a snapshot that can outlive an edit, so the token decides and the position only saves a search;
-  when neither finds the entry, the launcher is opened instead. Nothing ever launches whatever
-  happens to have taken that position.
-- **Publishing runs on a private STA thread**, from a snapshot taken on the UI thread. Rasterising
-  icons and talking to the shell is slow enough to be visible, and the launcher objects are
-  observable collections the UI thread is free to be editing.
+- **A jump list belongs to an AppUserModelID, not to a process.** That is what allows one list per launcher from a single app: `Launcher.PinAumid` records the identity minted when the launcher was pinned, and the shell is told which one is being published for, one launcher at a time. For launchers pinned before the app recorded it, the taskbar's own pin store (`HKCU\...\Explorer\Taskband`) is read as a fallback. **That fallback is for publishing only** - it is deliberately never written back to `PinAumid`, because that value is also read as *window* identity, and a window carrying an AUMID that does not match its pin raises a second taskbar button beside it.
+- **Nothing published can be a live menu.** The shell never tells an app its jump list was opened, so the list sits in the user's profile until republished. `SettingsManager.Saved` triggers a debounced rebuild, skipped entirely when the resulting list is identical to the one already out there - which is most saves.
+- **A task can only be a command line**, because it is a shell link. Each runs the companion exe with the entry's position **and a token hashed from what the entry launches**. A published list is a snapshot that can outlive an edit, so the token decides and the position only saves a search; when neither finds the entry, the launcher is opened instead. Nothing ever launches whatever happens to have taken that position.
+- **Publishing runs on a private STA thread**, from a snapshot taken on the UI thread. Rasterising icons and talking to the shell is slow enough to be visible, and the launcher objects are observable collections the UI thread is free to be editing.
 - **Below a separator, the launcher's own commands.** `Models/LauncherActions.cs` numbers them, because a task can only be a command line and the number travels through the companion exe, which forwards it without knowing what it means. Never renumber one: a published list outlives the version that wrote it. The commands are reserved out of the slot budget first and the entries take what is left, since the entries are a sample of something the button already shows in full.
-- **The menu is headed "Tasks", and that is forced.** Naming it needs a custom category, a category
-  needs destinations the app is registered to open, and a per-launcher AUMID is registered for
-  nothing (it is re-minted on every pin). `AppendCategory` returns `E_ACCESSDENIED`; the publish
-  attempts it, falls back to user tasks, and remembers the refusal. The same constraint is why no
-  entry offers "Remove from this list".
-- Web launchers add two rules of their own - a single-address launcher publishes nothing, and a
-  bookmark opens in a new foreground tab. See [docs/web-launchers.md](docs/web-launchers.md).
+- **The menu is headed "Tasks", and that is forced.** Naming it needs a custom category, a category needs destinations the app is registered to open, and a per-launcher AUMID is registered for nothing (it is re-minted on every pin). `AppendCategory` returns `E_ACCESSDENIED`; the publish attempts it, falls back to user tasks, and remembers the refusal. The same constraint is why no entry offers "Remove from this list".
+- Web launchers add two rules of their own - a single-address launcher publishes nothing, and a bookmark opens in a new foreground tab. See [docs/web-launchers.md](docs/web-launchers.md).
 
 ## Distribution
 

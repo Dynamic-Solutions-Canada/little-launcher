@@ -7,31 +7,17 @@ Paths in this reference are relative to the LittleLauncher project unless stated
 
 `Shared/AppLanguages.cs` (repository root) owns the supported interface languages, as winui-app-kit's `SupportedLanguages`; the kit's `UiText` loads the embedded shared catalogs, resolves Match device and provides `Get`, `Format` and `Plural`. The companion reads the same catalogs through the kit's dependency-free `TextLookup`. `Localization/Str.cs` is the `{l:Str Key=...}` XAML markup extension. The language picker lives on `Pages/SystemPage`, and `SettingsWindow.ReopenAfterLanguageChange` rebuilds Settings in the new language. Linux mirrors this in `linux/little_launcher/i18n.py`. See [localization.md](localization.md).
 
-`Models/WebLauncherPresets.cs` owns messaging service creation templates. The Add Launcher
-menu creates independent, editable web launchers from them and opens their sign-in pages.
+`Models/WebLauncherPresets.cs` owns messaging service creation templates. The Add Launcher menu creates independent, editable web launchers from them and opens their sign-in pages.
 
-`Windows/WebFlyoutWindow.VideoFit.cs` owns optional fitting of contained fullscreen to a video's
-intrinsic aspect ratio, including monitor bounds, pending-fit cancellation and temporary sizing.
+`Windows/WebFlyoutWindow.VideoFit.cs` owns optional fitting of contained fullscreen to a video's intrinsic aspect ratio, including monitor bounds, pending-fit cancellation and temporary sizing.
 
-`Windows/WebFlyoutWindow.FullscreenTitleBar.cs` owns the fullscreen header overlay,
-top-edge hover detection, a contained-fullscreen maximize control that preserves page fullscreen,
-and returning its existing controls to the normal chrome on exit.
+`Windows/WebFlyoutWindow.FullscreenTitleBar.cs` owns the fullscreen header overlay, top-edge hover detection, a contained-fullscreen maximize control that preserves page fullscreen, and returning its existing controls to the normal chrome on exit.
 
-`Windows/WebFlyoutWindow.ContentFullscreen.cs` owns the conditional fullscreen-video header
-action, visible-target detection, and the user-initiated browser fullscreen request.
+`Windows/WebFlyoutWindow.ContentFullscreen.cs` owns the conditional fullscreen-video header action, visible-target detection, and the user-initiated browser fullscreen request.
 
-`Windows/AppPickerRowActions.cs` owns the unified app picker's full-target tooltips and
-keyboard-accessible row context menus. Open shares `FlyoutWindow.Launch`; containing-folder
-is available only for existing filesystem parents. Duplicate labels are computed against
-the full catalog in `ItemEditorWindow` and exposed by `AppPickerEntry` without changing saved names.
+`Windows/AppPickerRowActions.cs` owns the unified app picker's full-target tooltips and keyboard-accessible row context menus. Open shares `FlyoutWindow.Launch`; containing-folder is available only for existing filesystem parents. Duplicate labels are computed against the full catalog in `ItemEditorWindow` and exposed by `AppPickerEntry` without changing saved names.
 
-`Windows/LauncherSettingsSections.cs` owns the ordered IDs and localized section labels shared
-by launcher settings and the web flyout menu. `LauncherSettingsWindow.Sections.cs` assembles
-sections with their initial expansion defaults and reveals explicit destinations; the
-`WebGeneral`, `WebAppearance`, `WebSize`, `WebBehavior`, and `WebPrivacy` partials hold the
-focused web control builders.
-`WebFlyoutWindow.SettingsMenu.cs` provides quick controls and links into the same owned settings
-window. Advanced retains menu-only troubleshooting.
+`Windows/LauncherSettingsSections.cs` owns the ordered IDs and localized section labels shared by launcher settings and the web flyout menu. `LauncherSettingsWindow.Sections.cs` assembles sections with their initial expansion defaults and reveals explicit destinations; the `WebGeneral`, `WebAppearance`, `WebSize`, `WebBehavior`, and `WebPrivacy` partials hold the focused web control builders. `WebFlyoutWindow.SettingsMenu.cs` provides quick controls and links into the same owned settings window. Advanced retains menu-only troubleshooting.
 
 `SettingsWindow.ItemEditing.cs` opens `Windows/LauncherItemsEditorWindow.cs`, a regular owned Mica window with normal title bar/app icon, shared toolbar, two-axis viewport and external Done. `Controls/LauncherItemsView` is the single item renderer/edit implementation shared with the native flyout through `ILauncherItemsHost`. Settings cards/navigation remain visible normally. The editor preserves intrinsic item geometry and scrolls rather than reflows; edits save immediately. Done/Escape/close ends it, while minimize/app switching retains it. Same-launcher tray/taskbar entry focuses it or its owned dialog; different launchers can edit independently. New-launcher setup opens the same regular editor at the captured setup bounds/monitor, owned by Main Settings. No persisted geometry or launcher identity changes are involved.
 
