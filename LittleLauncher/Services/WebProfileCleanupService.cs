@@ -15,12 +15,12 @@ namespace LittleLauncher.Services;
 /// Finds and removes WebView2 profile folders nothing points at any more.
 /// </summary>
 /// <remarks>
-/// <para>A web launcher's profile is a Chromium user-data folder, and they are not small — a chat
+/// <para>A web launcher's profile is a Chromium user-data folder, and they are not small: a chat
 /// app that has been open for months runs to hundreds of megabytes. Two things leave them behind,
 /// and neither used to clean up after itself:</para>
 /// <list type="bullet">
 ///   <item><b>A deleted launcher.</b> Removing a launcher disposed its panel and dropped it from
-///   settings, and left <c>WebProfiles\{id}</c> on disk for good — with no launcher left to name
+///   settings, and left <c>WebProfiles\{id}</c> on disk for good: with no launcher left to name
 ///   it, nothing could ever find it again.</item>
 ///   <item><b>A launcher moved to the shared profile.</b> Its private folder is deliberately kept:
 ///   moving across is reversible precisely because nothing deletes it, so the session is still
@@ -51,7 +51,7 @@ internal static class WebProfileCleanupService
             return found;
         }
 
-        // By id, because the folder name *is* the launcher id — that is the only thing tying a
+        // By id, because the folder name *is* the launcher id: that is the only thing tying a
         // folder to a launcher, and it is why a deleted launcher's folder is unfindable by hand.
         var byId = SettingsManager.Current.Launchers.ToDictionary(l => l.Id, l => l);
 
@@ -60,7 +60,7 @@ internal static class WebProfileCleanupService
             string name = System.IO.Path.GetFileName(folder);
 
             // The shared profile is in use by every launcher set to share, and its name is not a
-            // launcher id — so it would otherwise look exactly like an orphan.
+            // launcher id, so it would otherwise look exactly like an orphan.
             if (string.Equals(name, "Shared", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
@@ -139,7 +139,7 @@ internal static class WebProfileCleanupService
     /// Removes one launcher's own profile folder, for a launcher being deleted.
     /// </summary>
     /// <remarks>
-    /// Always the <em>private</em> folder — <c>GetUserDataFolder(Launcher)</c> would answer with the
+    /// Always the <em>private</em> folder: <c>GetUserDataFolder(Launcher)</c> would answer with the
     /// shared one for a launcher set to share, and deleting that would sign out every other launcher
     /// on it. A launcher that has been on the shared profile can still have a stale private folder
     /// from before the switch, which is exactly what this is for.

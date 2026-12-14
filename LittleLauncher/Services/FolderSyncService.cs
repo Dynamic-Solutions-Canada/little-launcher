@@ -7,14 +7,14 @@ namespace LittleLauncher.Services;
 
 /// <summary>
 /// Syncs all launchers through a folder on this machine: a UNC path on a network file share, or
-/// any other directory — including another cloud client's synced folder.
+/// any other directory, including another cloud client's synced folder.
 /// </summary>
 /// <remarks>
 /// <para>This is the transport for everything without a first-class integration: Dropbox,
-/// Seafile, iCloud, Syncthing, a USB stick — and OneDrive for Business, which cannot use the
+/// Seafile, iCloud, Syncthing, a USB stick, and OneDrive for Business, which cannot use the
 /// app-folder permission that <see cref="CloudSyncService"/> relies on. OneDrive personal and
 /// Google Drive do <b>not</b> come through here; they sign in and use their vendor's API.</para>
-/// <para>Where a sync client is involved, it — not this app — moves the bytes, and that bounds
+/// <para>Where a sync client is involved, it (not this app) moves the bytes, and that bounds
 /// what this can promise: writing succeeds as soon as the file lands on disk, and the client
 /// uploads it whenever it next runs. A successful upload here means "handed to the sync client",
 /// not "visible on your other machine". The API-backed providers exist precisely because they
@@ -48,8 +48,8 @@ public static class FolderSyncService
             {
                 Directory.CreateDirectory(folder);
 
-                // Creating the directory is not proof of write access to it — a share can grant
-                // traversal and refuse writes — so actually write something and take it back.
+                // Creating the directory is not proof of write access to it (a share can grant
+                // traversal and refuse writes), so actually write something and take it back.
                 string probe = Path.Combine(folder, $".littlelauncher-write-test-{Guid.NewGuid():N}");
                 File.WriteAllText(probe, "");
                 File.Delete(probe);
@@ -106,7 +106,7 @@ public static class FolderSyncService
     /// </summary>
     /// <param name="force">
     /// Applies the folder's copy even when local changes are newer. Only for a download the user
-    /// explicitly asked for — automatic syncs must never overrule newer local work.
+    /// explicitly asked for: automatic syncs must never overrule newer local work.
     /// </param>
     public static async Task<(bool Success, string Message)> DownloadLaunchersAsync(bool force = false)
     {
@@ -188,7 +188,7 @@ public static class FolderSyncService
     /// <summary>How the configured target reads in a status message.</summary>
     /// <remarks>
     /// The path itself, because the folder providers are now the ones with no vendor name to use
-    /// instead — OneDrive and Google Drive sign in through their own APIs. A folder here is a
+    /// instead: OneDrive and Google Drive sign in through their own APIs. A folder here is a
     /// network share, another sync client's folder, or somewhere the user chose, and the path is
     /// the only thing that identifies it.
     /// </remarks>

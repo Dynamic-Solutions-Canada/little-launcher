@@ -13,18 +13,18 @@ namespace LittleLauncher.Windows;
 /// <remarks>
 /// <para><b>Why a switcher entry is inseparable from the taskbar button.</b> The running indicator
 /// is derived purely from whether the launcher's AUMID group owns a taskbar-eligible window, and
-/// eligibility is <c>WS_EX_TOOLWINDOW</c> — which governs the taskbar, Alt-Tab and Win+Tab as one.
+/// eligibility is <c>WS_EX_TOOLWINDOW</c>, which governs the taskbar, Alt-Tab and Win+Tab as one.
 /// Four ways round it were measured on Windows 11, and every one failed:</para>
 /// <list type="number">
 ///   <item><c>ITaskbarList.AddTab</c> on the flyout with the tool bit kept and the correct AUMID
-///   stamped — returns <c>S_OK</c> and produces no button. This is the API that looks like it
+///   stamped: returns <c>S_OK</c> and produces no button. This is the API that looks like it
 ///   decouples the two, which is exactly why it had to be measured rather than trusted.</item>
-///   <item>Clearing the tool bit on the flyout — button appears, and so does a switcher entry.</item>
+///   <item>Clearing the tool bit on the flyout: button appears, and so does a switcher entry.</item>
 ///   <item>A 1×1 off-screen proxy window carrying the AUMID with
-///   <c>WS_EX_APPWINDOW | WS_EX_NOACTIVATE</c> — button appears, and the proxy appears in the
+///   <c>WS_EX_APPWINDOW | WS_EX_NOACTIVATE</c>: button appears, and the proxy appears in the
 ///   switcher too, as a blank thumbnail. Worse clutter than a real window, not better.</item>
 ///   <item>The same proxy <em>owned</em> by a hidden tool window, on the theory that the switcher
-///   represents an owned window by its root owner — no change. <c>WS_EX_APPWINDOW</c> forces
+///   represents an owned window by its root owner: no change. <c>WS_EX_APPWINDOW</c> forces
 ///   switcher inclusion regardless of ownership.</item>
 /// </list>
 /// <para>So the feature is one opt-in setting that changes what kind of window this is, rather than
@@ -32,7 +32,7 @@ namespace LittleLauncher.Windows;
 /// <see cref="Launcher.WebRegularWindow"/> the flyout also drops always-on-top and
 /// dismiss-on-focus-loss, at which point a switcher entry is correct rather than clutter: there is
 /// finally a reason to Alt-Tab <em>to</em> it.</para>
-/// <para>Off — the default — none of this runs at all. No taskbar button, no switcher entry, no
+/// <para>Off (the default), none of this runs at all. No taskbar button, no switcher entry, no
 /// window-style changes.</para>
 /// </remarks>
 public sealed partial class WebFlyoutWindow
@@ -86,7 +86,7 @@ public sealed partial class WebFlyoutWindow
                 SetToolWindow(false);
 
                 // The style change alone is not enough. Without this the window was correctly
-                // restyled and simply had no button — the shell had not looked again. See the
+                // restyled and simply had no button: the shell had not looked again. See the
                 // remarks on ITaskbarList: it does nothing for a tool window, and everything for
                 // one that has just stopped being one.
                 GetTaskbarList()?.AddTab(_hwnd);
@@ -253,11 +253,11 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>A flyout has no title bar and never appears anywhere an icon is drawn, so it has never
-    /// needed one — the moment it becomes a regular window it appears in two places that do, and
+    /// needed one: the moment it becomes a regular window it appears in two places that do, and
     /// without this both show a blank placeholder. The per-launcher <c>.ico</c> is the same file
     /// the pinned shortcut points at, so the button and its pin agree, and
     /// <c>EnsureLauncherIconSaved</c> writes it if no other surface has yet.</para>
-    /// <para><b>Setting it once is not enough</b> — WinUI overrides <c>WM_SETICON</c> as it
+    /// <para><b>Setting it once is not enough</b>: WinUI overrides <c>WM_SETICON</c> as it
     /// finishes initialising the window (WindowsAppSDK#2730), which is why this looked like it had
     /// simply not worked: the handles were set and then quietly replaced. The icons are therefore
     /// kept and re-sent from <see cref="PushWindowIcon"/> on every activation, which is the same
@@ -268,10 +268,10 @@ public sealed partial class WebFlyoutWindow
     /// <see cref="ApplyTaskbarButton"/>, so the window stood in front of the user for a quarter of
     /// a second carrying no icon at all. Windows re-reads a window's icon each time it draws one,
     /// so its taskbar and switchers never showed that gap; a tool that reads it once, as the window
-    /// appears, would keep whatever it found instead — which is what a third-party Alt-Tab
+    /// appears, would keep whatever it found instead, which is what a third-party Alt-Tab
     /// replacement was doing when this was found.</para>
     /// <para>Every later call is therefore a re-assertion, not a load. It must stay cheap once the
-    /// window has an icon — it runs from every show that enters regular-window mode, and re-reading
+    /// window has an icon: it runs from every show that enters regular-window mode, and re-reading
     /// would render and rewrite the <c>.ico</c> on every open for nothing.
     /// <see cref="InvalidateWindowIcon"/> is what keeps the icon current when the launcher's own
     /// icon moves.</para>
@@ -297,19 +297,19 @@ public sealed partial class WebFlyoutWindow
     /// <para><b>The switcher entry and the taskbar button must show what the tray shows, and
     /// loading the icon once could not do that.</b> The handles used to be loaded on the first show
     /// that presented as a regular window and then kept for the life of the window, so both
-    /// surfaces wore whatever the launcher's icon happened to be at that instant — and for a web
+    /// surfaces wore whatever the launcher's icon happened to be at that instant, and for a web
     /// launcher that is the worst instant available. The window is built and its icon applied
     /// before the page has loaded and its favicon been adopted, so what gets captured is the
     /// placeholder the launcher opened with. The tray icon then moved on and the window did not,
     /// which is exactly the mismatch this exists to close.</para>
-    /// <para>Everything that can move a launcher's icon — a page favicon adopted, a tray icon mode
+    /// <para>Everything that can move a launcher's icon (a page favicon adopted, a tray icon mode
     /// or custom image chosen, a theme change re-rendering a glyph, a sync download replacing the
-    /// launcher — runs through <c>MainWindow.RefreshLauncherIcon</c>. That is the one place this
+    /// launcher) runs through <c>MainWindow.RefreshLauncherIcon</c>. That is the one place this
     /// hangs off, rather than a <c>PropertyChanged</c> subscription of its own that would have to
     /// list those triggers again and would fall behind the next one added.</para>
     /// <para>The guard is on the handles rather than on the launcher, because every web flyout now
-    /// takes its icon in the constructor: a zero handle means the load failed — no <c>.ico</c> on
-    /// disk yet — and re-reading a file that was not there is not this method's job.</para>
+    /// takes its icon in the constructor: a zero handle means the load failed (no <c>.ico</c> on
+    /// disk yet), and re-reading a file that was not there is not this method's job.</para>
     /// </remarks>
     internal static void InvalidateWindowIcon(string launcherId)
     {
@@ -325,13 +325,13 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// <para>Both paths are set, for the reason <c>WindowChrome.ApplyIcon</c> sets both:
     /// <c>WM_SETICON</c> drives the taskbar button, and <c>AppWindow.SetIcon</c> is the one the
-    /// switcher prefers on a packaged build. It does not call that helper, though — the helper
+    /// switcher prefers on a packaged build. It does not call that helper, though: the helper
     /// leaks its <c>WM_SETICON</c> handles by design, which is the right bargain for a window that
     /// sets its icon once and the wrong one for a window that now re-sets it on every icon change.
     /// </para>
     /// <para>The previous pair is destroyed <em>after</em> the new pair is on the window, never
     /// before. <c>SendMessage</c> is synchronous, so by then the window is already carrying the
-    /// replacement; freeing first — which is what the settings window's icon code used to do —
+    /// replacement; freeing first (which is what the settings window's icon code used to do)
     /// leaves the window pointing at a destroyed icon for the length of the load.</para>
     /// </remarks>
     private void LoadWindowIcon()
@@ -349,7 +349,7 @@ public sealed partial class WebFlyoutWindow
             var big = LoadImage(IntPtr.Zero, path, IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
 
             // A load that fails leaves the window wearing the icon it already had. A stale icon is
-            // the better of the two failures — the alternative is a blank placeholder in the
+            // the better of the two failures: the alternative is a blank placeholder in the
             // taskbar and the switcher, which reads as a broken window rather than an old icon.
             if (big == IntPtr.Zero)
             {
@@ -422,7 +422,7 @@ public sealed partial class WebFlyoutWindow
         SetWindowLong(_hwnd, GWL_EXSTYLE, next);
 
         // The shell caches a window's taskbar eligibility. SWP_FRAMECHANGED asks it to look again
-        // without the hide/show cycle the documentation reaches for — which is off the table here,
+        // without the hide/show cycle the documentation reaches for, which is off the table here,
         // since SW_HIDE makes WinUI drop the composition surfaces the park exists to protect.
         SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
@@ -434,7 +434,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>Restore first, then foreground. A minimized window ignores
-    /// <c>SetForegroundWindow</c> — it comes to the front still minimized, which is
+    /// <c>SetForegroundWindow</c>: it comes to the front still minimized, which is
     /// indistinguishable from nothing happening, and is the state both the taskbar button's click
     /// and the header's minimize leave a regular-window launcher in.</para>
     /// <para>Safe in flyout mode too, where it is close to a no-op: the window is already topmost
@@ -468,14 +468,14 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>Returns whether the message was consumed. Clicking the taskbar button of the
-    /// foreground window is a minimize request, so this is where that click is answered — but only
+    /// foreground window is a minimize request, so this is where that click is answered, but only
     /// under <see cref="Launcher.WebTaskbarClickCloses"/>. Left unconsumed it reaches
     /// <c>DefWindowProc</c> and the window genuinely minimizes, which is what an ordinary app
     /// window does and so is the default.</para>
     /// <para><b>The click produces nothing at all unless the window is minimizable</b>, which a
     /// flyout's <c>CreateForContextMenu</c> presenter is not. That is why regular-window mode sets
     /// <c>IsMinimizable</c>: without it the shell declines to send a minimize, and both behaviours
-    /// — close and minimize — silently do nothing. Not obvious from this handler, which simply
+    /// (close and minimize) silently do nothing. Not obvious from this handler, which simply
     /// never runs.</para>
     /// </remarks>
     private bool HandleTaskbarMinimize(uint msg, IntPtr wParam)
@@ -509,7 +509,7 @@ public sealed partial class WebFlyoutWindow
     /// <list type="bullet">
     ///   <item><b>Windows 11 does not keep these pins as <c>.lnk</c> files.</b>
     ///   <c>User Pinned\TaskBar</c> held only Chrome, Edge and VS Code on a machine showing eleven
-    ///   Little Launcher pins, so reading the shortcut's property store — the obvious approach —
+    ///   Little Launcher pins, so reading the shortcut's property store (the obvious approach)
     ///   has nothing to read.</item>
     ///   <item><b>The AUMID is recoverable anyway</b>, verbatim, from the <c>Taskband</c> blobs.
     ///   That matters because it is minted inside the companion exe at pin time and recorded
@@ -520,13 +520,13 @@ public sealed partial class WebFlyoutWindow
     /// </list>
     /// <para>Both values are searched: <c>Favorites</c> is the live pin order, and
     /// <c>FavoritesResolve</c> retains entries the former has dropped. Read on each open rather
-    /// than cached — a pin can be added, removed or re-made while the app is running, and a re-pin
+    /// than cached: a pin can be added, removed or re-made while the app is running, and a re-pin
     /// mints a new AUMID.</para>
     /// <para><b>SUPERSEDED, AND KEPT ONLY AS A FALLBACK.</b> <see cref="Launcher.PinAumid"/> is
     /// recorded when the pin is made and is the only source that is always right; the scan below
     /// serves pins created before the app started recording it. <b>Do not promote it back.</b>
     /// Measured on a machine with eleven Little Launcher pins, those two blobs between them held
-    /// the AUMIDs of eight — WhatsApp, Messenger and Web Launcher appeared in neither, and
+    /// the AUMIDs of eight: WhatsApp, Messenger and Web Launcher appeared in neither, and
     /// re-pinning did not add them. Windows 11 keeps some pins in a form that never embeds the
     /// string. The failure is loud, not silent: a window whose AUMID does not match its pin raises
     /// a <em>second</em> taskbar button beside it, which is how this was found.</para>
@@ -543,7 +543,7 @@ public sealed partial class WebFlyoutWindow
             return _launcher.PinAumid;
         }
 
-        // The blob is a packed shell structure, not a string table — matching the known AUMID shape
+        // The blob is a packed shell structure, not a string table: matching the known AUMID shape
         // inside its UTF-16 bytes is deliberate, and far less brittle than parsing it.
         var pattern = new Regex(
             $@"LittleLauncher\.Launcher\.{Regex.Escape(_launcher.Id)}\.\d+",
@@ -574,7 +574,7 @@ public sealed partial class WebFlyoutWindow
 
         // No pin to join, so give the window an identity of its own rather than none. Without this
         // it falls in with the process's default identity and shows up as a generic "LittleLauncher"
-        // button — which is what an unpinned launcher opened from its Start Menu shortcut did. With
+        // button, which is what an unpinned launcher opened from its Start Menu shortcut did. With
         // it the button is this launcher's, carrying its name and its icon.
         //
         // Stable, with no tick: the tick exists on a *pin* to bust Windows' per-AUMID icon cache

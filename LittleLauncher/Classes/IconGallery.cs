@@ -1066,8 +1066,8 @@ internal static class IconGallery
     /// </summary>
     /// <remarks>
     /// Browsing the tab caches every icon it shows, which is a great many more than the user will
-    /// ever pick. Keeping them out of <c>icons</c> leaves that folder as what it has always been —
-    /// the icons actually in use — so nothing else has to learn to tell the two apart.
+    /// ever pick. Keeping them out of <c>icons</c> leaves that folder as what it has always been
+    /// (the icons actually in use), so nothing else has to learn to tell the two apart.
     /// </remarks>
     private static string GetSelfhStCacheDir()
     {
@@ -1100,7 +1100,7 @@ internal static class IconGallery
     /// </summary>
     /// <remarks>
     /// Binding the tile to the CDN URL directly was what made this tab slow every single time it
-    /// was opened — nothing survived the process, so a hundred icons were re-fetched over the wire
+    /// was opened: nothing survived the process, so a hundred icons were re-fetched over the wire
     /// on each visit. Downloading them here instead costs the same first time and nothing after.
     /// </remarks>
     private static void ShowSelfhStThumbnail(Image image, string reference, Func<bool>? isCurrentRequest)
@@ -1219,7 +1219,7 @@ internal static class IconGallery
     /// <remarks>
     /// The disk copy is what makes the tab open instantly rather than on a spinner: the in-memory
     /// copy dies with the process, and the index is a megabyte of JSON fetched before a single icon
-    /// can be drawn. A stale copy is also better than none — if the fetch fails, whatever was last
+    /// can be drawn. A stale copy is also better than none: if the fetch fails, whatever was last
     /// written is served rather than failing the whole tab, and it is treated as current for the
     /// rest of the session so every keystroke does not re-attempt a download that just timed out.
     /// </remarks>
@@ -1479,7 +1479,7 @@ internal static class IconGallery
     }
 
     // ═══════════════════════════════════════════════════════════
-    //  Icon Data — Segoe Fluent Icons
+    //  Icon Data: Segoe Fluent Icons
     // ═══════════════════════════════════════════════════════════
 
     private static readonly (string CategoryKey, (string Glyph, string NameKey)[] Icons)[] FluentIconCategories =
@@ -1940,7 +1940,7 @@ internal static class IconGallery
     ];
 
     // ═══════════════════════════════════════════════════════════
-    //  Icon Data — Emoji
+    //  Icon Data: Emoji
     // ═══════════════════════════════════════════════════════════
 
     private static readonly (string CategoryKey, (string Emoji, string NameKey)[] Items)[] EmojiCategories =

@@ -10,8 +10,8 @@ namespace LittleLauncher.Services;
 /// instead of typing a path.
 /// </summary>
 /// <remarks>
-/// Everything here is best-effort discovery. Detection returning nothing is a normal outcome —
-/// the client may not be installed, or may be installed somewhere this does not know about — so
+/// Everything here is best-effort discovery. Detection returning nothing is a normal outcome
+/// (the client may not be installed, or may be installed somewhere this does not know about), so
 /// every caller must still allow a folder to be browsed to or typed in by hand.
 /// </remarks>
 public static class CloudFolderService
@@ -33,8 +33,8 @@ public static class CloudFolderService
     };
 
     /// <summary>
-    /// A ready-to-use sync folder for the provider — the first detected root plus
-    /// <see cref="DefaultSubfolder"/> — or null when nothing was detected.
+    /// A ready-to-use sync folder for the provider (the first detected root plus
+    /// <see cref="DefaultSubfolder"/>), or null when nothing was detected.
     /// </summary>
     public static string? SuggestFolder(int provider)
     {
@@ -60,7 +60,7 @@ public static class CloudFolderService
         }
 
         // Accounts registered with the sync client. Covers the case where the app was started
-        // from a context that did not inherit OneDrive's environment variables — a scheduled
+        // from a context that did not inherit OneDrive's environment variables: a scheduled
         // task, or a shell that was already open when OneDrive was installed.
         try
         {
@@ -89,7 +89,7 @@ public static class CloudFolderService
 
     /// <summary>
     /// Google Drive roots. Drive for desktop mounts a virtual drive whose useful contents live
-    /// under <c>My Drive</c>, so that subfolder is preferred over the mount root when present —
+    /// under <c>My Drive</c>, so that subfolder is preferred over the mount root when present:
     /// the root itself also holds read-only <c>Shared drives</c>, which is not somewhere settings
     /// can be written.
     /// </summary>

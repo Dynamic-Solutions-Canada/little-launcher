@@ -24,7 +24,7 @@ public static class SettingsManager
 
     private static string SettingsFilePath => Path.Combine(SettingsDir, "settings.json");
 
-    /// <summary>Legacy XML settings path — used for one-time migration only.</summary>
+    /// <summary>Legacy XML settings path: used for one-time migration only.</summary>
     private static string LegacyXmlPath => Path.Combine(SettingsDir, "settings.xml");
 
     /// <summary>
@@ -97,7 +97,7 @@ public static class SettingsManager
     /// </summary>
     /// <remarks>
     /// Only ever called from the two load paths that found an existing settings file. A fresh
-    /// install has never seen the old behaviour, so announcing a change to it is pure noise —
+    /// install has never seen the old behaviour, so announcing a change to it is pure noise,
     /// which is why the defaults path deliberately does not call this.
     /// </remarks>
     private static void RaiseUpgradeNotices(string? previousVersion)
@@ -117,7 +117,7 @@ public static class SettingsManager
     /// <remarks>
     /// A missing or unparseable value counts as older: settings files written before
     /// <see cref="UserSettings.LastRunVersion"/> existed carry nothing, and those are upgraders
-    /// too — arguably the oldest ones.
+    /// too, arguably the oldest ones.
     /// </remarks>
     private static bool IsOlderThan(string? version, Version threshold)
     {
@@ -135,7 +135,7 @@ public static class SettingsManager
     /// <remarks>
     /// A settings file with no recorded version predates this field, which is what identifies
     /// an install upgrading from before it existed. Any future one-time upgrade notice should
-    /// compare <c>LastRunVersion</c> here and only fire when a settings file already existed —
+    /// compare <c>LastRunVersion</c> here and only fire when a settings file already existed:
     /// a fresh install has never seen whatever is being announced.
     /// </remarks>
     private static void StampVersion()
@@ -350,8 +350,8 @@ public static class SettingsManager
     /// <remarks>
     /// Also the hook for <see cref="Models.Launcher.MigrateWebModel"/>, which brings a web
     /// launcher written before single-address and bookmark-bar launchers merged onto the one
-    /// model. Both run at the same two moments — after a JSON load and after the legacy XML
-    /// migration — and both are idempotent, so a launcher already current is untouched.
+    /// model. Both run at the same two moments (after a JSON load and after the legacy XML
+    /// migration), and both are idempotent, so a launcher already current is untouched.
     /// </remarks>
     private static void NormalizeAllGlyphs()
     {

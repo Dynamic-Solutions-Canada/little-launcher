@@ -108,7 +108,7 @@ public sealed partial class MainWindow
             // Remove MSI-era shortcut that lived in a "Little Launcher" subfolder
             RemoveLegacyMsiSubfolderShortcut(startMenuDir);
 
-            // Single Start Menu shortcut — always opens settings when clicked.
+            // Single Start Menu shortcut: always opens settings when clicked.
             // Always use the exe's embedded icon (blue rocket) for the app identity.
             CreateOrUpdateShortcut(
                 Path.Combine(startMenuDir, "Little Launcher.lnk"),
@@ -153,7 +153,7 @@ public sealed partial class MainWindow
     /// <remarks>
     /// <b>Deletes the shortcut, not the folder.</b> This used to be a recursive delete of the whole
     /// subfolder, which is now the same folder
-    /// <see cref="Services.StartMenuShortcutService"/> keeps a shortcut per web launcher in — so it
+    /// <see cref="Services.StartMenuShortcutService"/> keeps a shortcut per web launcher in, so it
     /// would have silently emptied that group on every startup, and the shortcuts would have looked
     /// like they were never created. The folder is still removed when nothing is left in it, so a
     /// machine with no web launchers ends up as clean as before.
@@ -352,7 +352,7 @@ public sealed partial class MainWindow
             UiText.Changed -= OnLanguageChanged;
             UiText.Changed += OnLanguageChanged;
 
-            // Remove the old Start Menu shortcut (no longer created — the
+            // Remove the old Start Menu shortcut (no longer created: the
             // pin-to-taskbar button in Settings handles pinning directly).
             string oldLnk = Path.Combine(
                 GetStartMenuProgramsDir(),
@@ -375,7 +375,7 @@ public sealed partial class MainWindow
     /// </summary>
     /// <remarks>
     /// A thin pass-through rather than making <see cref="CreateOrUpdateShortcut"/> internal, so the
-    /// one caller outside this class is visible from here — these shortcuts must never gain an
+    /// one caller outside this class is visible from here: these shortcuts must never gain an
     /// AUMID, and that constraint is easier to keep when the entry point is named.
     /// </remarks>
     internal static void CreateOrUpdateLauncherShortcut(

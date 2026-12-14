@@ -113,7 +113,7 @@ public static class CloudSyncService
     /// </summary>
     /// <param name="force">
     /// Applies the remote copy even when local changes are newer. Only for a download the user
-    /// explicitly asked for — automatic syncs must never overrule newer local work.
+    /// explicitly asked for: automatic syncs must never overrule newer local work.
     /// </param>
     public static async Task<(bool Success, string Message)> DownloadLaunchersAsync(
         int provider, bool force = false)

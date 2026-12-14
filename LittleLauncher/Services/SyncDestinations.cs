@@ -21,7 +21,7 @@ internal interface ISyncDestination
     bool IsConfigured { get; }
 
     /// <summary>
-    /// When the remote copy last changed, or null when there is none. Metadata only — this is
+    /// When the remote copy last changed, or null when there is none. Metadata only: this is
     /// called on every enabled destination to decide which one a download should come from, so it
     /// must stay cheap.
     /// </summary>

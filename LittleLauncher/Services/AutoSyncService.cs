@@ -19,7 +19,7 @@ public static class AutoSyncService
     /// <summary>
     /// True when auto-sync is switched on *and* the selected provider is configured enough to
     /// use. Both halves matter: the toggle is shared across providers, so testing it alone would
-    /// have a machine that switched to a folder provider — but has not chosen a folder yet —
+    /// have a machine that switched to a folder provider (but has not chosen a folder yet)
     /// firing failing uploads on every edit.
     /// </summary>
     private static bool IsSyncEnabled =>
@@ -98,7 +98,7 @@ public static class AutoSyncService
     /// </summary>
     /// <remarks>
     /// The pending-changes flag alone is not enough. It is only raised once something has been
-    /// saved, so the window between "started creating a launcher" and "finished" was unguarded —
+    /// saved, so the window between "started creating a launcher" and "finished" was unguarded,
     /// and a download in that window deletes anything the server has never seen, which is exactly
     /// what a half-made launcher is. Creating one repeatedly failed for that reason: it vanished
     /// mid-edit.
@@ -131,7 +131,7 @@ public static class AutoSyncService
     }
 
     /// <summary>
-    /// Notify that launchers changed — items, or the launchers themselves (added, removed,
+    /// Notify that launchers changed: items, or the launchers themselves (added, removed,
     /// renamed, reconfigured). Triggers a debounced upload and blocks downloads until it lands.
     /// </summary>
     public static void NotifyLaunchersChanged() => NotifyItemsChanged();
@@ -161,7 +161,7 @@ public static class AutoSyncService
             return;
         }
 
-        // Reset the debounce timer — upload 3 seconds after last change
+        // Reset the debounce timer: upload 3 seconds after last change
         _debounceTimer?.Dispose();
         _debounceTimer = new System.Threading.Timer(
             _ => _ = UploadAndPushSharedAsync("debounced item change"),
@@ -304,7 +304,7 @@ public static class AutoSyncService
                 Logger.Info($"Auto-sync ({trigger}): downloaded launchers");
                 App.MainDispatcherQueue.TryEnqueue(() =>
                 {
-                    // force:false — a periodic download that changed nothing must not rebuild
+                    // force:false; a periodic download that changed nothing must not rebuild
                     // every flyout's visual tree on a timer (that churn fed the container leak).
                     Windows.FlyoutWindow.InvalidateItems(force: false);
                     Windows.WebFlyoutWindow.InvalidateBookmarks();
@@ -331,7 +331,7 @@ public static class AutoSyncService
             await SftpSyncService.SyncAllSharedLaunchersAsync();
             App.MainDispatcherQueue.TryEnqueue(() =>
             {
-                // force:false — this runs on every periodic tick; only rebuild when a shared
+                // force:false; this runs on every periodic tick; only rebuild when a shared
                 // launcher's items actually changed, not unconditionally (see InvalidateItems).
                 Windows.FlyoutWindow.InvalidateItems(force: false);
                 Windows.WebFlyoutWindow.InvalidateBookmarks();

@@ -23,7 +23,7 @@ namespace LittleLauncher.Windows;
 /// ordinary page at <c>chrome-extension://{id}/{page}</c>, and a WebView2 pointed at it renders it.
 /// </para>
 /// <para><b>On the launcher's own profile, which is the whole trick.</b> An extension's popup talks
-/// to the extension — its storage, its rules, its message port — and that only exists in the profile
+/// to the extension (its storage, its rules, its message port), and that only exists in the profile
 /// the extension was installed into. Pointed at any other user-data folder it would load, look
 /// right, and behave as though the extension had never run. So the caller passes the launcher's
 /// folder through and the same <c>AreBrowserExtensionsEnabled</c> option is used, since the options
@@ -135,7 +135,7 @@ public sealed class ExtensionPopupWindow : Window
         Title = name;
         SystemBackdrop = new MicaBackdrop();
 
-        // Above the flyout, which is always-on-top — the same rule every window it raises follows.
+        // Above the flyout, which is always-on-top: the same rule every window it raises follows.
         if (ownerHwnd != IntPtr.Zero)
         {
             NativeMethods.SetWindowLongPtr(_hwnd, NativeMethods.GWLP_HWNDPARENT, ownerHwnd);
@@ -206,7 +206,7 @@ public sealed class ExtensionPopupWindow : Window
 
             // The popup decides its own size in CSS and there is no API to ask an extension how big
             // its panel is, so the window has to be told by the page once the page exists. Until
-            // then it is a guess — which is what left uBlock Origin Lite's 280px panel sitting in
+            // then it is a guess, which is what left uBlock Origin Lite's 280px panel sitting in
             // the corner of a 420x560 window.
             core.NavigationCompleted += async (_, _) =>
             {
@@ -239,7 +239,7 @@ public sealed class ExtensionPopupWindow : Window
     /// </summary>
     /// <remarks>
     /// <para>Measured from the document rather than assumed, because an extension popup is sized by
-    /// its own stylesheet — a browser gives it exactly the box it asks for, within limits, and
+    /// its own stylesheet: a browser gives it exactly the box it asks for, within limits, and
     /// anything else leaves it stranded in the corner of a window that is too big or clipped in one
     /// that is too small.</para>
     /// <para>Clamped at both ends: a popup that reports nothing useful before layout settles would
@@ -251,8 +251,8 @@ public sealed class ExtensionPopupWindow : Window
     {
         try
         {
-            // scrollWidth/Height rather than the body's: a popup that sets its size on <html> —
-            // which is the common shape — reports nothing useful on the body.
+            // scrollWidth/Height rather than the body's: a popup that sets its size on <html>
+            // (which is the common shape) reports nothing useful on the body.
             string json = await core.ExecuteScriptAsync(
                 "JSON.stringify([Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0),"
                 + " Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)])");

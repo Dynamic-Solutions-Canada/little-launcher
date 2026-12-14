@@ -71,7 +71,7 @@ public partial class App : Application
         MainDispatcherQueue = DispatcherQueue.GetForCurrentThread();
 
         // Must happen on the UI thread, before any WebView2 exists. WinUI 3 only calls
-        // CoInitializeEx, and OLE drag and drop needs OleInitialize on top of it — without it a
+        // CoInitializeEx, and OLE drag and drop needs OleInitialize on top of it; without it a
         // hosted browser silently supports no dragging: not within the page, not from outside.
         int oleResult = NativeMethods.OleInitialize(IntPtr.Zero);
         if (oleResult < 0)

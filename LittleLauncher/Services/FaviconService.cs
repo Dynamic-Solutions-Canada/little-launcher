@@ -94,7 +94,7 @@ internal static partial class FaviconService
     /// <summary>
     /// True when the bytes start with a known raster image signature (PNG, JPEG, GIF, BMP,
     /// ICO/CUR, WEBP). Rejects SVG and other vector/markup payloads, which WinUI's
-    /// <c>BitmapImage</c> cannot decode — saving one as <c>.png</c> yields a blank icon, so
+    /// <c>BitmapImage</c> cannot decode: saving one as <c>.png</c> yields a blank icon, so
     /// callers should fall back (e.g. to the shell-extracted icon for PWAs).
     /// </summary>
     private static bool IsRasterImage(byte[]? b)
@@ -178,7 +178,7 @@ internal static partial class FaviconService
             int read = await reader.ReadAsync(buffer.AsMemory(), options?.CancellationToken ?? CancellationToken.None);
             var html = new string(buffer, 0, read);
 
-            // 1. Try PWA manifest icons (preferred — linked in HTML, or common paths)
+            // 1. Try PWA manifest icons (preferred: linked in HTML, or common paths)
             byte[]? manifestIconBytes = null;
             var manifestMatch = ManifestLinkRegex().Match(html);
             if (manifestMatch.Success)
@@ -676,7 +676,7 @@ internal static partial class FaviconService
                 var size = new NativeMethods.SIZE { cx = 64, cy = 64 };
                 // GetImage returns E_PENDING while the shell rasterizes the icon on a
                 // background thread (uncached PWA/Store tiles). The list picker requests
-                // 32px, so a warm 32px cache does NOT satisfy this 64px request — retry
+                // 32px, so a warm 32px cache does NOT satisfy this 64px request: retry
                 // until it's ready, otherwise an uncached PWA gets no persisted icon.
                 const int E_PENDING = unchecked((int)0x8000000A);
                 for (int attempt = 0; ; attempt++)
@@ -909,7 +909,7 @@ internal static partial class FaviconService
     public static readonly TimeSpan IconMaxAge = TimeSpan.FromDays(7);
 
     /// <summary>
-    /// True when the path points into the favicon cache directory — i.e. the icon was
+    /// True when the path points into the favicon cache directory: i.e. the icon was
     /// auto-fetched (website favicon, extracted app icon, or PWA icon). User-chosen
     /// custom images live elsewhere (the "icons" folder or an arbitrary path) and are
     /// never considered auto-fetched.

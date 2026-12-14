@@ -19,12 +19,12 @@ public sealed class CloudTokens
     /// </summary>
     /// <remarks>
     /// <para>Recorded because a stored refresh token is only good for the scopes it was issued
-    /// for. When the app later needs a wider one — sharing needs write access outside the private
-    /// app folder — the token in hand silently is not enough, and the failure surfaces as an
+    /// for. When the app later needs a wider one (sharing needs write access outside the private
+    /// app folder), the token in hand silently is not enough, and the failure surfaces as an
     /// opaque 403 at the moment the user tries to share rather than as "you need to grant this".
     /// <see cref="CoversScope"/> lets that be detected before the call is made.</para>
     /// <para>Empty in tokens saved before this field existed. Treat empty as "unknown, assume
-    /// only the base scope" — the safe direction, since it triggers a re-consent that would have
+    /// only the base scope": the safe direction, since it triggers a re-consent that would have
     /// been needed anyway rather than an error.</para>
     /// </remarks>
     public string GrantedScope { get; set; } = "";
@@ -33,8 +33,8 @@ public sealed class CloudTokens
     /// Scopes that are granted but never reported back, so comparing on them always fails.
     /// </summary>
     /// <remarks>
-    /// <c>offline_access</c> is the one that matters: Microsoft honours it — a refresh token is
-    /// issued — but omits it from the token response's <c>scope</c> field. A naive comparison
+    /// <c>offline_access</c> is the one that matters: Microsoft honours it (a refresh token is
+    /// issued), but omits it from the token response's <c>scope</c> field. A naive comparison
     /// therefore decided sharing had been refused no matter what the user actually approved,
     /// which is exactly how this was found. The OIDC trio behave the same way.
     /// </remarks>
@@ -79,7 +79,7 @@ public sealed class CloudTokens
 
 /// <summary>
 /// Stores cloud OAuth tokens on disk, encrypted to the current Windows user via
-/// <see cref="ProtectedStore"/> — never in settings.json, which the sync feature uploads.
+/// <see cref="ProtectedStore"/>: never in settings.json, which the sync feature uploads.
 /// </summary>
 public static class CloudTokenStore
 {
@@ -89,6 +89,6 @@ public static class CloudTokenStore
     /// <summary>Persist a provider's tokens, encrypted to the current user.</summary>
     public static void Save(string provider, CloudTokens tokens) => ProtectedStore.Save(provider, tokens);
 
-    /// <summary>Forget a provider's tokens — the local half of signing out.</summary>
+    /// <summary>Forget a provider's tokens: the local half of signing out.</summary>
     public static void Clear(string provider) => ProtectedStore.Clear(provider);
 }

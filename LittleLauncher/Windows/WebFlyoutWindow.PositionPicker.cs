@@ -18,7 +18,7 @@ namespace LittleLauncher.Windows;
 /// <para>Modelled on the snap layouts Windows 11 hangs off a maximize button, and put there for the
 /// same reason: "this needs to be somewhere else" is a thought had while looking at the window, and
 /// the button that already changes its shape is where the hand already is.</para>
-/// <para><b>It moves the window and nothing else.</b> Nothing here is written to the launcher — this
+/// <para><b>It moves the window and nothing else.</b> Nothing here is written to the launcher: this
 /// is a gesture, the same kind of thing dragging the header is, and it is over when the window
 /// lands. It shares its nine <em>presets</em> with the "Opens at" setting, because they are the
 /// obvious places to put a window and there is no reason to invent a second set of them, but it does
@@ -27,13 +27,13 @@ namespace LittleLauncher.Windows;
 /// <para><b>It is the nine spots and nothing else.</b> The other two anchors are not places: "near
 /// its tray icon" and "where you last dragged it" are rules about <em>opening</em>, and as moves
 /// they come out as a corner the grid already offers and a no-op respectively. Each had a row below
-/// a divider, and both were dead weight — the second doubly so, being disabled for any launcher not
+/// a divider, and both were dead weight: the second doubly so, being disabled for any launcher not
 /// already set to that anchor, since no other one keeps a remembered position.</para>
 /// <para>The one thing that does outlive the click is the position itself, and only for a launcher
 /// already set to open where it was last put: <see cref="RememberFlyoutPosition"/> follows this move
 /// exactly as it follows a drag, and writes nothing under any other anchor.</para>
 /// <para>The arithmetic goes through <see cref="CalculatePlacement"/> with an anchor override rather
-/// than a second copy of it, so a corner here is the same corner an open would produce — same gap,
+/// than a second copy of it, so a corner here is the same corner an open would produce: same gap,
 /// same clamping. The size is the window's current one, though: a move that also resized would not
 /// be a move.</para>
 /// </remarks>
@@ -49,7 +49,7 @@ public sealed partial class WebFlyoutWindow
     /// <summary>How often the open picker re-asks where the pointer actually is.</summary>
     private const int PickerWatchIntervalMs = 200;
 
-    /// <summary>Consecutive misses before it closes — the grace period, in ticks of the above.</summary>
+    /// <summary>Consecutive misses before it closes: the grace period, in ticks of the above.</summary>
     /// <remarks>
     /// Two, so the pointer has ~400ms to cross the gap between the button and the picker. One would
     /// close the picker on the way to it, which is the bug this watch replaced.
@@ -57,7 +57,7 @@ public sealed partial class WebFlyoutWindow
     private const int PickerWatchMisses = 2;
 
     // The little screen each cell draws, and the window drawn on it. Sized so the 3x3 grid comes
-    // out narrower than the smallest flyout this could hang off — the picker is allowed to overflow
+    // out narrower than the smallest flyout this could hang off: the picker is allowed to overflow
     // its host window, but it should not read as a second window in its own right.
     private const double ThumbWidth = 54;
     private const double ThumbHeight = 34;
@@ -69,7 +69,7 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// One list, because two would drift: these are the same names for the same places, and a corner
     /// renamed in one and not the other is a mismatch nothing would catch. The list is all the two
-    /// surfaces share — the menu writes <see cref="Launcher.WebAnchor"/> with them and offers all
+    /// surfaces share: the menu writes <see cref="Launcher.WebAnchor"/> with them and offers all
     /// eleven; the picker only moves the window, and offers the nine that are places. See the class
     /// remarks for why the other two are not on it.
     /// Keys rather than text, resolved each time a surface is built, so a language change reaches
@@ -97,7 +97,7 @@ public sealed partial class WebFlyoutWindow
     /// <summary>True while the pointer is inside the picker's own content.</summary>
     /// <remarks>
     /// The picker is a popup with a tree of its own, so its content's pointer events are the real
-    /// thing — it is only the <em>button's</em> that cannot be trusted once the popup is up.
+    /// thing: it is only the <em>button's</em> that cannot be trusted once the popup is up.
     /// </remarks>
     private bool _pointerInPicker;
 
@@ -112,7 +112,7 @@ public sealed partial class WebFlyoutWindow
         _maximizeButton.PointerEntered += (_, _) => SchedulePickerOpen();
 
         // Only ever cancels a picker that has not appeared yet. Closing an open one from here is
-        // what made it flicker — see StartPickerWatch.
+        // what made it flicker: see StartPickerWatch.
         _maximizeButton.PointerExited += (_, _) => _pickerOpenTimer?.Stop();
 
         // A click on the button is a maximize, not a move. Taking the picker down first keeps it
@@ -151,16 +151,16 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// <para><b>The button's <c>PointerExited</c> cannot be used for this, and that is the whole
     /// reason this poll exists.</b> Opening the picker puts WinUI's light-dismiss layer over the
-    /// window, so the button reports the pointer as having left <em>immediately</em> — while it is
+    /// window, so the button reports the pointer as having left <em>immediately</em>, while it is
     /// still sitting on the button. An exit-driven close therefore closed the picker ~300ms after
     /// every open, the pointer re-entered the button, and the picker opened again: measured as a
     /// clean open/close cycle about once a second, which reads as a picker that refuses to stay up.
     /// </para>
-    /// <para>A longer delay does not fix it, because nothing in that cycle is racing — the exit is
+    /// <para>A longer delay does not fix it, because nothing in that cycle is racing: the exit is
     /// simply wrong. So the question is asked of the cursor instead, which cannot be: the button by
     /// its screen rectangle, the picker by its own content's pointer events, which are real because
     /// the popup has a tree of its own.</para>
-    /// <para>It runs only while the picker is up, at 200ms — cheap enough to be invisible, and
+    /// <para>It runs only while the picker is up, at 200ms: cheap enough to be invisible, and
     /// nothing depends on it being prompt.</para>
     /// </remarks>
     private void StartPickerWatch()
@@ -198,7 +198,7 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>Hit-tests the cursor against the maximize button, in screen pixels.</summary>
     /// <remarks>
-    /// The window is borderless — no non-client area at all — so its window rect and its client
+    /// The window is borderless (no non-client area at all), so its window rect and its client
     /// origin are the same point, and an element's offset within the XAML root scales straight onto
     /// it. That is the assumption the resize grips already work from.
     /// </remarks>
@@ -244,9 +244,9 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>Drops the picker under the maximize button.</summary>
     /// <remarks>
-    /// <para>Built fresh each time, like the More menu — a few objects, and it keeps the question of
+    /// <para>Built fresh each time, like the More menu: a few objects, and it keeps the question of
     /// its going stale from arising at all.</para>
-    /// <para>The two traps every popup in this window hits apply here too —
+    /// <para>The two traps every popup in this window hits apply here too:
     /// <c>ShouldConstrainToRootBounds = false</c>, because a flyout 400px wide with 34px of chrome
     /// clips anything hung inside it, and <c>_isMenuOpen</c>, because an unconstrained popup
     /// deactivates the window that owns it and the dismissal that follows would take the flyout and
@@ -298,7 +298,7 @@ public sealed partial class WebFlyoutWindow
         };
 
         // The pin goes on before the popup exists, so a show that never happens would leave the
-        // flyout unable to dismiss for the rest of its life — Closed is the only thing that lifts it
+        // flyout unable to dismiss for the rest of its life: Closed is the only thing that lifts it
         // and it would never fire.
         _isMenuOpen = true;
         try
@@ -318,7 +318,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// The presenter's own padding is a ring the content does not reach, and the pointer resting in
-    /// it is the pointer resting on nothing this class can see — which the watch reads as having
+    /// it is the pointer resting on nothing this class can see, which the watch reads as having
     /// left. Given to the content instead, there is no such ring. Based on the shipped style so the
     /// presenter keeps its background, border and shadow, and read with <c>TryGetValue</c> rather
     /// than the indexer for the reason recorded on the close button's brush.
@@ -344,7 +344,7 @@ public sealed partial class WebFlyoutWindow
         var stack = new StackPanel { Spacing = 6 };
 
         // Every pixel of the picker, not just its cells. A null Background is not hit-testable and a
-        // transparent one is — the same rule the resize grips follow — and without it the gaps
+        // transparent one is (the same rule the resize grips follow), and without it the gaps
         // between the cells, the caption and the padding are all holes the pointer falls through,
         // which the watch reads as the pointer having left and closes the picker out from under it.
         var root = new Border
@@ -376,7 +376,7 @@ public sealed partial class WebFlyoutWindow
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         }
 
-        // TopLeft..BottomRight are consecutive and run left to right, top to bottom — the order the
+        // TopLeft..BottomRight are consecutive and run left to right, top to bottom: the order the
         // grid lays them out in, so the cells need no table of their own.
         for (int index = 0; index < 9; index++)
         {
@@ -394,7 +394,7 @@ public sealed partial class WebFlyoutWindow
     /// <summary>One cell of the grid: a thumbnail, and the move it commits.</summary>
     /// <remarks>
     /// The pointer lights the window in the thumbnail, the way a snap layout lights the zone it
-    /// would put you in — the button's own hover fill says "clickable", and the accent block says
+    /// would put you in: the button's own hover fill says "clickable", and the accent block says
     /// which of the nine places that click means.
     /// </remarks>
     private Button BuildPickerButton(int anchor, UIElement thumbnail, Border block)
@@ -485,7 +485,7 @@ public sealed partial class WebFlyoutWindow
     /// <summary>Sends the window to one of the nine spots, and changes nothing else.</summary>
     /// <remarks>
     /// <para>Through <see cref="CalculatePlacement"/> with the preset as an override, so a corner
-    /// here is the corner an open would produce — same gap, same clamping — without the launcher
+    /// here is the corner an open would produce (same gap, same clamping) without the launcher
     /// having to be set to it. The size handed in is the window's current one: a move that also
     /// resized would not be a move.</para>
     /// <para>The origin it is measured from is the window's <em>own centre</em>, which is what picks
@@ -506,7 +506,7 @@ public sealed partial class WebFlyoutWindow
         }
 
         // The page owns the geometry while it is fullscreen and gets it back on exit, so a move from
-        // here would be undone — and would leave _preFullScreenRect pointing somewhere else.
+        // here would be undone, and would leave _preFullScreenRect pointing somewhere else.
         if (_isFullScreen)
         {
             return;
@@ -518,7 +518,7 @@ public sealed partial class WebFlyoutWindow
         _isHiding = false;
 
         // Maximized fills the work area, so it has no size to carry to a corner. The state is
-        // dropped rather than restored, because the placement below supplies the geometry itself —
+        // dropped rather than restored, because the placement below supplies the geometry itself,
         // and the size that travels is the one it grew from.
         RECT rect;
         if (_isMaximized)
@@ -542,7 +542,7 @@ public sealed partial class WebFlyoutWindow
         _resizeAnchor = placement.ResizeAnchor;
 
         // A move is a move however it was made: a launcher set to open where it was last put should
-        // follow this one exactly as it follows a drag of the header. Self-gating — it writes
+        // follow this one exactly as it follows a drag of the header. Self-gating: it writes
         // nothing under any of the other anchors, so this is not the picker touching a setting.
         RememberFlyoutPosition();
     }

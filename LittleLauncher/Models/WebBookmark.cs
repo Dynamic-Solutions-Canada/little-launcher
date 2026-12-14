@@ -9,8 +9,8 @@ namespace LittleLauncher.Models;
 /// </summary>
 /// <remarks>
 /// <para>Deliberately its own type rather than a reused <see cref="LauncherItem"/>. An item is a
-/// thing to <em>launch</em> — it carries a glyph, colour, arguments, PWA and app-window flags,
-/// group children, column breaks — and none of that means anything for a strip of links inside a
+/// thing to <em>launch</em> (it carries a glyph, colour, arguments, PWA and app-window flags,
+/// group children, column breaks), and none of that means anything for a strip of links inside a
 /// browser. Keeping them separate also keeps `Items` unambiguous: it is shortcuts, for shortcut
 /// launchers, whatever kind the launcher is.</para>
 /// <para>Observable because the icon arrives after the bookmark does: it is fetched on add, and
@@ -36,7 +36,7 @@ public partial class WebBookmark : ObservableObject
     /// <para>Per bookmark, and separate from the launcher's <c>WebBookmarkIconsOnly</c>, which does
     /// the same to all of them. Both exist because they answer different questions: a bar of
     /// familiar sites wants every label gone, while a bar with one awkwardly long name wants that
-    /// one collapsed and the rest left readable — and a launcher-wide switch cannot express the
+    /// one collapsed and the rest left readable, and a launcher-wide switch cannot express the
     /// second.</para>
     /// <para>The launcher-wide setting wins where they disagree. It is the blunter instrument and
     /// the one the user reached for last; a bookmark left un-collapsed under "icons only" would be

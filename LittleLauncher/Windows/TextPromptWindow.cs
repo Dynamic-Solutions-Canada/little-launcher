@@ -19,8 +19,8 @@ namespace LittleLauncher.Windows;
 /// <remarks>
 /// A standalone window rather than a <c>ContentDialog</c> for the same reason as
 /// <see cref="ItemEditorWindow"/>: a <c>ContentDialog</c> renders inside its host window's
-/// content area and cannot overflow the HWND. Hosted in the flyout — which is often only
-/// ~130 dips tall — even a one-field dialog gets its input box and buttons clipped.
+/// content area and cannot overflow the HWND. Hosted in the flyout (which is often only
+/// ~130 dips tall), even a one-field dialog gets its input box and buttons clipped.
 /// </remarks>
 public sealed class TextPromptWindow : Window
 {
@@ -57,7 +57,7 @@ public sealed class TextPromptWindow : Window
         Title = title;
         SystemBackdrop = new MicaBackdrop();
 
-        // Owned windows always sit above their owner — required because the flyout sets
+        // Owned windows always sit above their owner: required because the flyout sets
         // IsAlwaysOnTop and would otherwise cover this.
         if (ownerHwnd != IntPtr.Zero)
         {
@@ -91,7 +91,7 @@ public sealed class TextPromptWindow : Window
         accept.Click += (_, _) => Commit();
         cancel.Click += (_, _) => Close();
 
-        // Enter accepts, Escape cancels — matching the dialog this replaced.
+        // Enter accepts, Escape cancels: matching the dialog this replaced.
         textBox.KeyDown += (_, e) =>
         {
             if (e.Key == global::Windows.System.VirtualKey.Enter)

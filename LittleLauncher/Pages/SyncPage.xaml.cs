@@ -42,7 +42,7 @@ public partial class SyncPage : Page
     /// </summary>
     /// <remarks>
     /// <b>Enabled and expanded are separate.</b> A destination keeps syncing while its expander is
-    /// closed, and can be set up while switched off — which is the point of allowing several. The
+    /// closed, and can be set up while switched off, which is the point of allowing several. The
     /// toggle answers "is this syncing?"; the chevron answers "do I want to see its settings?".
     /// </remarks>
     private void RefreshDestinations()
@@ -200,7 +200,7 @@ public partial class SyncPage : Page
 
         WebDavNotice.IsOpen = false;
 
-        // The password box is deliberately never repopulated from storage — there is nothing to
+        // The password box is deliberately never repopulated from storage: there is nothing to
         // gain from rendering a stored secret back into the UI, and an empty box beside a
         // "Connected" label reads correctly as "already saved".
         WebDavPasswordBox.Password = "";
@@ -280,7 +280,7 @@ public partial class SyncPage : Page
 
         store.SignOut();
 
-        // Local only, in both cases — but say the right thing about each. An OAuth grant survives
+        // Local only, in both cases, but say the right thing about each. An OAuth grant survives
         // in the account until revoked there; a WebDAV password was only ever stored here, so
         // telling someone to "revoke access" would send them looking for a screen that does not
         // exist. Either way, never imply more happened than did.
@@ -313,7 +313,7 @@ public partial class SyncPage : Page
             var store = CloudSyncService.StoreFor(SyncProviders.WebDav)!;
             var (success, message) = await store.SignInAsync();
 
-            // Do not leave a password that was just proven wrong sitting in the store — a later
+            // Do not leave a password that was just proven wrong sitting in the store: a later
             // background sync would keep replaying it against the server.
             if (!success)
             {
@@ -525,7 +525,7 @@ public partial class SyncPage : Page
     // -- Helpers --
 
     /// <summary>
-    /// Whether any enabled destination needs a credential typed in. Only SFTP ever does — cloud
+    /// Whether any enabled destination needs a credential typed in. Only SFTP ever does: cloud
     /// accounts authenticate in the browser, WebDAV stores its own, folders rely on Windows.
     /// </summary>
     private bool NeedsPassword()

@@ -41,7 +41,7 @@ public sealed partial class MainWindow
     /// packaged app needs a COM activator declared in its manifest so a clicked toast has
     /// somewhere to go, and without one <c>Register()</c> can throw. The MSIX manifest now
     /// declares one (<c>windows.toastNotificationActivation</c> plus its <c>com:ExeServer</c>),
-    /// so both install types register identically. The CLSID there must stay stable — change it
+    /// so both install types register identically. The CLSID there must stay stable: change it
     /// and toasts already sitting in the Action Center lose their activator.
     /// </remarks>
     private void RegisterForNotifications()
@@ -63,7 +63,7 @@ public sealed partial class MainWindow
     /// </summary>
     /// <remarks>
     /// A toast raised by a web launcher's page carries the launcher it came from and is routed
-    /// back to that flyout, which is the only place the click means anything —
+    /// back to that flyout, which is the only place the click means anything:
     /// <see cref="WebFlyoutWindow.HandleNotificationActivation"/> also tells the page it was
     /// clicked, so its <c>onclick</c> handler runs as it would in a browser.
     /// <para>Everything else lands on the Home page, deliberately unrouted: the app's own notices
@@ -96,7 +96,7 @@ public sealed partial class MainWindow
     /// </summary>
     /// <remarks>
     /// The Home page banner only reaches someone who opens the app, and Store updates install
-    /// silently — so for Store users this is the only notice that arrives on its own. Gated on
+    /// silently, so for Store users this is the only notice that arrives on its own. Gated on
     /// the transient <c>UpgradeNoticesJustRaised</c>, not the persisted flag, which stays set
     /// until the banner is dismissed and would otherwise re-toast on every launch.
     /// </remarks>
@@ -153,7 +153,7 @@ public sealed partial class MainWindow
 
             // Tagged, because this one fires on every launch until the update is actually taken.
             // Untagged, a user who ignores it collects one more undismissed toast per start, all
-            // saying the same thing — and Windows 11 watches how often an app's notifications go
+            // saying the same thing, and Windows 11 watches how often an app's notifications go
             // un-interacted-with before offering to switch that app's notifications off outright.
             var builder = new Microsoft.Windows.AppNotifications.Builder.AppNotificationBuilder()
                 .AddText(UiText.Get("about.update.availableTitle"))

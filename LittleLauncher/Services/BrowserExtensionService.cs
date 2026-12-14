@@ -16,16 +16,16 @@ namespace LittleLauncher.Services;
 /// <remarks>
 /// <para><b>WebView2 installs from an unpacked folder and nothing else.</b> The whole API is
 /// <c>AddBrowserExtensionAsync(folder)</c>, <c>GetBrowserExtensionsAsync()</c> and the
-/// <c>AreBrowserExtensionsEnabled</c> option — there is no store integration, no <c>.crx</c>
+/// <c>AreBrowserExtensionsEnabled</c> option: there is no store integration, no <c>.crx</c>
 /// handler and no browser-action UI. So this owns the parts a browser would otherwise do for
 /// itself: keeping a list of what should be installed, unpacking archives into folders, and
 /// reconciling that list onto each profile as its browser starts.</para>
 /// <para><b>Extensions belong to a profile, not a launcher.</b> Every launcher on the shared
 /// profile therefore sees the same set from one install, and a launcher with a private profile gets
-/// its own copy — which is why the list is kept once, in <c>UserSettings</c>, and applied to
+/// its own copy, which is why the list is kept once, in <c>UserSettings</c>, and applied to
 /// whichever profile is starting.</para>
 /// <para><b>The store's install button is worth intercepting.</b> The Chrome Web Store renders and
-/// its button responds, because WebView2 presents as Chrome — it just cannot finish, since the
+/// its button responds, because WebView2 presents as Chrome: it just cannot finish, since the
 /// install runs through a private API WebView2 does not implement. Where the attempt degrades into
 /// an ordinary <c>.crx</c> download, <see cref="TryInstallFromArchiveAsync"/> turns that into a real
 /// install: a CRX3 file is a signature header followed by a plain ZIP, so unpacking it produces
@@ -35,7 +35,7 @@ internal static class BrowserExtensionService
 {
     private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
 
-    /// <summary>"Cr24" — the four bytes every CRX begins with.</summary>
+    /// <summary>"Cr24": the four bytes every CRX begins with.</summary>
     private static readonly byte[] CrxMagic = [0x43, 0x72, 0x32, 0x34];
 
     /// <summary>Where unpacked extensions are kept, one folder each.</summary>
@@ -50,13 +50,13 @@ internal static class BrowserExtensionService
     /// <remarks>
     /// A folder is copied rather than referenced. The path the user picked is usually a download
     /// they are about to tidy away, and an extension whose folder has been deleted fails to load
-    /// with nothing on screen to explain why — so the copy under <see cref="ExtensionsRoot"/> is
+    /// with nothing on screen to explain why, so the copy under <see cref="ExtensionsRoot"/> is
     /// what the profile is pointed at, and it lives as long as the extension does.
     /// </remarks>
     /// <param name="storeId">
     /// The Chrome Web Store id when the package came from the store, so another machine can fetch
     /// its own copy. Empty for a folder or zip the user picked, which nothing elsewhere can
-    /// reproduce — see <see cref="Models.BrowserExtension.Id"/>.
+    /// reproduce: see <see cref="Models.BrowserExtension.Id"/>.
     /// </param>
     internal static async Task<string?> InstallAsync(string sourcePath, string storeId = "")
     {
@@ -93,7 +93,7 @@ internal static class BrowserExtensionService
     /// </summary>
     /// <remarks>
     /// A CRX3 is <c>Cr24</c>, a version, a header length, that many bytes of signature header, and
-    /// then a standard ZIP from the next byte on. Skipping to the ZIP is the whole of "unpacking" —
+    /// then a standard ZIP from the next byte on. Skipping to the ZIP is the whole of "unpacking":
     /// the signatures are Chrome's business, and nothing here verifies them, so this is only ever
     /// pointed at a file the user asked for. A plain <c>.zip</c> is read from byte zero.
     /// </remarks>
@@ -213,7 +213,7 @@ internal static class BrowserExtensionService
     /// </summary>
     /// <remarks>
     /// Builds between 1.33.0.7 and 1.33.0.8 wrote the extension list with <c>Folder</c> marked
-    /// <c>[JsonIgnore]</c>, so it never reached settings.json — every extension came back after a
+    /// <c>[JsonIgnore]</c>, so it never reached settings.json: every extension came back after a
     /// restart pointing nowhere, loaded into no profile, and disappeared from the header. The
     /// unpacked copies are still on disk, and their manifests still declare the names that were
     /// saved, so the pairing can simply be worked out again rather than asking the user to
@@ -268,7 +268,7 @@ internal static class BrowserExtensionService
     /// <remarks>
     /// Those entries become local-only: a bare folder carries no store id, so there is nothing
     /// another machine could fetch by. Re-adding such an extension from the store is what makes it
-    /// portable — which the settings list says, rather than leaving it to be discovered.
+    /// portable, which the settings list says, rather than leaving it to be discovered.
     /// </remarks>
     private static void MigrateFolders(List<Models.BrowserExtension> list)
     {
@@ -344,7 +344,7 @@ internal static class BrowserExtensionService
         // Before the folder goes, so a running browser is not left executing files being deleted.
         await Windows.WebFlyoutWindow.RemoveExtensionFromRunningAsync(name);
 
-        // Only ever a folder this service made, under its own root — never the source the user
+        // Only ever a folder this service made, under its own root: never the source the user
         // picked from, which may be anywhere and is not ours to delete.
         if (folder.StartsWith(ExtensionsRoot, StringComparison.OrdinalIgnoreCase))
         {
@@ -356,7 +356,7 @@ internal static class BrowserExtensionService
     /// Makes this machine's extensions match a list that arrived over sync.
     /// </summary>
     /// <remarks>
-    /// <para>Installs what is listed and missing, and removes what is here and not listed — the
+    /// <para>Installs what is listed and missing, and removes what is here and not listed: the
     /// synced list is the authority, which is what makes an uninstall on one machine an uninstall on
     /// all of them.</para>
     /// <para><b>Local-only extensions are left entirely alone.</b> One added from a folder has no id
@@ -368,7 +368,7 @@ internal static class BrowserExtensionService
         var local = Installed;
         bool changed = false;
 
-        // Gone from the list, and reproducible — so its absence is a decision rather than a machine
+        // Gone from the list, and reproducible, so its absence is a decision rather than a machine
         // that simply never had it.
         foreach (var extension in local.Where(e => e.IsPortable).ToList())
         {
@@ -419,7 +419,7 @@ internal static class BrowserExtensionService
     /// </summary>
     /// <remarks>
     /// The same endpoint an install from the store uses, with a query composed here rather than
-    /// taken from a page — there is no page involved when the trigger is a sync download. The
+    /// taken from a page: there is no page involved when the trigger is a sync download. The
     /// product version is what the update service matches against; a current one is enough for it
     /// to answer with the current package.
     /// </remarks>
@@ -470,7 +470,7 @@ internal static class BrowserExtensionService
     /// <remarks>
     /// <para><b>A manifest name is often not a name.</b> A localised extension declares
     /// <c>"name": "__MSG_extName__"</c> and keeps the real string in
-    /// <c>_locales/{default_locale}/messages.json</c> — so uBlock Origin Lite reads as
+    /// <c>_locales/{default_locale}/messages.json</c>, so uBlock Origin Lite reads as
     /// <c>__MSG_extName__</c> until that indirection is followed. It showed that way in the settings
     /// list, in the header button's tooltip, and in the log.</para>
     /// <para>It also broke more than labels: <see cref="ApplyAsync"/> and the popup lookup both
@@ -508,7 +508,7 @@ internal static class BrowserExtensionService
     /// Follows a <c>__MSG_key__</c> placeholder into the extension's own message catalogue.
     /// </summary>
     /// <remarks>
-    /// The declared <c>default_locale</c> first, then the usual English folders — an extension whose
+    /// The declared <c>default_locale</c> first, then the usual English folders: an extension whose
     /// default locale is missing from its own package is broken, but showing its folder name is a
     /// better answer than showing the placeholder.
     /// </remarks>
@@ -621,7 +621,7 @@ internal static class BrowserExtensionService
     /// </summary>
     /// <remarks>
     /// Run as each browser is created, because an extension added while a launcher was closed has
-    /// to arrive when it next opens — and because a launcher on a private profile has its own copy
+    /// to arrive when it next opens, and because a launcher on a private profile has its own copy
     /// to install. Matching is by declared name: <c>AddBrowserExtensionAsync</c> gives back an id
     /// derived from the path, so there is nothing to compare a folder against until it is in.
     /// </remarks>

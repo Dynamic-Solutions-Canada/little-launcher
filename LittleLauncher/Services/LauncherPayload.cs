@@ -16,7 +16,7 @@ namespace LittleLauncher.Services;
 /// <remarks>
 /// <para>This exists so <see cref="SftpSyncService"/> and <see cref="FolderSyncService"/> cannot
 /// drift apart. The format has to stay identical or a user syncing one machine over SFTP and
-/// another over OneDrive would not be able to move between them, and — more importantly — the
+/// another over OneDrive would not be able to move between them, and (more importantly) the
 /// newer-local guard has a history of data loss when it was applied unevenly (it originally ran
 /// on the startup download only, so periodic syncs overwrote local edits every few minutes).
 /// Duplicating that logic per transport is how it comes back.</para>
@@ -46,7 +46,7 @@ internal static class LauncherPayload
         public List<Launcher> Launchers { get; set; } = [];
 
         /// <summary>
-        /// The browser extensions this machine has, by identity — never their contents.
+        /// The browser extensions this machine has, by identity: never their contents.
         /// </summary>
         /// <remarks>
         /// Null on a payload written before extensions existed, which is the difference between
@@ -74,7 +74,7 @@ internal static class LauncherPayload
             PlatformVisibilityVersion = 2,
             Launchers = portable,
 
-            // Identity only — BrowserExtension.Folder is [JsonIgnore] because it names a path that
+            // Identity only: BrowserExtension.Folder is [JsonIgnore] because it names a path that
             // exists on exactly one machine.
             Extensions = BrowserExtensionService.Portable(),
         };
@@ -168,7 +168,7 @@ internal static class LauncherPayload
     /// </summary>
     /// <param name="extensions">
     /// The browser extensions the other machine had, or <c>null</c> for a payload written before
-    /// they were carried. Null is "cannot say" and means no reconciliation — an empty list is a
+    /// they were carried. Null is "cannot say" and means no reconciliation: an empty list is a
     /// real answer and does uninstall, so the two must stay distinguishable.
     /// </param>
     public static async Task ApplyAsync(List<Launcher> launchers, List<BrowserExtension>? extensions = null)
@@ -289,7 +289,7 @@ internal static class LauncherPayload
     /// <para><b>This must list every property that should travel between machines.</b> A newly
     /// downloaded launcher is added wholesale and therefore carries everything, so anything
     /// missing here fails only on the *second* machine and only for launchers that already
-    /// exist — which is why the omissions below went unnoticed for so long: view mode,
+    /// exist, which is why the omissions below went unnoticed for so long: view mode,
     /// icons-per-row, title visibility and the whole bookmark bar never propagated at all.
     /// When adding a property to <see cref="Launcher"/>, add it here too.</para>
     /// </remarks>
@@ -350,7 +350,7 @@ internal static class LauncherPayload
         // silently local-only: a launcher set up as a regular window on one machine arrived on the
         // other as a flyout, and turning its address bar on had to be done twice. Every one of them
         // is a decision about the launcher rather than a record of one machine's state, which is the
-        // line that decides what travels — see WebFlyoutPosition below for the other side of it.
+        // line that decides what travels: see WebFlyoutPosition below for the other side of it.
         //
         // Anything added to Launcher's Web* properties belongs in this method unless it fails that
         // test. The gap is invisible until someone uses two machines.
@@ -365,7 +365,7 @@ internal static class LauncherPayload
         existing.WebRememberPosition = downloaded.WebRememberPosition;
 
         // Travels, unlike WebFlyoutPosition below, because it is a decision about the launcher
-        // rather than a record of where a window ended up on one machine's monitors — and the
+        // rather than a record of where a window ended up on one machine's monitors, and the
         // size it locks (WebFlyoutWidth/Height) is synced two lines up, so leaving it behind would
         // send the size without the rule that governs it.
         existing.WebLockSize = downloaded.WebLockSize;
@@ -375,7 +375,7 @@ internal static class LauncherPayload
         // surprise and cost a browser each. Same reasoning as the position below.
         //
         // Deliberately NOT synced: WebFlyoutPosition. It is a remembered pixel position on one
-        // machine's monitor layout, not a preference — copying it lands the flyout somewhere
+        // machine's monitor layout, not a preference: copying it lands the flyout somewhere
         // arbitrary on a different display arrangement, or entirely off-screen. WebAnchor above
         // is the part the user actually chose, and it does travel.
 
@@ -411,7 +411,7 @@ internal static class LauncherPayload
 
         // Last, and after the bookmarks are in place: a launcher sent by an older build carries its
         // address in the legacy fields, and this is what turns that into a first bookmark. Running
-        // it on every merge rather than only at startup is the whole point — the old build goes on
+        // it on every merge rather than only at startup is the whole point: the old build goes on
         // writing those fields for as long as the other machine is not upgraded.
         existing.MigrateWebModel();
 
@@ -491,7 +491,7 @@ internal static class LauncherPayload
     /// </summary>
     /// <remarks>
     /// Cloud clients watch their folders and upload the moment a file changes, so a plain write
-    /// gives them a window in which to upload a half-written file — and the other machine then
+    /// gives them a window in which to upload a half-written file, and the other machine then
     /// reads truncated JSON over a working configuration. A move within one volume is atomic, so
     /// the file is only ever seen whole. Falls back to a direct write if the move is refused,
     /// which some virtual drives do.

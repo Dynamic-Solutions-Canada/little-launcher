@@ -23,8 +23,8 @@ namespace LittleLauncher.Windows;
 /// <see cref="TextPromptWindow"/>: a dialog renders inside its host's content area and cannot
 /// overflow the HWND, and the flyout that raises this is routinely 400px wide.</para>
 /// <para>The keys are drawn as key caps rather than written as "Ctrl+W" in prose. A shortcut sheet
-/// is scanned, not read — the eye is looking for a shape on the right and then reading the label
-/// beside it — and a bordered cap is what makes the keys findable at a glance. Everything is built
+/// is scanned, not read (the eye is looking for a shape on the right and then reading the label
+/// beside it), and a bordered cap is what makes the keys findable at a glance. Everything is built
 /// from the caller's rows, so the sheet cannot list a shortcut the flyout does not handle.</para>
 /// </remarks>
 public sealed class ShortcutsWindow : Window
@@ -66,7 +66,7 @@ public sealed class ShortcutsWindow : Window
         Title = UiText.Get("shortcuts.title");
         SystemBackdrop = new MicaBackdrop();
 
-        // Owned windows always sit above their owner — required because the flyout sets
+        // Owned windows always sit above their owner: required because the flyout sets
         // IsAlwaysOnTop and would otherwise cover this.
         if (ownerHwnd != IntPtr.Zero)
         {

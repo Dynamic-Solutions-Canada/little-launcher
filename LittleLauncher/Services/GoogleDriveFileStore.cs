@@ -12,12 +12,12 @@ namespace LittleLauncher.Services;
 /// </summary>
 /// <remarks>
 /// <para><b>Scope is <c>drive.appdata</c>.</b> Google classifies it as <i>non-sensitive</i>, so
-/// it needs only basic OAuth verification — no security assessment, no restricted-scope review.
+/// it needs only basic OAuth verification: no security assessment, no restricted-scope review.
 /// It reaches a per-app folder the user never sees in their Drive and cannot reach any of their
 /// real files, which is both the smallest useful permission and the cheapest one to ship.</para>
 /// <para>The flip side of a hidden folder: the file cannot be opened, inspected or recovered
 /// from the Drive web UI. Uninstalling the app's Drive access deletes it. That is acceptable
-/// because it is a replica — the launchers live in local settings — but it is why this is not
+/// because it is a replica (the launchers live in local settings), but it is why this is not
 /// somewhere to put anything that is not also stored locally.</para>
 /// </remarks>
 public sealed class GoogleDriveFileStore : ICloudFileStore
@@ -63,8 +63,8 @@ public sealed class GoogleDriveFileStore : ICloudFileStore
     /// is what keeps the user's own launchers in the invisible app-data folder while only the
     /// file they chose to share becomes a visible Drive object. Dropping appdata would move
     /// private config into their Drive for no reason.</para>
-    /// <para><c>drive.file</c> is also classified <b>non-sensitive</b> — it only reaches files
-    /// this app created — so adding it costs no extra verification. Google is the cheap case
+    /// <para><c>drive.file</c> is also classified <b>non-sensitive</b> (it only reaches files
+    /// this app created), so adding it costs no extra verification. Google is the cheap case
     /// here; OneDrive has no equivalent and must ask for the whole drive.</para>
     /// </remarks>
     public const string SharingScope =
@@ -106,8 +106,8 @@ public sealed class GoogleDriveFileStore : ICloudFileStore
     /// </summary>
     /// <remarks>
     /// Incremental consent: called the first time the user shares a launcher to Google Drive,
-    /// never at ordinary sign-in. The account is unchanged — this only widens what the app may
-    /// do with it — so the existing display name is carried over rather than re-fetched.
+    /// never at ordinary sign-in. The account is unchanged (this only widens what the app may
+    /// do with it), so the existing display name is carried over rather than re-fetched.
     /// </remarks>
     public async Task<(bool Success, string Message)> RequestSharingConsentAsync(
         CancellationToken ct = default)
@@ -170,7 +170,7 @@ public sealed class GoogleDriveFileStore : ICloudFileStore
 
     public async Task UploadAsync(byte[] content, CancellationToken ct = default)
     {
-        // Drive has no "create or replace by name" — a second create would silently make a
+        // Drive has no "create or replace by name": a second create would silently make a
         // duplicate rather than overwrite, and the two machines would then diverge without
         // either seeing an error. So: find first, then update or create explicitly.
         string? fileId = await FindFileIdAsync(ct);
@@ -275,7 +275,7 @@ public sealed class GoogleDriveFileStore : ICloudFileStore
     /// Read the signed-in account's email for the settings UI.
     /// </summary>
     /// <remarks>
-    /// <c>about.get</c> is reachable with the appdata scope, but treat it as optional anyway —
+    /// <c>about.get</c> is reachable with the appdata scope, but treat it as optional anyway:
     /// a label is never worth failing a sign-in that otherwise worked.
     /// </remarks>
     private static async Task<string> FetchAccountNameAsync(string accessToken, CancellationToken ct)
@@ -319,8 +319,8 @@ public sealed class GoogleDriveFileStore : ICloudFileStore
         string body = await response.Content.ReadAsStringAsync(ct);
         Logger.Warn($"Google Drive {operation} failed ({(int)response.StatusCode}): {body}");
 
-        // Google's own message is usually the whole diagnosis — "the Drive API is not enabled in
-        // project N, enable it at <url>" — so it is surfaced rather than guessed at.
+        // Google's own message is usually the whole diagnosis ("the Drive API is not enabled in
+        // project N, enable it at <url>"), so it is surfaced rather than guessed at.
         throw new InvalidOperationException(
             CloudErrors.Describe(response.StatusCode, body, "Google Drive", operation));
     }

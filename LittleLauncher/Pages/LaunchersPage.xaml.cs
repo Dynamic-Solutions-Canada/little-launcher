@@ -33,7 +33,7 @@ public sealed partial class LaunchersPage : Page
 
         if (PendingSettingsLauncher is not null)
         {
-            // Defer to Loaded — XamlRoot is null during the constructor,
+            // Defer to Loaded: XamlRoot is null during the constructor,
             // so the ContentDialog can't show until the page is in the visual tree.
             Loaded += LaunchersPage_PendingSettingsLoaded;
         }
@@ -54,7 +54,7 @@ public sealed partial class LaunchersPage : Page
     /// <summary>Rebuilds one card per launcher, in their own container.</summary>
     /// <remarks>
     /// The cards used to share the page's panel with the heading and the Add button, and this
-    /// emptied it down to its last child — so the first rebuild, which happens in the constructor,
+    /// emptied it down to its last child, so the first rebuild, which happens in the constructor,
     /// deleted the "Launchers" heading and its subtitle. They now live outside
     /// <c>LauncherCardsPanel</c>, which this owns entirely and can simply clear.
     /// </remarks>
@@ -539,7 +539,7 @@ public sealed partial class LaunchersPage : Page
             // every *existing* launcher, since the property is omitted from settings.json when it
             // holds its default value.
             ShowTitle = true,
-            // And for WebSharedProfile that would be worse than cosmetic — it decides which folder
+            // And for WebSharedProfile that would be worse than cosmetic: it decides which folder
             // a launcher's cookies live in, so flipping it under an existing launcher silently
             // swaps its browser profile and signs it out.
             WebSharedProfile = true,
@@ -552,7 +552,7 @@ public sealed partial class LaunchersPage : Page
 
         // A brand-new launcher is empty, so there is nothing on screen to discover editing
         // from. Open the regular item editor with the same shared empty-state guidance.
-        // A web launcher has no items to edit — its address was set in the settings window
+        // A web launcher has no items to edit: its address was set in the settings window
         // that just closed, so there is nothing left to do.
         if (!newLauncher.IsWebLauncher && MainWindow.Current is { } owner
             && SettingsWindow.GetCurrent() is { } settings)
@@ -569,8 +569,8 @@ public sealed partial class LaunchersPage : Page
     /// <remarks>
     /// The kind is otherwise only discoverable by creating an ordinary launcher and noticing the
     /// Type dropdown, which nobody does unprompted. A button that makes the capability visible at
-    /// the moment someone is already thinking about launchers beats explaining it after the fact
-    /// — and unlike the one-time upgrade notice, it keeps working for everyone who installs later.
+    /// the moment someone is already thinking about launchers beats explaining it after the fact,
+    /// and unlike the one-time upgrade notice, it keeps working for everyone who installs later.
     /// </remarks>
     private async void AddWebLauncherButton_Click(object sender, RoutedEventArgs e)
     {
@@ -789,7 +789,7 @@ public sealed partial class LaunchersPage : Page
         LauncherPanels.Dispose(launcher.Id);
 
         // And its browser profile, which is hundreds of megabytes for a chat app and was left on
-        // disk for good — the folder is named after the launcher id, so once the launcher is gone
+        // disk for good: the folder is named after the launcher id, so once the launcher is gone
         // nothing can identify it again. After Dispose, so no browser still has its files open.
         Services.WebProfileCleanupService.DeleteFor(launcher);
 
@@ -907,7 +907,7 @@ public sealed partial class LaunchersPage : Page
             launcher.SharedWebDavUsername = "";
 
             // Leaving these behind would have a re-shared launcher silently publish to the old
-            // file — and keep the old link live for whoever already had it.
+            // file, and keep the old link live for whoever already had it.
             launcher.SharedLinkUrl = "";
             launcher.SharedItemId = "";
             launcher.SharedDriveId = "";
@@ -946,7 +946,7 @@ public sealed partial class LaunchersPage : Page
                 }
             }
 
-            // Empty is the normal case for an owner — the link is minted on the first push.
+            // Empty is the normal case for an owner: the link is minted on the first push.
             launcher.SharedLinkUrl = oneDriveLinkBox.Text.Trim();
         }
         else if (mode == SharedSyncModes.WebDav)
@@ -1209,7 +1209,7 @@ public sealed partial class LaunchersPage : Page
             SharedLinkUrl = oneDriveLinkBox.Text.Trim(),
         };
 
-        // The password has to be stored before verifying — it is keyed by launcher id, and
+        // The password has to be stored before verifying: it is keyed by launcher id, and
         // verification is what proves the whole set of details actually works.
         if (mode == SharedSyncModes.WebDav)
         {
@@ -1274,7 +1274,7 @@ public sealed partial class LaunchersPage : Page
 
         // "How do you want to share this?" comes first and decides everything below it. The
         // previous form showed Direction, Mode, Path and every provider panel at once, with Path
-        // meaning something different per mode — so the first thing a reader had to do was work
+        // meaning something different per mode, so the first thing a reader had to do was work
         // out which half of the dialog applied to them.
         var modeCombo = new ComboBox { MinWidth = 300, HorizontalAlignment = HorizontalAlignment.Stretch };
         modeCombo.Items.Add(UiText.Get("launchers.share.modeFile"));
@@ -1333,7 +1333,7 @@ public sealed partial class LaunchersPage : Page
 
         // ── OneDrive ────────────────────────────────────────────────
         // No path anywhere. The owner never chooses where the file goes, and a subscriber only
-        // ever holds a link — showing a file path here is exactly what made this confusing.
+        // ever holds a link: showing a file path here is exactly what made this confusing.
         var oneDriveLinkBox = new TextBox
         {
             PlaceholderText = UiText.Get("launchers.share.oneDriveLinkPlaceholder"),
@@ -1361,7 +1361,7 @@ public sealed partial class LaunchersPage : Page
         }
 
         // The link is an *input* only when subscribing. Publishing produces one, so an owner
-        // was previously shown a box captioned "leave this empty" — a field that exists to be
+        // was previously shown a box captioned "leave this empty": a field that exists to be
         // ignored, in a dialog whose whole purpose is the thing it would have contained.
         if (isSubscribing)
         {
@@ -1396,7 +1396,7 @@ public sealed partial class LaunchersPage : Page
         };
 
         // One place decides what a mode shows, so the initial state and the change handler
-        // cannot drift apart — they did before, which is how a stale panel could linger.
+        // cannot drift apart: they did before, which is how a stale panel could linger.
         void ApplyMode(int mode)
         {
             bool isFile = mode == SharedSyncModes.File;
@@ -1410,7 +1410,7 @@ public sealed partial class LaunchersPage : Page
 
             // Only File and SFTP are addressed by a path. WebDAV carries its whole location in
             // its URL, and OneDrive has no user-visible location at all, so a Path row for
-            // either would be a second place to put the same thing — or an outright lie.
+            // either would be a second place to put the same thing, or an outright lie.
             pathRow.Visibility = isFile || isSftp ? Visibility.Visible : Visibility.Collapsed;
             pathCaption.Visibility = isFile ? Visibility.Visible : Visibility.Collapsed;
 
@@ -1449,7 +1449,7 @@ public sealed partial class LaunchersPage : Page
 
         var panel = new StackPanel { Spacing = 4 };
 
-        // Provider first, then only its inputs, then direction — the order the decisions
+        // Provider first, then only its inputs, then direction: the order the decisions
         // are actually made in.
         string modeQuestion = isSubscribing
             ? UiText.Get("launchers.share.modeQuestionSubscribe")

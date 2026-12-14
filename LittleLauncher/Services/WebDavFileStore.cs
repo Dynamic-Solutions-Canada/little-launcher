@@ -6,7 +6,7 @@ using System.Text;
 
 namespace LittleLauncher.Services;
 
-/// <summary>The stored half of a WebDAV connection — the part that must not reach settings.json.</summary>
+/// <summary>The stored half of a WebDAV connection: the part that must not reach settings.json.</summary>
 public sealed class WebDavCredentials
 {
     public string Password { get; set; } = "";
@@ -19,11 +19,11 @@ public sealed class WebDavCredentials
 /// <remarks>
 /// <para><b>Why a standard rather than another vendor integration.</b> One implementation reaches
 /// every WebDAV server there will ever be, and it costs no app registration, no consent screen, no
-/// verification review, no client secret and no SDK — none of which can expire or be revoked by a
+/// verification review, no client secret and no SDK: none of which can expire or be revoked by a
 /// vendor. For self-hosted users, who are the same audience the SFTP transport already serves, it
 /// is also the case where a synced folder most often is not an option: the server is reachable but
 /// no sync client is installed on the machine.</para>
-/// <para>Authentication is HTTP Basic over TLS, which is what these servers expect — Nextcloud and
+/// <para>Authentication is HTTP Basic over TLS, which is what these servers expect: Nextcloud and
 /// ownCloud issue per-application passwords precisely for this. The password is held in
 /// <see cref="ProtectedStore"/>, never in settings.json.</para>
 /// </remarks>
@@ -39,7 +39,7 @@ public sealed class WebDavFileStore : ICloudFileStore
 
     public string ProviderName => "WebDAV";
 
-    /// <summary>Always — there is no registration to configure, which is much of the appeal.</summary>
+    /// <summary>Always: there is no registration to configure, which is much of the appeal.</summary>
     public bool IsAvailable => true;
 
     public bool IsSignedIn =>
@@ -71,7 +71,7 @@ public sealed class WebDavFileStore : ICloudFileStore
         ProtectedStore.Save(Provider, new WebDavCredentials { Password = password });
 
     /// <summary>
-    /// Verify the configured server, credentials and path. There is no browser flow here — for
+    /// Verify the configured server, credentials and path. There is no browser flow here: for
     /// WebDAV "signing in" is confirming that what the user typed actually works, which is worth
     /// doing at the moment they type it rather than at the first background sync.
     /// </summary>
@@ -103,7 +103,7 @@ public sealed class WebDavFileStore : ICloudFileStore
         {
             using var request = Authorized(PropFind, BaseUrl);
 
-            // Depth 0 asks about the collection itself rather than everything inside it — the
+            // Depth 0 asks about the collection itself rather than everything inside it: the
             // difference between one small response and enumerating a folder that may be large.
             request.Headers.Add("Depth", "0");
             request.Content = new StringContent(

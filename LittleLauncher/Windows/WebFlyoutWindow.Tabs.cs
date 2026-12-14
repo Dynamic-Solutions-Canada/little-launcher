@@ -24,7 +24,7 @@ namespace LittleLauncher.Windows;
 ///   <item>The <b>home tab</b> (<see cref="WebTab.HomeKey"/> non-null) is the one the launcher
 ///   opened for itself. It is the only tab allowed to write the launcher's icon or to be
 ///   re-navigated by a settings change.</item>
-///   <item><b>Link tabs</b> (<c>HomeKey</c> null) are pages the *page* asked to open — a
+///   <item><b>Link tabs</b> (<c>HomeKey</c> null) are pages the *page* asked to open: a
 ///   <c>target="_blank"</c> link, a <c>window.open</c>, a Ctrl-click. They belong to the user's
 ///   visit, not to the launcher, and nothing configured may drag them somewhere else.</item>
 /// </list>
@@ -43,7 +43,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// A sentinel rather than the empty string, because empty is what <c>NormalizeUrl</c> returns
-    /// for an address that is not set — and "the tab for no address" must not be findable.
+    /// for an address that is not set, and "the tab for no address" must not be findable.
     /// </remarks>
     /// <remarks>
     /// <b>Written as an escape, never as a literal NUL byte.</b> A raw one in the source makes git
@@ -60,7 +60,7 @@ public sealed partial class WebFlyoutWindow
     /// The bridge between a gesture only the page can see and a request only the host is told
     /// about. <c>CoreWebView2NewWindowRequestedEventArgs</c> carries no modifier or button state, so
     /// there is nothing on the event itself that separates "middle-clicked this link" from "clicked
-    /// this link" — and a browser puts the first behind and the second in front.
+    /// this link", and a browser puts the first behind and the second in front.
     /// </remarks>
     private long _backgroundIntentAt;
 
@@ -117,7 +117,7 @@ public sealed partial class WebFlyoutWindow
 
         /// <summary>
         /// <see cref="PrimaryTabKey"/> for the tab the launcher opened for itself; null for a tab
-        /// the user asked for — a link, a middle-clicked bookmark, the "+".
+        /// the user asked for: a link, a middle-clicked bookmark, the "+".
         /// </summary>
         public string? HomeKey { get; init; }
 
@@ -127,8 +127,8 @@ public sealed partial class WebFlyoutWindow
         /// be able to answer for it.
         /// </summary>
         /// <remarks>
-        /// The address last handed to <see cref="WebFlyoutWindow.Navigate"/>, or — for a tab built
-        /// to load one — the address it was built with, set before it goes on screen. It is
+        /// The address last handed to <see cref="WebFlyoutWindow.Navigate"/>, or (for a tab built
+        /// to load one) the address it was built with, set before it goes on screen. It is
         /// therefore "where it is going", not "where it has arrived": a tab reports an empty
         /// <c>Source</c> until its first response commits, and the things that ask are asking
         /// whether this tab is a page rather than an empty one.
@@ -279,8 +279,8 @@ public sealed partial class WebFlyoutWindow
     /// Shows or hides the strip for the current tab count.
     /// </summary>
     /// <remarks>
-    /// Gated on the header the same way the address bar is: everything that hides the header — a
-    /// bookmark bar collapsed to a strip, a page gone fullscreen — means to hide the chrome with
+    /// Gated on the header the same way the address bar is: everything that hides the header (a
+    /// bookmark bar collapsed to a strip, a page gone fullscreen) means to hide the chrome with
     /// it, and a row of tabs over a fullscreen video is exactly the kind of thing that rule exists
     /// to stop.
     /// </remarks>
@@ -299,7 +299,7 @@ public sealed partial class WebFlyoutWindow
     /// The active tab is marked the way Fluent marks a selection rather than the way the bookmark
     /// bar does. A solid accent fill is right for one tinted bookmark in a row of plain ones; across
     /// a strip of tabs it is a block of colour next to the page it belongs to, and it shouts. So:
-    /// a quiet raised surface, a 2px accent underline, and the inactive tabs dimmed — which is both
+    /// a quiet raised surface, a 2px accent underline, and the inactive tabs dimmed, which is both
     /// what a browser does and what makes the underline enough on its own.
     /// </remarks>
     private void RefreshTabBar()
@@ -308,7 +308,7 @@ public sealed partial class WebFlyoutWindow
         var clear = (Brush)Application.Current.Resources["SubtleFillColorTransparentBrush"];
 
         // Every open, close and switch comes through here, which makes it the one place that has
-        // to record the session — see WebFlyoutWindow.Session.cs. Cheap: the save compares against
+        // to record the session: see WebFlyoutWindow.Session.cs. Cheap: the save compares against
         // what is stored and writes nothing when the set has not actually moved.
         SaveSession();
 
@@ -320,7 +320,7 @@ public sealed partial class WebFlyoutWindow
             bool active = ReferenceEquals(tab, _activeTab);
             tab.Chip.Background = active ? surface : clear;
 
-            // Dimming the whole chip takes the favicon with it, which is the point — an inactive
+            // Dimming the whole chip takes the favicon with it, which is the point: an inactive
             // tab should read as further away, not merely as differently coloured.
             tab.Chip.Opacity = active ? 1.0 : 0.6;
             if (tab.Indicator != null)
@@ -403,7 +403,7 @@ public sealed partial class WebFlyoutWindow
     /// Builds one tab's chip: favicon, title and a close button, in the shape a browser uses.
     /// </summary>
     /// <remarks>
-    /// Built once per tab and kept on the tab, not rebuilt per refresh — a rebuild would throw away
+    /// Built once per tab and kept on the tab, not rebuilt per refresh: a rebuild would throw away
     /// a decoded favicon and a measured label every time a tab was switched, which is the mistake
     /// the bookmark bar's rebuild signature exists to avoid.
     /// </remarks>
@@ -440,7 +440,7 @@ public sealed partial class WebFlyoutWindow
             MaxWidth = 120,
         };
 
-        // U+E711 is Segoe Fluent's Cancel — the ✕ every browser puts on a tab.
+        // U+E711 is Segoe Fluent's Cancel: the ✕ every browser puts on a tab.
         var close = new Button
         {
             Content = new FontIcon { Glyph = "\uE711", FontSize = 10 },
@@ -478,7 +478,7 @@ public sealed partial class WebFlyoutWindow
 
         // The selection mark: a hairline of accent under the chip, shown only while it is active.
         // Inside the button's content rather than behind it, so it cannot widen the chip or shift
-        // the strip when it appears — the same non-reflowing rule the flyout's edit-mode
+        // the strip when it appears: the same non-reflowing rule the flyout's edit-mode
         // affordances follow.
         var indicator = new Border
         {
@@ -815,7 +815,7 @@ public sealed partial class WebFlyoutWindow
         }
 
         // No adjustment for the gap the dragged item leaves behind: the index already counts only
-        // the *others*, which is exactly the list that exists after it is removed — and both Move
+        // the *others*, which is exactly the list that exists after it is removed, and both Move
         // and Remove-then-Insert take their destination in those post-removal terms. Subtracting one
         // as well double-counted the removal, so every drop to the right landed back where it
         // started and appeared to do nothing, while drops to the left (where the subtraction never
@@ -949,7 +949,7 @@ public sealed partial class WebFlyoutWindow
     /// Read into a byte array and handed to the bitmap through a stream of our own, rather than
     /// pointing the bitmap at WebView2's stream: nothing that came out of the browser is left for
     /// the finalizer to release. See the notification bridge for what that costs when it goes
-    /// wrong. Unlike the launcher's and the bookmark's icons this is never written to disk — it
+    /// wrong. Unlike the launcher's and the bookmark's icons this is never written to disk: it
     /// lives exactly as long as the tab does.
     /// </remarks>
     private async Task UpdateTabIconAsync(CoreWebView2 core, WebTab tab)
@@ -1027,8 +1027,8 @@ public sealed partial class WebFlyoutWindow
     /// Makes one tab the visible one.
     /// </summary>
     /// <remarks>
-    /// <para>Switching is a visibility change and nothing else. The outgoing tab is collapsed — so
-    /// it stops rendering, exactly as a background tab in a browser — but deliberately <b>not</b>
+    /// <para>Switching is a visibility change and nothing else. The outgoing tab is collapsed (so
+    /// it stops rendering, exactly as a background tab in a browser), but deliberately <b>not</b>
     /// suspended: suspending freezes its scripts, and the whole reason the others are kept loaded
     /// is that they go on receiving. The launcher's hidden policy still governs all of them
     /// together once the flyout itself goes away.</para>
@@ -1082,7 +1082,7 @@ public sealed partial class WebFlyoutWindow
     /// The "+" opens an empty tab, not the launcher's page.
     /// </summary>
     /// <remarks>
-    /// It used to open the launcher's own address, which is what its tray icon is already for —
+    /// It used to open the launcher's own address, which is what its tray icon is already for:
     /// asking for a new tab is asking for somewhere to go, not for another copy of where you are.
     /// An empty tab shows the address bar whatever the launcher's setting says (see
     /// <c>ApplyAddressBarVisibility</c>) and takes the caret, so it is ready to be typed into.
@@ -1113,8 +1113,8 @@ public sealed partial class WebFlyoutWindow
     /// <para><paramref name="background"/> follows the browser convention: a middle-click, a
     /// Shift/Ctrl-click and <b>Open in new tab</b> leave you where you are, while the "+" and a
     /// plain <c>target="_blank"</c> come forward.</para>
-    /// <para>For a link in the page the gesture is not on the event — <c>NewWindowRequested</c>
-    /// carries no modifier or button state — so it is reported separately by the page and paired up
+    /// <para>For a link in the page the gesture is not on the event (<c>NewWindowRequested</c>
+    /// carries no modifier or button state), so it is reported separately by the page and paired up
     /// by time; see <see cref="WantsBackgroundWindow"/>.</para>
     /// </remarks>
     private async Task OpenLinkTabAsync(string url, bool background = false)
@@ -1137,7 +1137,7 @@ public sealed partial class WebFlyoutWindow
     /// to the page that raised it. Navigating a tab ourselves severs that, and the sign-in simply
     /// never completes.</para>
     /// <para>The request is held open by a deferral, because building a browser is asynchronous and
-    /// the answer is the browser. Every path completes it — a request left hanging leaves the page
+    /// the answer is the browser. Every path completes it: a request left hanging leaves the page
     /// waiting forever, the same rule the permission prompts follow.</para>
     /// </remarks>
     private void HandleNewWindowRequested(CoreWebView2NewWindowRequestedEventArgs e)
@@ -1293,13 +1293,13 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>Two conditions, and both matter. The page must have just reported the gesture that
-    /// means "leave me here" — see <see cref="_backgroundIntentAt"/> — and the request must not be
+    /// means "leave me here" (see <see cref="_backgroundIntentAt"/>), and the request must not be
     /// for a <em>sized</em> window.</para>
     /// <para>That second guard is what protects sign-in. An OAuth popup is a
     /// <c>window.open</c> with width and height, so it arrives with <c>WindowFeatures.HasSize</c>;
     /// opening one behind the page that raised it would leave the user looking at a page waiting on
     /// a window they cannot see. It follows an ordinary left-click and so would fail the first test
-    /// anyway — this is the belt to that pair of braces, because getting it wrong is invisible until
+    /// anyway: this is the belt to that pair of braces, because getting it wrong is invisible until
     /// someone cannot sign in.</para>
     /// </remarks>
     private bool WantsBackgroundWindow(CoreWebView2NewWindowRequestedEventArgs e)
@@ -1339,7 +1339,7 @@ public sealed partial class WebFlyoutWindow
         try
         {
             // adopted: WebView2 navigates the browser it is handed, so the address is where this tab
-            // is going rather than an instruction to send it there — navigating here as well would
+            // is going rather than an instruction to send it there; navigating here as well would
             // load the page twice. It is still handed over, because a tab that does not know where
             // it is going until it arrives is a blank tab for the length of the load, and a blank
             // tab forces the address bar on over a launcher that has it switched off.
@@ -1372,7 +1372,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// Closing the last one is the same gesture as closing a browser's last tab: the flyout goes
-    /// away. That leaves the launcher with no browser at all, which the next open rebuilds — so
+    /// away. That leaves the launcher with no browser at all, which the next open rebuilds, so
     /// closing the home tab is simply "unload this", and the tray icon brings it straight back.
     /// </remarks>
     private void CloseTab(WebTab tab)
@@ -1386,7 +1386,7 @@ public sealed partial class WebFlyoutWindow
         _tabs.RemoveAt(index);
         bool wasActive = ReferenceEquals(tab, _activeTab);
 
-        // Before the browser goes, while its address can still be read — Ctrl+Shift+T reopens it.
+        // Before the browser goes, while its address can still be read: Ctrl+Shift+T reopens it.
         RememberClosedTab(tab);
 
         DestroyTab(tab);
@@ -1412,7 +1412,7 @@ public sealed partial class WebFlyoutWindow
             return;
         }
 
-        // The one that took its place, or the one before it when the last tab was closed — which
+        // The one that took its place, or the one before it when the last tab was closed, which
         // is where a browser leaves you too.
         ActivateTab(_tabs[Math.Min(index, _tabs.Count - 1)]);
     }
@@ -1459,7 +1459,7 @@ public sealed partial class WebFlyoutWindow
     /// Every live browser this launcher owns.
     /// </summary>
     /// <remarks>
-    /// Every browser is a tab, including the launcher's own — which is what makes this the single
+    /// Every browser is a tab, including the launcher's own, which is what makes this the single
     /// answer, and what removed the double-<c>Close</c> trap the earlier bookmark-tabs code had to
     /// guard against (a second <c>Close</c> on a dead control takes the process rather than
     /// throwing).
@@ -1468,8 +1468,8 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>True when <paramref name="core"/> is the browser currently on screen.</summary>
     /// <remarks>
-    /// Every handler that writes shared chrome — the status overlay, the back/forward buttons, the
-    /// address box, fullscreen — has to ask this first. A background tab navigates on its own
+    /// Every handler that writes shared chrome (the status overlay, the back/forward buttons, the
+    /// address box, fullscreen) has to ask this first. A background tab navigates on its own
     /// (a chat app pushing history, a dashboard refreshing), and without the check it would drive
     /// the header of a page the user is not looking at.
     /// </remarks>

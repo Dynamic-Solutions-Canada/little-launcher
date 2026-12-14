@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace LittleLauncher.Services;
 
-/// <summary>Represents a node in a browser bookmark tree — either a folder or a URL bookmark.</summary>
+/// <summary>Represents a node in a browser bookmark tree, either a folder or a URL bookmark.</summary>
 public sealed class BookmarkNode
 {
     public string Name { get; init; } = "";
@@ -87,7 +87,7 @@ public static class BookmarkImport
     /// </summary>
     /// <remarks>
     /// The engine switch and the profile-path rule below it are easy to get subtly wrong, so both
-    /// callers — the multi-select import flow and the single-bookmark picker — share this rather
+    /// callers (the multi-select import flow and the single-bookmark picker) share this rather
     /// than repeating them.
     /// </remarks>
     public static List<BookmarkNode> ReadBookmarks(KnownBrowser browser, BrowserProfile profile)
@@ -376,7 +376,7 @@ public static class BookmarkImport
                 do { extra = src[sPos++]; matchLen += extra; } while (extra == 255);
             }
 
-            // Copy match — may overlap with current write position, so byte-by-byte
+            // Copy match: may overlap with current write position, so byte-by-byte
             int matchSrc = dPos - offset;
             for (int i = 0; i < matchLen; i++)
             {
