@@ -54,7 +54,7 @@ public sealed partial class MainWindow
 
         // MSIX StartupTask activation. The manifest declares a StartupTask
         // with no way to pass args, so detect it via the AppLifecycle API.
-        // In non-MSIX builds, GetActivatedEventArgs() throws — the catch
+        // In non-MSIX builds, GetActivatedEventArgs() throws: the catch
         // handles that gracefully.
         try
         {
@@ -64,7 +64,7 @@ public sealed partial class MainWindow
                 return true;
             }
         }
-        catch { /* Not available or not packaged — treat as normal launch */ }
+        catch { /* Not available or not packaged: treat as normal launch */ }
 
         return false;
     }

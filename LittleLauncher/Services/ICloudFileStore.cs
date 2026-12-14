@@ -7,13 +7,13 @@ namespace LittleLauncher.Services;
 /// <remarks>
 /// <para>Deliberately narrow: the global sync needs exactly one small file per account, so the
 /// interface is read it, write it, ask when it changed. Nothing here exposes folders, listings or
-/// sharing, because nothing needs them — and a wider interface would invite a provider to depend
+/// sharing, because nothing needs them, and a wider interface would invite a provider to depend
 /// on a capability the other one does not have.</para>
 /// <para>What this buys over a synced folder is the reason the API path exists at all: the
 /// upload is confirmed by the service rather than handed to a background client, the file is
 /// reachable on machines where the vendor's sync app is not installed, there is no placeholder to
-/// hydrate, and <see cref="GetRemoteModifiedAsync"/> answers "did the other machine change this?"
-/// — which a folder cannot.</para>
+/// hydrate, and <see cref="GetRemoteModifiedAsync"/> answers "did the other machine change this?",
+/// which a folder cannot.</para>
 /// </remarks>
 public interface ICloudFileStore
 {

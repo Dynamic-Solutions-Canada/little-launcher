@@ -66,7 +66,7 @@ public sealed partial class LauncherSettingsWindow : Window
 
     /// <summary>
     /// The site-icon fetch started by the last address change, if it has not finished.
-    /// Pinning waits on it — see <see cref="PinToTaskbar_Click"/>.
+    /// Pinning waits on it: see <see cref="PinToTaskbar_Click"/>.
     /// </summary>
     private Task _iconAdoption = Task.CompletedTask;
 
@@ -237,7 +237,7 @@ public sealed partial class LauncherSettingsWindow : Window
     /// Labels the accept button for what actually happens next.
     /// </summary>
     /// <remarks>
-    /// A new shortcut launcher goes straight on to item editing, so "Done" would be a lie — the
+    /// A new shortcut launcher goes straight on to item editing, so "Done" would be a lie: the
     /// user has one more step. A web launcher has no items and nothing follows, so the same
     /// wording is the opposite lie: it promises a step that does not exist, and
     /// <c>LaunchersPage</c> deliberately does not open edit mode for it. Re-run whenever the type
@@ -276,7 +276,7 @@ public sealed partial class LauncherSettingsWindow : Window
     }
 
     /// <summary>
-    /// Commits the web address and, unless the user has chosen an icon, adopts the site's icon —
+    /// Commits the web address and, unless the user has chosen an icon, adopts the site's icon:
     /// a composite is built from item icons, so a web launcher would otherwise sit in the tray as
     /// the generic app icon.
     /// </summary>
@@ -285,8 +285,8 @@ public sealed partial class LauncherSettingsWindow : Window
     /// launcher something immediately but comes back empty-handed for a page behind a login. The
     /// real one is whatever the page declares once it loads in the flyout
     /// (<see cref="WebFlyoutWindow.AdoptPageIconAsync"/>). Both write the same managed path, so
-    /// the page icon can replace this one — and neither touches an icon the user picked.</para>
-    /// <para>Called as soon as the address is entered — on Enter or when the field is left — and
+    /// the page icon can replace this one, and neither touches an icon the user picked.</para>
+    /// <para>Called as soon as the address is entered (on Enter or when the field is left), and
     /// not only when the window closes. The icon is derived from the address, so anything the user
     /// might do next in this window (look at the icon, pin to the taskbar) is wrong until the
     /// fetch has run.</para>
@@ -389,7 +389,7 @@ public sealed partial class LauncherSettingsWindow : Window
             }
 
             // Copied out of the favicon cache (which is pruned on the item-icon schedule) to the
-            // managed page-icon path — the distinct name is what lets the flyout tell an icon we
+            // managed page-icon path: the distinct name is what lets the flyout tell an icon we
             // adopted from one the user chose, and so upgrade it later.
             string destPath = WebFlyoutWindow.GetPageIconPath(launcher.Id);
             Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
@@ -412,7 +412,7 @@ public sealed partial class LauncherSettingsWindow : Window
     /// </summary>
     /// <remarks>
     /// Must happen on <c>Loaded</c>, not during construction. Before the window is shown the
-    /// form has never been laid out, so its <c>DesiredSize</c> is meaningless — feeding that
+    /// form has never been laid out, so its <c>DesiredSize</c> is meaningless: feeding that
     /// into the work-area clamp produced a full-height window. <c>ActualHeight</c> after layout
     /// is the real number. The form's height varies (the "Icons Per Row" row only exists in
     /// icon mode), which is why a single constant does not do.
@@ -500,8 +500,8 @@ public sealed partial class LauncherSettingsWindow : Window
         _nameBox = nameBox;
 
         // Committed as soon as the field is finished with, like the address below it. Both used to
-        // wait for the window to close, which meant every other button in the window — Pin to
-        // Taskbar above all, since a pinned name and icon are baked once and never re-read — acted
+        // wait for the window to close, which meant every other button in the window (Pin to
+        // Taskbar above all, since a pinned name and icon are baked once and never re-read) acted
         // on the name the user had just replaced.
         nameBox.LostFocus += (_, _) => CommitName();
         nameBox.KeyDown += (_, e) =>
@@ -768,7 +768,7 @@ public sealed partial class LauncherSettingsWindow : Window
     /// Builds a settings row with the control on its own line, full width, under the label.
     /// </summary>
     /// <remarks>
-    /// For controls whose content is long and open-ended — a URL, a path. The side-by-side
+    /// For controls whose content is long and open-ended: a URL, a path. The side-by-side
     /// <see cref="BuildRow"/> sizes its control column to <c>Auto</c>, so a wide control starves
     /// the label column: a long address squeezed "Web Address" into a three-character ribbon of
     /// wrapped text and stretched the box down the full height of it. Giving the control the whole
@@ -803,7 +803,7 @@ public sealed partial class LauncherSettingsWindow : Window
         }, control);
 
     /// <summary>
-    /// As above, for a row whose subtitle is rewritten later — the caller keeps the
+    /// As above, for a row whose subtitle is rewritten later: the caller keeps the
     /// <see cref="TextBlock"/> and sets its text.
     /// </summary>
     private static Grid BuildRow(string title, TextBlock subtitle, FrameworkElement control)
@@ -818,7 +818,7 @@ public sealed partial class LauncherSettingsWindow : Window
         label.Children.Add(subtitle);
 
         // Centred, never stretched. A control with the default vertical alignment grows to the
-        // row's height, and the row is as tall as its label — so a subtitle that wraps to two
+        // row's height, and the row is as tall as its label, so a subtitle that wraps to two
         // lines silently inflates the input beside it. That is what made the "Unload After"
         // number box look oversized while the identical box on the (single-line) row above
         // looked normal.
@@ -839,7 +839,7 @@ public sealed partial class LauncherSettingsWindow : Window
     /// icon opens, and the rest are the bar. That is stated on the first row rather than left for
     /// the user to infer, because reordering the list changes what the launcher opens.</para>
     /// <para>A second bookmark is what makes the bar appear, which the row's subtitle says for the
-    /// same reason — it is a visible change the user is one click away from causing.</para>
+    /// same reason: it is a visible change the user is one click away from causing.</para>
     /// </remarks>
     /// <summary>
     /// The bookmark bar's on/off switch, which is all this window says about bookmarks now.
@@ -981,7 +981,7 @@ public sealed partial class LauncherSettingsWindow : Window
                 }
                 else
                 {
-                    previewIcon.Glyph = "";   // globe — nothing has loaded yet
+                    previewIcon.Glyph = "";   // globe: nothing has loaded yet
                     previewIcon.Visibility = Visibility.Visible;
                 }
                 previewLabel.Text = UiText.Get("launcherSettings.icon.fromPage");

@@ -26,7 +26,7 @@ internal sealed record SharedLauncherFile(List<LauncherItem> Items, bool? TwoWay
 /// anything.</para>
 /// <para><b>The envelope exists so direction travels with the share.</b> Whether a launcher is
 /// 1-way or 2-way is the owner's decision about their launcher, but the subscriber used to be
-/// asked to pick it when adding one — a question they have no way to answer and every reason to
+/// asked to pick it when adding one: a question they have no way to answer and every reason to
 /// get wrong. Now the owner writes it and the subscriber reads it.</para>
 /// </remarks>
 internal static class SharedLauncherPayload
@@ -96,7 +96,7 @@ internal static class SharedLauncherPayload
     /// </summary>
     /// <remarks>
     /// <para>Suppresses the auto-sync upload trigger. Without it, applying a pull marks the
-    /// launchers dirty, which schedules an upload, which is seen as a local change — a feedback
+    /// launchers dirty, which schedules an upload, which is seen as a local change: a feedback
     /// loop between two participants that never settles.</para>
     /// <para>Adopts the owner's direction when the file states one. That is what stops a
     /// subscriber having to know, and it means an owner switching a share to read-only actually

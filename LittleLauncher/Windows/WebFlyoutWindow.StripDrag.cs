@@ -6,19 +6,19 @@ using System;
 namespace LittleLauncher.Windows;
 
 /// <summary>
-/// Starting a drag from a button — for the bookmark bar and the tab strip, which both need it.
+/// Starting a drag from a button: for the bookmark bar and the tab strip, which both need it.
 /// </summary>
 /// <remarks>
 /// <para><b><c>CanDrag = true</c> on a <see cref="Button"/> does nothing, and this is why the
 /// bookmark bar's drag never worked.</b> A Button captures the pointer on press for its own
 /// press/click handling, so the gesture WinUI would otherwise recognise as the start of a drag never
-/// reaches the drag machinery — the flag is set, the handlers are wired, and nothing ever
+/// reaches the drag machinery: the flag is set, the handlers are wired, and nothing ever
 /// fires. It works on list items because <c>ListViewBase</c> runs its own drag logic above the
 /// container; a bare Button has nothing doing that for it.</para>
 /// <para>So the drag is started by hand: watch the pointer while it is down, and once it has moved
 /// past a threshold call <see cref="Microsoft.UI.Xaml.UIElement.StartDragAsync"/>, which raises
 /// <c>DragStarting</c> and runs the ordinary drag-and-drop from there. The threshold is what keeps
-/// Click intact — a press that does not travel is still a click, so a bookmark still opens and a tab
+/// Click intact: a press that does not travel is still a click, so a bookmark still opens and a tab
 /// still switches.</para>
 /// </remarks>
 public sealed partial class WebFlyoutWindow
@@ -35,7 +35,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// The handlers are added with <c>AddHandler(..., handledEventsToo: true)</c>, because Button
-    /// marks its own pointer events handled — without that flag, none of these ever run.
+    /// marks its own pointer events handled; without that flag, none of these ever run.
     /// </remarks>
     private static void WireStripDragSource(Button button)
     {

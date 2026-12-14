@@ -94,7 +94,7 @@ public static class SftpSyncService
     /// <param name="password">Optional SSH key passphrase.</param>
     /// <param name="force">
     /// Applies the remote copy even when local changes are newer. Only for a download the user
-    /// explicitly asked for — automatic syncs must never overrule newer local work.
+    /// explicitly asked for: automatic syncs must never overrule newer local work.
     /// </param>
     public static async Task<(bool Success, string Message)> DownloadLaunchersAsync(
         string? password = null, bool force = false)
@@ -148,7 +148,7 @@ public static class SftpSyncService
     /// <remarks>
     /// Used to pick which destination a download comes from, so it must not throw: an unreachable
     /// host returning null takes it out of the running rather than failing the whole download.
-    /// Connects only when an SSH key resolves without a passphrase — this runs unattended on the
+    /// Connects only when an SSH key resolves without a passphrase: this runs unattended on the
     /// sync timer and must never sit waiting on a prompt.
     /// </remarks>
     public static async Task<DateTimeOffset?> GetRemoteModifiedAsync()
@@ -263,7 +263,7 @@ public static class SftpSyncService
             }
 
             // File mode always works; SFTP needs a passphrase-free key; WebDAV needs its
-            // stored password. Anything that would prompt is skipped — this runs on a timer.
+            // stored password. Anything that would prompt is skipped: this runs on a timer.
             if (!HasAutoKeyForShared(launcher))
             {
                 continue;
@@ -346,14 +346,14 @@ public static class SftpSyncService
             return true;
         }
 
-        // WebDAV keeps its own password in ProtectedStore, so it never needs a prompt — but it
+        // WebDAV keeps its own password in ProtectedStore, so it never needs a prompt, but it
         // does need that password to actually be there.
         if (launcher.IsWebDavSync)
         {
             return WebDavSharedStore.HasCredentials(launcher);
         }
 
-        // OneDrive sharing rides the stored account token, so it never prompts — but it does
+        // OneDrive sharing rides the stored account token, so it never prompts, but it does
         // need the wider sharing grant, and an unattended sync must not try to obtain one.
         if (launcher.IsOneDriveSync)
         {
@@ -380,7 +380,7 @@ public static class SftpSyncService
 
             byte[] bytes = SharedLauncherPayload.Serialize(launcher);
 
-            // Written atomically because a shared path is very often a cloud-synced folder — the
+            // Written atomically because a shared path is very often a cloud-synced folder: the
             // OneDrive or Drive folder is the easiest way to share a launcher with someone. Those
             // clients upload the instant a file changes, so a plain write can be uploaded
             // half-finished and land on a subscriber as truncated JSON.
@@ -607,7 +607,7 @@ public static class SftpSyncService
     /// </summary>
     private static string? ResolvePrivateKeyPath(string? configuredPath)
     {
-        // Explicit override — use it if the file exists
+        // Explicit override: use it if the file exists
         if (!string.IsNullOrWhiteSpace(configuredPath))
         {
             if (File.Exists(configuredPath))
@@ -670,7 +670,7 @@ public static class SftpSyncService
             }
             catch (Renci.SshNet.Common.SshException)
             {
-                // Directory likely already exists — only fail if the final target
+                // Directory likely already exists: only fail if the final target
                 // still doesn't exist after all attempts
             }
         }

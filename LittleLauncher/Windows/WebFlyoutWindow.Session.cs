@@ -11,12 +11,12 @@ namespace LittleLauncher.Windows;
 /// </summary>
 /// <remarks>
 /// <para><c>_rememberedUrl</c> already carries the launcher's own tab through an idle unload, but
-/// only in memory — quitting Little Launcher forgot it, and forgot every other tab outright. A
+/// only in memory: quitting Little Launcher forgot it, and forgot every other tab outright. A
 /// launcher used as a small browser therefore came back at its address with the rest gone.</para>
 /// <para><b>Written as it changes, restored whenever its browsers have been unloaded.</b> Restoring happens when the
 /// launcher is <em>opened</em>, never at startup, which is what keeps the resource contract: a
 /// launcher nobody opens still builds nothing, and one that is opened pays exactly what its tabs
-/// cost — which is what they were already costing before the restart. All but the active tab are
+/// cost, which is what they were already costing before the restart. All but the active tab are
 /// built in the background, so only the page being looked at renders.</para>
 /// <para>The addresses are the whole session. Scroll position, form state and history are not
 /// carried: they live in the browser that was torn down, and promising them would mean keeping it.
@@ -93,7 +93,7 @@ public sealed partial class WebFlyoutWindow
             catch (Exception ex) { Logger.Debug(ex, "Reading a tab's address failed for launcher {Name}", _launcher.Name); }
 
             // A browser that has been created but has not navigated yet reports Source as the
-            // *empty string*, not null — so `?? NavigatedUrl` never fired and this whole save ran
+            // *empty string*, not null, so `?? NavigatedUrl` never fired and this whole save ran
             // during tab creation, found nothing, and wrote nothing. A launcher whose single tab
             // then never changed had no session recorded at all, which is exactly what "my tabs
             // are not coming back" looked like.
@@ -154,7 +154,7 @@ public sealed partial class WebFlyoutWindow
     /// <summary>True when the launcher already holds this exact session, so nothing need be written.</summary>
     /// <remarks>
     /// This runs on every tab change and every navigation of a launcher's own tab, which for a chat
-    /// app is often — and each save writes the whole settings file. Comparing first turns the common
+    /// app is often, and each save writes the whole settings file. Comparing first turns the common
     /// case, where nothing actually moved, into no write at all.
     /// </remarks>
     private bool SameAsStored(List<string>? urls, int active)
@@ -173,7 +173,7 @@ public sealed partial class WebFlyoutWindow
         return stored.SequenceEqual(urls, StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>Forgets the session — the launcher was closed down to nothing.</summary>
+    /// <summary>Forgets the session: the launcher was closed down to nothing.</summary>
     internal void ClearSession()
     {
         if (_launcher.WebSessionTabs == null && _launcher.WebSessionActiveTab == 0)

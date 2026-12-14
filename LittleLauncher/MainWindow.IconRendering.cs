@@ -108,7 +108,7 @@ public sealed partial class MainWindow
 
         try
         {
-            // Composite mode — 2×2 grid of first 4 item icons
+            // Composite mode: 2×2 grid of first 4 item icons
             if (mode == TrayIconModes.Composite)
             {
                 return RenderCompositeIconBitmap(launcher);
@@ -495,7 +495,7 @@ public sealed partial class MainWindow
             bw.Write((short)1);                     // type: icon
             bw.Write((short)sizes.Length);           // image count
 
-            // Directory entries — offset starts after header + all directory entries
+            // Directory entries: offset starts after header + all directory entries
             int dataOffset = 6 + sizes.Length * 16;
             for (int i = 0; i < sizes.Length; i++)
             {

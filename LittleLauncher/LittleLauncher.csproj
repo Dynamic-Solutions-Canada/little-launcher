@@ -18,7 +18,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
 
-    <!-- WinUI 3 (Windows App SDK) — Fluent Design, Mica, NavigationView -->
+    <!-- WinUI 3 (Windows App SDK): Fluent Design, Mica, NavigationView -->
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
 

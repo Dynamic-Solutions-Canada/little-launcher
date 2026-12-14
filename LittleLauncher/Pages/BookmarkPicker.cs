@@ -16,8 +16,8 @@ namespace LittleLauncher.Pages;
 /// </summary>
 /// <remarks>
 /// <para>Shares the reading half with the multi-select import flow in
-/// <see cref="LauncherBulkOps"/> — <see cref="BookmarkImport.ReadBookmarks"/> and
-/// <see cref="BrowserCatalog"/> — but not its presentation. That flow is a tree the user
+/// <see cref="LauncherBulkOps"/> (<see cref="BookmarkImport.ReadBookmarks"/> and
+/// <see cref="BrowserCatalog"/>), but not its presentation. That flow is a tree the user
 /// browses to tick a set of bookmarks; this one answers "which single page?", where the user
 /// already knows the answer and just needs to find it. So it flattens the tree
 /// (<see cref="BookmarkImport.Flatten"/>) and filters as you type, with the folder path kept

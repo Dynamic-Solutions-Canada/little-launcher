@@ -11,10 +11,10 @@ namespace LittleLauncher.Models;
 /// <para>There are three kinds of transport here, not two: SFTP, the API-backed cloud accounts
 /// (<see cref="Services.CloudSyncService"/>), and plain folders
 /// (<see cref="Services.FolderSyncService"/>). OneDrive and Google Drive sign in and talk to
-/// Microsoft Graph and Drive v3 directly rather than writing into a synced folder — the vendor
+/// Microsoft Graph and Drive v3 directly rather than writing into a synced folder: the vendor
 /// confirms the upload, no sync client needs to be installed, and the remote's modified time can
 /// actually be read.</para>
-/// <para>Other clouds — Dropbox, Seafile, iCloud, Syncthing — and OneDrive for Business, which
+/// <para>Other clouds (Dropbox, Seafile, iCloud, Syncthing) and OneDrive for Business, which
 /// cannot use the app-folder permission, are served by <see cref="Folder"/> pointed at their
 /// synced folder.</para>
 /// </remarks>
@@ -35,11 +35,11 @@ public static class SyncProviders
     /// <summary>A UNC path on a network file share.</summary>
     public const int NetworkShare = 3;
 
-    /// <summary>Any other folder — another sync client, a removable drive, a local path.</summary>
+    /// <summary>Any other folder: another sync client, a removable drive, a local path.</summary>
     public const int Folder = 4;
 
     /// <summary>
-    /// Any WebDAV server — Nextcloud, ownCloud, Fastmail Files, a NAS. No app registration,
+    /// Any WebDAV server: Nextcloud, ownCloud, Fastmail Files, a NAS. No app registration,
     /// consent screen or vendor review, because it is a standard rather than a product.
     /// </summary>
     public const int WebDav = 5;
@@ -49,9 +49,9 @@ public static class SyncProviders
     /// network connection the app opens itself.
     /// </summary>
     /// <remarks>
-    /// Tests for membership rather than <c>!= Sftp</c> so an unrecognised value — a settings file
+    /// Tests for membership rather than <c>!= Sftp</c> so an unrecognised value (a settings file
     /// from a newer build, or the <c>-1</c> a <see cref="Microsoft.UI.Xaml.Controls.ComboBox"/>
-    /// writes back when its bound index is out of range — falls back to SFTP. The alternative
+    /// writes back when its bound index is out of range) falls back to SFTP. The alternative
     /// resolves to a folder provider with no folder, which is silently inert.
     /// </remarks>
     public static bool IsFolderBased(int provider) =>
@@ -74,8 +74,8 @@ public static class SyncProviders
     /// The destinations offered in the UI, in display order.
     /// </summary>
     /// <remarks>
-    /// <para>SFTP is last because it is the one that asks most of the user — a host, a key and a
-    /// server they already run — while the rest are a sign-in or a folder picker. It was first only
+    /// <para>SFTP is last because it is the one that asks most of the user (a host, a key and a
+    /// server they already run), while the rest are a sign-in or a folder picker. It was first only
     /// because it was built first.</para>
     /// </remarks>
     /// <remarks>

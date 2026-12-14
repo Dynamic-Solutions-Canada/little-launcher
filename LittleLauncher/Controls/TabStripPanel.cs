@@ -17,7 +17,7 @@ namespace LittleLauncher.Controls;
 /// up off screen with nothing on screen saying it was there.</para>
 /// <para>What a browser does instead, and what this does: tabs keep their natural width until the
 /// row is full, then they give width up together, and only once they hit a floor does the strip
-/// start scrolling. The floor matters as much as the squeeze — a tab narrower than its favicon and
+/// start scrolling. The floor matters as much as the squeeze: a tab narrower than its favicon and
 /// a character or two of title is not a smaller tab, it is an unidentifiable one.</para>
 /// <para>The give-up is <b>max-min fair</b> rather than a flat equal share: a chip already narrower
 /// than an even share keeps its own width and hands the difference back to the ones that need it,
@@ -70,7 +70,7 @@ public sealed class TabStripPanel : Panel
     }
 
     /// <summary>
-    /// The width to lay out within when the measure pass is handed an infinite one — the viewport
+    /// The width to lay out within when the measure pass is handed an infinite one: the viewport
     /// of the scroller this panel is inside. Zero means "lay out at natural widths".
     /// </summary>
     public double AvailableWidth
@@ -150,7 +150,7 @@ public sealed class TabStripPanel : Panel
     /// Repeats until a pass settles nothing: each round hands anything already narrower than the
     /// even share its own width and takes it out of the division, which is what lets the width it
     /// did not need reach the chips that are being trimmed. Whatever is still unsettled splits the
-    /// remainder, floored at <see cref="MinItemWidth"/> — past that the strip scrolls, which is the
+    /// remainder, floored at <see cref="MinItemWidth"/>: past that the strip scrolls, which is the
     /// honest answer, rather than going on shaving tabs down to slivers.
     /// </remarks>
     private void AllocateWidths(double[] natural, double room)

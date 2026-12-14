@@ -15,7 +15,7 @@ namespace LittleLauncher.Windows;
 /// grouped to match the settings window, with links for complex settings.
 /// </summary>
 /// <remarks>
-/// <para>These are the settings whose right value is a per-moment judgement — how this launcher
+/// <para>These are the settings whose right value is a per-moment judgement: how this launcher
 /// presents itself, whether it gets out of the way when you click elsewhere, and how big its page
 /// is. Everything that is configured once and forgotten (address, profiles, browsing data) stays in
 /// launcher settings; putting it all here would just be a second settings window in a worse
@@ -24,7 +24,7 @@ namespace LittleLauncher.Windows;
 /// gestures that change it are ones a user hits by accident, and the menu is where they then go
 /// looking for the way back.</para>
 /// <para>Each item writes the launcher and applies it immediately, because the menu is opened
-/// <em>while looking at the thing it changes</em> — a toggle that only took effect on the next open
+/// <em>while looking at the thing it changes</em>: a toggle that only took effect on the next open
 /// would be indistinguishable from one that did nothing.</para>
 /// </remarks>
 public sealed partial class WebFlyoutWindow
@@ -39,11 +39,11 @@ public sealed partial class WebFlyoutWindow
     /// <para>Two things make it usable from a window this small, and both are the same traps owned
     /// windows hit here:</para>
     /// <list type="bullet">
-    ///   <item><c>ShouldConstrainToRootBounds = false</c> — a flyout can be 400px wide and 34px of
+    ///   <item><c>ShouldConstrainToRootBounds = false</c>: a flyout can be 400px wide and 34px of
     ///   chrome tall, and a menu constrained to that gets clipped exactly like the
     ///   <c>ContentDialog</c> the item editors had to stop using.</item>
     ///   <item><c>_isMenuOpen</c> pins the flyout for as long as the menu is up. Once unconstrained
-    ///   the menu is hosted in a popup of its own, so opening it deactivates the flyout — which
+    ///   the menu is hosted in a popup of its own, so opening it deactivates the flyout, which
     ///   would dismiss it and take the menu down with it.</item>
     /// </list>
     /// </remarks>
@@ -103,7 +103,7 @@ public sealed partial class WebFlyoutWindow
         menu.Items.Add(appSettings);
 
         // The flyout must not dismiss itself while the menu is up, and must be free to again the
-        // moment it closes — including when the menu is dismissed by clicking away, which is the
+        // moment it closes, including when the menu is dismissed by clicking away, which is the
         // common case and raises Closed just the same.
         menu.Opened += (_, _) => _isMenuOpen = true;
         menu.Closed += (_, _) => _isMenuOpen = false;
@@ -357,7 +357,7 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// Only the loaded ones, and deliberately so: the reset needs a live <c>CoreWebView2Profile</c>,
     /// and building a browser for an unloaded launcher purely to tear its worker down would undo the
-    /// whole point of unloading it. An unloaded launcher has no stale worker running anyway — it
+    /// whole point of unloading it. An unloaded launcher has no stale worker running anyway: it
     /// picks the current wrap up the next time it opens.
     /// </remarks>
     private static async Task RebuildAllNotificationBridgesAsync()
@@ -379,7 +379,7 @@ public sealed partial class WebFlyoutWindow
     /// <param name="resetPermission">
     /// Whether to put the site's notification permission back to "not asked".
     /// <para><b>Only for a deliberate, single-launcher repair.</b> It is how a site is made to run
-    /// its permission flow again, which is the only time it re-subscribes to push — and it is
+    /// its permission flow again, which is the only time it re-subscribes to push, and it is
     /// destructive: the launcher is silent until somebody answers the prompt. Doing it across every
     /// launcher at once took seven of them quiet in one click, which is why the bulk action and the
     /// stale-wrap offer both pass false. Neither needs it: replacing a worker with the current wrap
@@ -514,7 +514,7 @@ public sealed partial class WebFlyoutWindow
     }
 
     /// <summary>
-    /// The "Opens at" submenu — the one promoted geometry option that is not a toggle.
+    /// The "Opens at" submenu: the one promoted geometry option that is not a toggle.
     /// </summary>
     /// <remarks>
     /// <para>A ten-way choice, so it is a submenu of radio items rather than something checkable.
@@ -525,7 +525,7 @@ public sealed partial class WebFlyoutWindow
     /// remembered position outranks the anchor, so leaving it in place would mean choosing a corner
     /// and watching the flyout open precisely where it did before.</para>
     /// <para>The list of places is <see cref="AnchorChoices"/>, shared with the position picker that
-    /// drops out of the maximize button — and shared with it in that direction only. The picker
+    /// drops out of the maximize button, and shared with it in that direction only. The picker
     /// borrows these eleven presets to <em>move</em> the window; it never writes this setting, and
     /// this menu never moves the window.</para>
     /// </remarks>
@@ -551,7 +551,7 @@ public sealed partial class WebFlyoutWindow
 
                 _launcher.WebAnchor = value;
 
-                // Except the value that *is* the remembered position — see the settings row.
+                // Except the value that *is* the remembered position: see the settings row.
                 if (value != WebAnchors.LastPosition)
                 {
                     _launcher.WebFlyoutPosition = "";
@@ -571,7 +571,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// The save is here rather than in each callback so no item can forget it, and
-    /// <c>NotifyLaunchersChanged</c> rides along with it — a launcher change that saves without
+    /// <c>NotifyLaunchersChanged</c> rides along with it: a launcher change that saves without
     /// telling the sync service is reverted by the next periodic download.
     /// </remarks>
     private static ToggleMenuFlyoutItem Toggle(string text, bool isChecked, Action<bool> apply)
@@ -592,7 +592,7 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// A flyout is dismissed first, exactly as the item flyout's App Settings does: it is
     /// always-on-top, so leaving it up would park it over the window it had just opened. A regular
-    /// window is left alone — it is not topmost unless the user pinned it, and closing the page
+    /// window is left alone: it is not topmost unless the user pinned it, and closing the page
     /// they still have open would be a steep price for reaching a settings window.
     /// </remarks>
     /// <param name="page">The Settings page to open, or null for wherever Settings opens.</param>
@@ -618,7 +618,7 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>The pin's label, which names what it does in this launcher's current mode.</summary>
     /// <remarks>
-    /// <see cref="Launcher.WebPinFlyout"/> is one flag with two readings — see
+    /// <see cref="Launcher.WebPinFlyout"/> is one flag with two readings: see
     /// <c>PinTooltip</c>. The menu spells them out where the header button only has a glyph.
     /// </remarks>
     private string PinMenuLabel() =>

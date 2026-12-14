@@ -54,12 +54,12 @@ public partial class UserSettings : ObservableObject
     /// </summary>
     /// <remarks>
     /// <para>Stored in the negative and shown in the positive ("Start Menu Shortcuts", on by
-    /// default) — the same bargain <c>Launcher.WebLockSize</c> makes, and for the same reason: a
+    /// default), the same bargain <c>Launcher.WebLockSize</c> makes, and for the same reason: a
     /// bool defaulting to <c>true</c> could not be turned off under schema 0's <c>WhenWritingDefault</c>. Invert
     /// it in the one line that builds the toggle, never in the model.</para>
     /// <para>Shortcuts are what let a web launcher be opened from Start search, PowerToys Command
     /// Palette and anything else that indexes the Start Menu. Turning this off deletes the group
-    /// rather than leaving it stale — see <see cref="Services.StartMenuShortcutService"/>.</para>
+    /// rather than leaving it stale: see <see cref="Services.StartMenuShortcutService"/>.</para>
     /// </remarks>
     [ObservableProperty]
     public partial bool DisableWebLauncherShortcuts { get; set; }
@@ -106,7 +106,7 @@ public partial class UserSettings : ObservableObject
     /// </summary>
     /// <remarks>
     /// The toast is keyed off this rather than <see cref="ShowWebLauncherNotice"/>, which stays
-    /// true until the banner is dismissed in-app — toasting on that would re-notify on every
+    /// true until the banner is dismissed in-app: toasting on that would re-notify on every
     /// launch until the user happened to open the app and close a banner they never saw.
     /// </remarks>
     [JsonIgnore]
@@ -208,7 +208,7 @@ public partial class UserSettings : ObservableObject
     // ── Sync destination ────────────────────────────────────────────
 
     /// <summary>
-    /// Where launchers sync to — see <see cref="SyncProviders"/>. Selects which of the
+    /// Where launchers sync to: see <see cref="SyncProviders"/>. Selects which of the
     /// transports below is used; the other one's settings are kept, not cleared, so switching
     /// back does not mean re-entering them.
     /// </summary>
@@ -219,7 +219,7 @@ public partial class UserSettings : ObservableObject
     /// <see href="../../docs/user-settings.md">user-settings.md</see>.
     /// </remarks>
     /// <summary>
-    /// Which destination the Cloud Sync page is currently *editing*. UI state only — it does
+    /// Which destination the Cloud Sync page is currently *editing*. UI state only: it does
     /// not decide what syncs; <see cref="EnabledSyncProviders"/> does.
     /// </summary>
     /// <remarks>
@@ -237,7 +237,7 @@ public partial class UserSettings : ObservableObject
     /// </summary>
     /// <remarks>
     /// <para>A list rather than one value because a single destination is a single point of
-    /// failure for the thing that holds a user's whole configuration — and because "stop syncing
+    /// failure for the thing that holds a user's whole configuration, and because "stop syncing
     /// to X" should not mean "reconfigure Y from scratch".</para>
     /// <para>Absent in files written before this existed, which is exactly what
     /// <see cref="CompleteInitialization"/> keys the migration off: null means "seed me from the
@@ -254,13 +254,13 @@ public partial class UserSettings : ObservableObject
     /// <para>For when a password manager extension is doing the job: two of them competing means
     /// the built-in one keeps proposing its own older saved logins over the manager's, which is
     /// what installing Bitwarden and still being offered the old passwords looks like.</para>
-    /// <para><b>Keyed by profile</b> — <c>"Shared"</c> or a launcher id, matching the folder names
+    /// <para><b>Keyed by profile</b>: <c>"Shared"</c> or a launcher id, matching the folder names
     /// under <c>WebProfiles</c>. Saved logins belong to a profile, so the setting governing them has
     /// to as well: every launcher sharing a profile shares one answer, and a launcher with a private
     /// profile gets its own. The platform scopes it neither way
     /// (<c>IsPasswordAutosaveEnabled</c> is per browser instance), so this is what decides.</para>
     /// <para>A set of the profiles where it is <em>off</em>, rather than a flag per profile, so the
-    /// default — on, as it has always been — is the absent case and stays absent, since nulls are never
+    /// default (on, as it has always been) is the absent case and stays absent, since nulls are never
     /// written.</para>
     /// <para>Read when a browser is created, so it takes effect for a launcher the next time its
     /// browser starts rather than retroactively for one already running.</para>
@@ -269,7 +269,7 @@ public partial class UserSettings : ObservableObject
 
     /// <summary>Extensions promoted to a button in the flyout header.</summary>
     /// <remarks>
-    /// Keyed by store id, or by name for one added from a folder — the same fallback the rest of
+    /// Keyed by store id, or by name for one added from a folder: the same fallback the rest of
     /// the feature uses. Absent means none pinned, which is the default and stays absent, since nulls are never
     /// written.
     /// </remarks>
@@ -278,11 +278,11 @@ public partial class UserSettings : ObservableObject
     /// <summary>Browser extensions loaded into every web launcher's profile.</summary>
     /// <remarks>
     /// App-wide rather than per launcher, because extensions belong to a <em>profile</em> and most
-    /// launchers share one — an app-wide list installed onto whichever profile is starting is the
+    /// launchers share one: an app-wide list installed onto whichever profile is starting is the
     /// arrangement that matches how WebView2 actually scopes them. Nullable so an absent key stays
     /// absent (nulls are never written); <c>BrowserExtensionService.Installed</c> creates it
     /// on first use.
-    /// <para>Only the id and the name of each are synced — see <see cref="Models.BrowserExtension"/>.
+    /// <para>Only the id and the name of each are synced: see <see cref="Models.BrowserExtension"/>.
     /// </para>
     /// </remarks>
     public List<Models.BrowserExtension>? BrowserExtensions { get; set; }
@@ -292,7 +292,7 @@ public partial class UserSettings : ObservableObject
     /// </summary>
     /// <remarks>
     /// Read once by <c>BrowserExtensionService.MigrateFolders</c>, which turns each into a
-    /// <see cref="Models.BrowserExtension"/> and clears this. Those entries become local-only —
+    /// <see cref="Models.BrowserExtension"/> and clears this. Those entries become local-only:
     /// a bare folder carries no store id, so there is nothing another machine could fetch by.
     /// </remarks>
     public List<string>? BrowserExtensionFolders { get; set; }
@@ -323,7 +323,7 @@ public partial class UserSettings : ObservableObject
     }
 
     /// <summary>
-    /// The folder launchers sync through when <see cref="SyncProvider"/> is folder-based —
+    /// The folder launchers sync through when <see cref="SyncProvider"/> is folder-based:
     /// a OneDrive or Google Drive path, a UNC share, or any other directory.
     /// </summary>
     [ObservableProperty]
@@ -342,7 +342,7 @@ public partial class UserSettings : ObservableObject
 
     /// <summary>The WebDAV username.</summary>
     /// <remarks>
-    /// The password deliberately is <b>not</b> here — it lives in <see cref="Services.ProtectedStore"/>,
+    /// The password deliberately is <b>not</b> here: it lives in <see cref="Services.ProtectedStore"/>,
     /// DPAPI-encrypted. This file is exported, backed up and uploaded by the sync feature itself,
     /// so a password in it would be copied to every machine and to the sync destination.
     /// </remarks>
@@ -414,7 +414,7 @@ public partial class UserSettings : ObservableObject
         CustomTrayIconPath = "";
         LastKnownVersion = "";
 
-        // Do NOT populate defaults here — the JSON deserializer calls this constructor
+        // Do NOT populate defaults here: the JSON deserializer calls this constructor
         // then overwrites with deserialized values.
         Launchers = [];
 
@@ -459,7 +459,7 @@ public partial class UserSettings : ObservableObject
             }
             else
             {
-                // No legacy items — seed with sample shortcuts
+                // No legacy items: seed with sample shortcuts
                 defaultLauncher.Items.Add(new LauncherItem("Google", "https://www.google.com", "\uE774", isWebsite: true));
                 defaultLauncher.Items.Add(new LauncherItem("Explorer", "explorer.exe", "Folder24"));
                 defaultLauncher.Items.Add(new LauncherItem("Notepad", "notepad.exe", "Notepad24"));
@@ -467,7 +467,7 @@ public partial class UserSettings : ObservableObject
 
             Launchers.Add(defaultLauncher);
 
-            // Clear legacy fields — they are now represented inside the launcher
+            // Clear legacy fields: they are now represented inside the launcher
             LauncherItems.Clear();
         }
 

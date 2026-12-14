@@ -45,7 +45,7 @@ public partial class HomePage : Page
     /// Sends the user to the Launchers page, where the new kind is actually created.
     /// </summary>
     /// <remarks>
-    /// The notice is dismissed by acting on it, not just by closing it — someone who has been
+    /// The notice is dismissed by acting on it, not just by closing it: someone who has been
     /// taken to the page does not need telling again.
     /// </remarks>
     private void WhatsNewAction_Click(object sender, RoutedEventArgs e)

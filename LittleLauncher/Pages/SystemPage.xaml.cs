@@ -113,7 +113,7 @@ public partial class SystemPage : Page
     /// </summary>
     /// <remarks>
     /// App-wide, because extensions belong to a WebView2 <em>profile</em> and most launchers share
-    /// one — see <c>BrowserExtensionService</c>. Removing it or switching it on or off reaches running
+    /// one: see <c>BrowserExtensionService</c>. Removing it or switching it on or off reaches running
     /// browsers too.
     /// </remarks>
     private void RefreshExtensionList()
@@ -257,7 +257,7 @@ public partial class SystemPage : Page
     /// <remarks>
     /// Named rather than counted in the confirmation: "3 profiles" is not something anyone can
     /// agree to, and the only question that matters is whether one of them is a launcher they still
-    /// use — which the list answers at a glance.
+    /// use, which the list answers at a glance.
     /// </remarks>
     private async void ProfileCleanupButton_Click(object sender, RoutedEventArgs e)
     {

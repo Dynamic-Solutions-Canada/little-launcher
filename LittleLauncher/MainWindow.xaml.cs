@@ -20,7 +20,7 @@ using Launcher = LittleLauncher.Models.Launcher;
 namespace LittleLauncher;
 
 /// <summary>
-/// MainWindow — the invisible host window for the Little Launcher (WinUI 3).
+/// MainWindow: the invisible host window for the Little Launcher (WinUI 3).
 ///
 /// Architecture notes:
 ///   - This window is never actually displayed.
@@ -38,7 +38,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>
     /// True when running as an MSIX-packaged app (has package identity).
-    /// Cached once at startup — never changes during the process lifetime.
+    /// Cached once at startup: never changes during the process lifetime.
     /// </summary>
     internal static bool IsPackaged { get; } = DetectPackagedContext();
 
@@ -59,7 +59,7 @@ public sealed partial class MainWindow : Window
     /// <summary>
     /// Returns the Start Menu Programs folder path.
     /// In MSIX this is VFS-redirected, but the companion exe's relaunch
-    /// properties handle taskbar pinning identity — the shortcuts here are
+    /// properties handle taskbar pinning identity: the shortcuts here are
     /// just for the shell's AUMID index (best-effort).
     /// </summary>
     internal static string GetStartMenuProgramsDir()
@@ -74,7 +74,7 @@ public sealed partial class MainWindow : Window
     /// </summary>
     /// <remarks>
     /// <see cref="GetStartMenuProgramsDir"/> goes through <c>SpecialFolder.StartMenu</c>, which
-    /// MSIX VFS-redirects — anything written through it inside a packaged build lands where only
+    /// MSIX VFS-redirects: anything written through it inside a packaged build lands where only
     /// that package can see it, so the shell never indexes it. Any shortcut that has to be
     /// *found* by Windows must be written here instead. Same rule as
     /// <see cref="GetPhysicalAppDataDir"/>, for the same reason.
@@ -178,7 +178,7 @@ public sealed partial class MainWindow : Window
         EnsureFlyoutShortcut();
 
         // After EnsureFlyoutShortcut, which is what deploys the companion exe these shortcuts
-        // target — on a first run the other order writes shortcuts pointing at nothing.
+        // target: on a first run the other order writes shortcuts pointing at nothing.
         Services.StartMenuShortcutService.Sync(SettingsManager.Current.Launchers);
 
         CleanUpStaleIconFiles();
@@ -228,7 +228,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Opens a launcher's panel from a context with no pointer position — a clicked toast.
+    /// Opens a launcher's panel from a context with no pointer position: a clicked toast.
     /// </summary>
     /// <remarks>
     /// Prefer the launcher's tray icon, then its taskbar button if the icon is unavailable.

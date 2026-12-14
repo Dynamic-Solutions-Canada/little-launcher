@@ -17,7 +17,7 @@ namespace LittleLauncher.Windows;
 /// Browser extensions in the flyout: catching a store install, and showing an extension's panel.
 /// </summary>
 /// <remarks>
-/// <para>WebView2 gives the host an install call and nothing else — no store integration and no
+/// <para>WebView2 gives the host an install call and nothing else: no store integration and no
 /// browser-action UI. <see cref="BrowserExtensionService"/> owns the install side; this owns the
 /// two places the flyout has to make up for the missing browser.</para>
 /// </remarks>
@@ -37,12 +37,12 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// <para>The Chrome Web Store's button works as far as it can: WebView2 presents as Chrome, so
     /// the page offers to install and gets far enough to hand over the package. What it cannot do is
-    /// finish, because the last step runs through a private API WebView2 does not implement — which
+    /// finish, because the last step runs through a private API WebView2 does not implement, which
     /// is where this comes in. A <c>.crx</c> is a signature header followed by a plain ZIP, so
     /// unpacking it produces exactly the folder <c>AddBrowserExtensionAsync</c> wants.</para>
     /// <para>The download is allowed to complete to disk rather than being cancelled and re-fetched:
-    /// the store's URL is signed and single-use, and a second request for it from the host — outside
-    /// the browser's cookie jar — is not the same request.</para>
+    /// the store's URL is signed and single-use, and a second request for it from the host (outside
+    /// the browser's cookie jar) is not the same request.</para>
     /// <para>Everything that is not an extension package is left entirely alone, including the
     /// default download UI. A launcher is not a download manager, and quietly changing what happens
     /// to an ordinary file would be a surprise nobody asked for.</para>
@@ -92,7 +92,7 @@ public sealed partial class WebFlyoutWindow
             }
 
             // Interrupted is the *expected* ending for a Chrome Web Store install rather than a
-            // failure to report as one — the package never reaches disk. See HandleInterruptedAsync.
+            // failure to report as one: the package never reaches disk. See HandleInterruptedAsync.
             if (download.State == CoreWebView2DownloadState.Interrupted)
             {
                 await HandleInterruptedAsync(uri);
@@ -105,12 +105,12 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>The address that serves <c>.crx</c> packages lives in Google's <em>non-open-source</em>
-    /// branding configuration, so any Chromium built without it — WebView2, Electron, plain
-    /// Chromium — emits this placeholder in place of the real host. The request then fails DNS
+    /// branding configuration, so any Chromium built without it (WebView2, Electron, plain
+    /// Chromium) emits this placeholder in place of the real host. The request then fails DNS
     /// before it is a network call at all, which the store page reports as "Download
     /// interrupted".</para>
     /// <para>It is an absent constant rather than a lock, and supplying it is what every Chromium
-    /// browser with Web Store support already does — Edge, Brave, Vivaldi and Opera each put the
+    /// browser with Web Store support already does: Edge, Brave, Vivaldi and Opera each put the
     /// endpoint back in their own build. Edge's install dialog says "Add to Microsoft Edge" because
     /// Edge implemented the client side, not because it was granted something.</para>
     /// </remarks>
@@ -121,8 +121,8 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>Salvages an interrupted extension download.</summary>
     /// <remarks>
-    /// Chromium builds the whole query correctly — extension id, accepted format, product version,
-    /// <c>installsource=ondemand</c> — and only the host is missing, so restoring it is a
+    /// Chromium builds the whole query correctly (extension id, accepted format, product version,
+    /// <c>installsource=ondemand</c>), and only the host is missing, so restoring it is a
     /// substitution rather than a request this app composes. <c>response=redirect</c> means the
     /// endpoint answers with a 302 to the package, which <c>HttpClient</c> follows by itself.
     /// </remarks>
@@ -155,7 +155,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// Only ever called for a URL WebView2 itself just tried to download as an extension, so this is
-    /// not a general fetcher — the address came from the page's own install flow, not from anything
+    /// not a general fetcher: the address came from the page's own install flow, not from anything
     /// this app composed.
     /// </remarks>
     private async Task InstallFromUrlAsync(string url)
@@ -182,7 +182,7 @@ public sealed partial class WebFlyoutWindow
             // Said in the flyout, because the store page has only said "Download interrupted" and
             // left the user with nothing to act on.
             // ShowNotice, not SetStatus: the store page is on screen, and the status overlay shares
-            // its row with the browser — which draws over it. See BuildNoticeBar.
+            // its row with the browser, which draws over it. See BuildNoticeBar.
             ShowNotice(UiText.Get("webExtensions.storeInstallFailed"));
         }
         finally
@@ -208,7 +208,7 @@ public sealed partial class WebFlyoutWindow
             return;
         }
 
-        // Onto this browser now, so it takes effect without reopening — every other profile picks
+        // Onto this browser now, so it takes effect without reopening: every other profile picks
         // it up as its own browser next starts. See BrowserExtensionService.ApplyAsync.
         if (_webView?.CoreWebView2 is { } core)
         {
@@ -218,7 +218,7 @@ public sealed partial class WebFlyoutWindow
         RefreshExtensionButtons();
 
         // The package was only ever a delivery mechanism; the unpacked copy is what runs. Deleting
-        // it is best-effort — InstallFromUrlAsync cleans up its own temp file regardless.
+        // it is best-effort: InstallFromUrlAsync cleans up its own temp file regardless.
         try
         {
             if (File.Exists(archivePath))
@@ -231,7 +231,7 @@ public sealed partial class WebFlyoutWindow
         string name = BrowserExtensionService.ReadName(folder);
         Logger.Info("Installed browser extension {Name} for launcher {Launcher}", name, _launcher.Name);
 
-        // Said out loud, because the store page is still showing "Download interrupted" — from its
+        // Said out loud, because the store page is still showing "Download interrupted": from its
         // side the install genuinely did fail, and without this the user believes nothing happened.
         ShowNotice(UiText.Format("webExtensions.installed", ("extension", name)));
     }
@@ -292,12 +292,12 @@ public sealed partial class WebFlyoutWindow
     /// Rebuilds the extensions button, and whichever extensions are pinned beside it.
     /// </summary>
     /// <remarks>
-    /// <para>One button that opens a list, the way every browser does it — not one button per
+    /// <para>One button that opens a list, the way every browser does it, not one button per
     /// extension. A flyout header is a handful of slots wide, so a launcher with four extensions
     /// spent them all on extensions and left nothing for the window controls. The list is also where
     /// an extension with no popup can still be seen: an MV3 blocker does its whole job through
     /// <c>declarativeNetRequest</c> with no UI, and a toolbar alone would never mention it.</para>
-    /// <para>Pinning promotes one to the header, which is the point of pinning — a blocker you check
+    /// <para>Pinning promotes one to the header, which is the point of pinning: a blocker you check
     /// constantly is worth a slot, and the other three are not. The pins are per profile, since the
     /// extensions are.</para>
     /// </remarks>
@@ -324,13 +324,13 @@ public sealed partial class WebFlyoutWindow
             return;
         }
 
-        // The menu first, then whichever are pinned beside it — reading left to right as "the
+        // The menu first, then whichever are pinned beside it: reading left to right as "the
         // list, and the ones worth a slot of their own". Inserted at a running slot rather than
         // repeatedly at the same index, which would have reversed the pinned run.
         int slot = ExtensionSlot;
 
-        // U+E710 is Segoe Fluent's Add; U+E713 Settings. Neither is a puzzle piece — Segoe
-        // Fluent has none — so E74C (OpenPane) reads closest to "a list of things behind this".
+        // U+E710 is Segoe Fluent's Add; U+E713 Settings. Neither is a puzzle piece (Segoe
+        // Fluent has none), so E74C (OpenPane) reads closest to "a list of things behind this".
         _extensionsButton ??= BuildHeaderButton("", UiText.Get("webExtensions.extensionsButton"), (_, _) => ShowExtensionsMenu());
 
         // Re-seated rather than left wherever it was: the pinned run is rebuilt around it.
@@ -355,7 +355,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// They act on the page, so they belong with the page controls rather than among the window
-    /// controls further right — the same reasoning that keeps Back and Reload on the left. Placed
+    /// controls further right: the same reasoning that keeps Back and Reload on the left. Placed
     /// relative to the address-bar button rather than at a fixed index, so adding a header button
     /// later cannot silently move them somewhere else.
     /// </remarks>
@@ -400,7 +400,7 @@ public sealed partial class WebFlyoutWindow
             enabled.Click += (_, _) => _ = BrowserExtensionService.SetEnabledAsync(extension, enabled.IsChecked);
             item.Items.Add(enabled);
 
-            // An extension with no popup still appears, and says so rather than being absent — its
+            // An extension with no popup still appears, and says so rather than being absent: its
             // absence would read as "not installed" for exactly the kind that needs no UI.
             if (action is { } popup)
             {
@@ -450,7 +450,7 @@ public sealed partial class WebFlyoutWindow
     /// Which extensions are pinned, keyed the way the extension itself is identified.
     /// </summary>
     /// <remarks>
-    /// By store id where there is one, and by name otherwise — the same fallback the rest of this
+    /// By store id where there is one, and by name otherwise: the same fallback the rest of this
     /// feature uses for an extension added from a folder, which has no id to be known by.
     /// </remarks>
     private static string PinKey(string id, string name) => string.IsNullOrEmpty(id) ? name : id;
@@ -476,7 +476,7 @@ public sealed partial class WebFlyoutWindow
     private Button BuildExtensionButton(string folder, string name, string? iconPath)
     {
         // U+E8B7 is Segoe Fluent's Puzzle-ish "Repair" glyph, used when the extension declares no
-        // icon of its own — the same fallback role the globe plays for a bookmark.
+        // icon of its own: the same fallback role the globe plays for a bookmark.
         var button = BuildHeaderButton("", name, (_, _) => _ = ShowExtensionPopupAsync(folder, name));
 
         if (iconPath == null)
@@ -512,7 +512,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>The popup is an ordinary page at <c>chrome-extension://{id}/{page}</c>, so showing it
-    /// is a second WebView2 <b>on the same profile</b> — which is what gives it the extension's
+    /// is a second WebView2 <b>on the same profile</b>, which is what gives it the extension's
     /// storage and its APIs. On any other profile it would load and then behave as though the
     /// extension had never run.</para>
     /// <para>The id comes from <c>GetBrowserExtensionsAsync</c> matched by name, because that is the

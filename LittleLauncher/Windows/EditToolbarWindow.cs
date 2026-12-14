@@ -15,7 +15,7 @@ namespace LittleLauncher.Windows;
 /// <remarks>
 /// <para>A separate window rather than a row inside the flyout. Keeping it out of
 /// <c>ContentStack</c> means edit mode no longer changes the flyout's height at all, so the
-/// toolbar cannot crowd the launcher's content or perturb the height arithmetic — the source
+/// toolbar cannot crowd the launcher's content or perturb the height arithmetic: the source
 /// of several sizing bugs when it lived inside.</para>
 /// <para>It is borderless, always-on-top and <c>WS_EX_NOACTIVATE</c>, so clicking a button
 /// does not steal focus from the flyout, and <c>WS_EX_TOOLWINDOW</c> keeps it out of Alt-Tab.
@@ -62,7 +62,7 @@ internal sealed class EditToolbarWindow : Window
             var margins = new MARGINS { Left = 1, Right = 1, Top = 1, Bottom = 1 };
             DwmExtendFrameIntoClientArea(_hwnd, ref margins);
 
-            // A WinUI 3 window does not create its content island until it is activated — without
+            // A WinUI 3 window does not create its content island until it is activated: without
             // this the HWND is shown but renders nothing at all.
             Activate();
             ShowWindow(_hwnd, SW_HIDE);

@@ -14,18 +14,18 @@ using System.Threading.Tasks;
 namespace LittleLauncher.Windows;
 
 /// <summary>
-/// What a page is allowed to do — camera, microphone, location, notifications — and what happens
+/// What a page is allowed to do (camera, microphone, location, notifications), and what happens
 /// to a notification it raises.
 /// </summary>
 /// <remarks>
 /// <para>Two things a browser provides that a hosted WebView2 does not: a place to ask, and a
 /// place for a notification to go. WebView2 raises <c>PermissionRequested</c> and
-/// <c>NotificationReceived</c> and leaves both to the host — an unhandled request falls back to
+/// <c>NotificationReceived</c> and leaves both to the host: an unhandled request falls back to
 /// the browser's own prompt, which is drawn for a full browser window and is a poor fit for a
 /// 400px tray flyout, and an unhandled notification is simply dropped.</para>
 /// <para>So the flyout asks in a bar of its own and hands notifications to Windows as toasts. The
 /// answers are stored in the launcher's WebView2 profile (<c>SavesInProfile</c>), which means they
-/// are per launcher, exactly like its cookies — two launchers on the same site answer separately,
+/// are per launcher, exactly like its cookies: two launchers on the same site answer separately,
 /// and launchers on the shared profile answer once between them.</para>
 /// </remarks>
 public sealed partial class WebFlyoutWindow
@@ -75,7 +75,7 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// Generous on purpose. The two are triggered by the same arriving message but travel different
     /// routes: the sound is played synchronously, while the notification goes through the bridge's
-    /// icon fetch — a network round-trip — before the host hears about it at all. In practice the
+    /// icon fetch (a network round-trip) before the host hears about it at all. In practice the
     /// page is already making its noise by the time the toast is built, which is what lets this
     /// work without holding the toast back to wait and see.
     /// </remarks>
@@ -110,7 +110,7 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>Toast identifiers this launcher has raised and not withdrawn, oldest first.</summary>
     /// <remarks>Carries when each was shown, because how soon a page closes one changes what the
-    /// close means — see <see cref="PageCloseGraceMs"/>.</remarks>
+    /// close means: see <see cref="PageCloseGraceMs"/>.</remarks>
     private readonly List<(string Tag, long ShownAt)> _liveToastTags = [];
 
     /// <summary>
@@ -125,7 +125,7 @@ public sealed partial class WebFlyoutWindow
     /// <para>Discord's desktop client runs the same trick on a five second timer. Honouring those
     /// calls is worse than ignoring them: the toast is withdrawn while the user is still reading
     /// the banner, and a launcher appears to raise no notifications at all. That is what happened
-    /// when the close relay first shipped — every launcher but WhatsApp went quiet, because
+    /// when the close relay first shipped: every launcher but WhatsApp went quiet, because
     /// WhatsApp Web is the one that does not do this.</para>
     /// <para>Comfortably past both timers, and far short of how long reading a message on a phone
     /// takes. A genuine close inside the window costs a toast that lingers until the launcher is
@@ -143,7 +143,7 @@ public sealed partial class WebFlyoutWindow
     /// Builds the bar the flyout asks in: a strip across the top of the content area.
     /// </summary>
     /// <remarks>
-    /// Row 0 of the content host, above the browser rather than over it — see the row definitions
+    /// Row 0 of the content host, above the browser rather than over it: see the row definitions
     /// in the constructor. Collapsed, an <c>Auto</c> row costs nothing, so the page is full height
     /// until something is actually asked.
     /// </remarks>
@@ -188,7 +188,7 @@ public sealed partial class WebFlyoutWindow
         _promptBar.Children.Add(buttons);
 
         // Row 0 holds a stack rather than the prompt alone, so a notice and a question can both be
-        // up without one drawing over the other — see BuildNoticeBar.
+        // up without one drawing over the other: see BuildNoticeBar.
         _chromeNotices = new StackPanel();
         _chromeNotices.Children.Add(_promptBar);
         BuildNoticeBar();
@@ -198,17 +198,17 @@ public sealed partial class WebFlyoutWindow
     }
 
     /// <summary>
-    /// Builds the one-line notice bar — the flyout telling the user something, rather than asking.
+    /// Builds the one-line notice bar: the flyout telling the user something, rather than asking.
     /// </summary>
     /// <remarks>
     /// <para><b><see cref="SetStatus"/> cannot be used for this, and that is not a style
     /// preference.</b> The status overlay shares row 1 with the browser, so it is only ever seen
-    /// while the browser is hidden or has not loaded — a hosted WebView2 draws above its XAML
+    /// while the browser is hidden or has not loaded: a hosted WebView2 draws above its XAML
     /// siblings. Told something while a page is up, the user sees nothing, or sees it faintly
     /// through the page. That is the airspace rule the prompt bar and the address bar are already
     /// built around: anything the user must read or click gets a row of its own.</para>
     /// <para>It dismisses itself, because nothing here is a question. It also does not pin the
-    /// flyout open the way an unanswered prompt does — a notice that kept the window up until it
+    /// flyout open the way an unanswered prompt does: a notice that kept the window up until it
     /// was clicked would be worse than the silence it replaces.</para>
     /// </remarks>
     private void BuildNoticeBar()
@@ -322,7 +322,7 @@ public sealed partial class WebFlyoutWindow
     /// <para><b>This is a mitigation, not a guarantee</b>, and the notification path proved it: a
     /// CsWinRT wrapper keeps an <c>IObjectReference</c> per queried interface, so disposing the
     /// primary one still leaves others for the finalizer. Where an object type is known to be
-    /// dangerous, the answer is not to be handed it at all — see
+    /// dangerous, the answer is not to be handed it at all: see
     /// <see cref="NotificationBridgeScript"/>.</para>
     /// </remarks>
     private static void ReleaseWebViewObject(object? projected)
@@ -357,7 +357,7 @@ public sealed partial class WebFlyoutWindow
         // There is deliberately no "trust this site" shortcut here any more. It existed to spare
         // the user a prompt and it cost more than it saved: a launcher holding a permission it was
         // handed rather than asked for never runs the flow that sets the permission *up*, which for
-        // notifications is the flow that registers the push worker — so the launcher went quiet,
+        // notifications is the flow that registers the push worker, so the launcher went quiet,
         // and the setting that was meant to make it work was what stopped it. WhatsApp behaved as
         // though it had no notification permission while the toggle was on.
         //
@@ -401,7 +401,7 @@ public sealed partial class WebFlyoutWindow
             OnPermissionGranted(args.PermissionKind);
         }
 
-        // Answered and completed, so the args are ours to let go of — on this thread.
+        // Answered and completed, so the args are ours to let go of: on this thread.
         ReleaseWebViewObject(args);
     }
 
@@ -410,7 +410,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// A deferral that is never completed leaves the page waiting forever, so the browser going
-    /// away — unloaded when idle, or rebuilt for a profile change — has to answer them. Refusal is
+    /// away (unloaded when idle, or rebuilt for a profile change) has to answer them. Refusal is
     /// the only honest answer to a question whose window has just gone; nothing is saved into the
     /// profile, so the page may ask again next time.
     /// </remarks>
@@ -447,7 +447,7 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// Notifications are the case: a dismissed flyout suspends its browser and then tears it down,
     /// and a page that is not running raises nothing. Rather than change the launcher's policy
-    /// silently — it is the setting that decides whether a hidden launcher costs anything at all —
+    /// silently (it is the setting that decides whether a hidden launcher costs anything at all),
     /// the flyout says so and offers the switch. Declined once, it is not asked again this session.
     /// </remarks>
     private void OnPermissionGranted(CoreWebView2PermissionKind kind)
@@ -534,7 +534,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <returns>
     /// True when it has been done. False means the launcher has no browser to do it through and it
-    /// has been queued for the next one — the caller says so rather than reporting success.
+    /// has been queued for the next one: the caller says so rather than reporting success.
     /// </returns>
     internal static async Task<bool> ResetSitePermissionsAsync(string launcherId)
     {
@@ -591,13 +591,13 @@ public sealed partial class WebFlyoutWindow
     /// and those cannot be let go of safely: their native destructors tear down a mojo
     /// <c>Remote</c> bound to the browser's sequence, mojo <c>CHECK</c>s that it happens on that
     /// sequence, and a failed <c>CHECK</c> is a breakpoint that takes the process down. Releasing
-    /// them by hand does not solve it — CsWinRT keeps an <c>IObjectReference</c> per queried
+    /// them by hand does not solve it: CsWinRT keeps an <c>IObjectReference</c> per queried
     /// interface and disposing the primary one still leaves others for the finalizer. Three
     /// separate attempts at disposing our way out of it were caught under a debugger doing exactly
     /// that, on the .NET Finalizer thread.</para>
     /// <para>So the page never creates one. Everything the toast needs travels as a plain web
     /// message, which is a string, and the events the page expects are raised back from the host.
-    /// The permission API is left completely alone — it is delegated to the real implementation,
+    /// The permission API is left completely alone: it is delegated to the real implementation,
     /// because that is what pages check before they decide they are allowed to notify.</para>
     /// <para><b>The icon is fetched here, in the page</b>, and sent as a data URL. That is the whole
     /// reason it can be the right icon: a message notification's icon is the sender's avatar, behind
@@ -814,19 +814,19 @@ public sealed partial class WebFlyoutWindow
     /// Installs the shim that makes a page's notifications reach the host at all.
     /// </summary>
     /// <remarks>
-    /// <para><b>WebView2 raises <c>NotificationReceived</c> for non-persistent notifications only</b>
-    /// — the ones built with <c>new Notification(...)</c>. A notification raised through
+    /// <para><b>WebView2 raises <c>NotificationReceived</c> for non-persistent notifications only</b>:
+    /// the ones built with <c>new Notification(...)</c>. A notification raised through
     /// <c>ServiceWorkerRegistration.showNotification()</c> is created inside Chromium, is visible to
     /// the page through <c>getNotifications()</c>, and is never surfaced to the host, so it is shown
     /// nowhere and dropped in silence. That is the API's contract, not a bug here: the interface is
     /// <c>ICoreWebView2_24</c> and its documentation says "non-persistent" outright.</para>
-    /// <para>It matters because the persistent API is the one real apps use — WhatsApp, Discord,
+    /// <para>It matters because the persistent API is the one real apps use: WhatsApp, Discord,
     /// Messenger, Teams and Google Messages all raise notifications that way, so without this every
     /// messaging launcher is silent no matter what its permissions or hidden policy say. Rewriting
     /// the call in the page turns them back into the flavour the host can see.</para>
     /// <para><b>What this cannot reach is the service worker itself.</b> Document-created scripts
-    /// run in document contexts only, and a <c>showNotification</c> called from inside a worker —
-    /// a push handler, typically — has no host-visible path at all in this SDK. A page-raised
+    /// run in document contexts only, and a <c>showNotification</c> called from inside a worker
+    /// (a push handler, typically) has no host-visible path at all in this SDK. A page-raised
     /// notification is the case that matters for a launcher that is kept running; a push arriving
     /// while nothing is loaded was never going to work anyway, since the resource model has already
     /// closed the browser by then.</para>
@@ -855,7 +855,7 @@ public sealed partial class WebFlyoutWindow
     /// <em>can</em> be observed is the browser making noise, which is what this listens for.</para>
     /// <para>Not perfect and not meant to be: a launcher playing a video, or sitting in a call, is
     /// making noise for other reasons and its toasts go quiet for as long as that lasts. That is
-    /// the right way round — a toast chiming over a call is worse than one that does not.</para>
+    /// the right way round: a toast chiming over a call is worse than one that does not.</para>
     /// </remarks>
     private void WatchPageAudio(CoreWebView2 core)
     {
@@ -909,21 +909,21 @@ public sealed partial class WebFlyoutWindow
     /// Turns a page's notification into a Windows toast.
     /// </summary>
     /// <remarks>
-    /// <para>WebView2 does not display these itself — an unhandled <c>NotificationReceived</c> is a
+    /// <para>WebView2 does not display these itself: an unhandled <c>NotificationReceived</c> is a
     /// notification the user never sees. Marking it handled and showing a toast is what makes
     /// <c>new Notification(...)</c> in a dashboard behave the way it does in a browser.</para>
     /// <para>The page's own callbacks are driven from the toast: <c>ReportShown</c> as soon as
     /// Windows accepts it, <c>ReportClicked</c> when the toast is activated. Without those the
     /// page believes its notification never appeared.</para>
     /// <para><b>Every touch of the notification happens before the toast is built</b>, and the rest
-    /// of the method must not reach back to it. See <see cref="ForgetNotifications"/> — getting this
+    /// of the method must not reach back to it. See <see cref="ForgetNotifications"/>: getting this
     /// order wrong takes the whole process down.</para>
     /// </remarks>
     /// <summary>
     /// Shows a toast for a notification the page reported over the bridge.
     /// </summary>
     /// <remarks>
-    /// Everything arrives as JSON — no WebView2 objects are involved, which is the point; see
+    /// Everything arrives as JSON: no WebView2 objects are involved, which is the point; see
     /// <see cref="NotificationBridgeScript"/>. The icon is whatever the page sent: for a chat app
     /// that is the sender's avatar, which is what the notification is actually about, so it leads
     /// and the launcher's own icon is only the fallback.
@@ -946,7 +946,7 @@ public sealed partial class WebFlyoutWindow
 
         // Two reasons to keep quiet, and they are not the same reason. The page asking for a silent
         // notification is a statement about this notification; the page already making a sound is
-        // an observation about this launcher — see PageAnnouncesItself.
+        // an observation about this launcher: see PageAnnouncesItself.
         bool silent = message["silent"]?.GetValue<bool>() == true || PageAnnouncesItself(source);
 
         try
@@ -965,7 +965,7 @@ public sealed partial class WebFlyoutWindow
             builder.SetTag(identifier);
             builder.SetGroup(ToastGroup);
 
-            // The notification's own icon first — an avatar, usually — circle-cropped the way every
+            // The notification's own icon first (an avatar, usually) circle-cropped the way every
             // other messaging app shows one. The launcher icon is what is left when there is none.
             string? avatar = SaveNotificationIcon(tag, icon);
 
@@ -1100,8 +1100,8 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>The Action Center group every toast from this launcher is filed under.</summary>
     /// <remarks>
-    /// Per launcher rather than per app, so clearing one launcher's backlog leaves the others —
-    /// and the app's own notices — exactly where they were.
+    /// Per launcher rather than per app, so clearing one launcher's backlog leaves the others
+    /// (and the app's own notices) exactly where they were.
     /// </remarks>
     private string ToastGroup => ToastIdentifier(_launcher.Id);
 
@@ -1109,14 +1109,14 @@ public sealed partial class WebFlyoutWindow
     /// Withdraws the toast for one notification, because the page says that notification is over.
     /// </summary>
     /// <remarks>
-    /// <para>A chat app closes a notification when its thread is read — here, or on the phone the
+    /// <para>A chat app closes a notification when its thread is read: here, or on the phone the
     /// same account is signed in on. The bridge has always posted <c>notifyClose</c> for that;
     /// nothing answered it, so the toast stayed in the Action Center after the thing it was about
     /// had gone.</para>
     /// <para><b>Nothing is posted back to the page.</b> The page is the one that closed it and has
     /// already dropped it from its own map, so an echo would land on whatever notification has
     /// since taken that tag.</para>
-    /// <para><b>A same-tag replace never reaches here</b> — the shim marks that one <c>__replaced</c>
+    /// <para><b>A same-tag replace never reaches here</b>: the shim marks that one <c>__replaced</c>
     /// and stays quiet, because withdrawing a tag that a <c>Show</c> is about to reuse can take the
     /// new toast off instead of the old one.</para>
     /// </remarks>
@@ -1163,17 +1163,17 @@ public sealed partial class WebFlyoutWindow
     /// never withdraws anything pushes every other launcher's notifications out of a budget they
     /// were entitled to a share of.</para>
     /// <para>Windows also counts, per app, how many notifications it raised against how many the
-    /// user acted on — <c>PeriodicNotificationCount</c> and <c>PeriodicInteractionCount</c>, under
-    /// the app's AUMID in <c>HKCU</c> — and Windows 11 uses that ratio to offer to switch an app's
+    /// user acted on (<c>PeriodicNotificationCount</c> and <c>PeriodicInteractionCount</c>, under
+    /// the app's AUMID in <c>HKCU</c>), and Windows 11 uses that ratio to offer to switch an app's
     /// notifications off. One launcher nobody ever interacts with drags the ratio down for all of
     /// them, and the offer is all-or-nothing.</para>
-    /// <para>Opening a launcher — from its tray icon, its pinned shortcut, its taskbar button or
-    /// Alt-Tab — is the user attending to whatever its toasts were about, and every route except
+    /// <para>Opening a launcher (from its tray icon, its pinned shortcut, its taskbar button or
+    /// Alt-Tab) is the user attending to whatever its toasts were about, and every route except
     /// clicking the toast itself used to leave them sitting there.</para>
     /// <para>The whole group goes, not the tab in front: the launcher was opened, which is the same
     /// acknowledgement a chat app takes from being focused.</para>
     /// <para><b>The page is deliberately not told.</b> What is being withdrawn is the Windows entry,
-    /// not the page's own notification — synthesising a close would tell a chat app the user
+    /// not the page's own notification: synthesising a close would tell a chat app the user
     /// dismissed a thread they may only have scrolled past.</para>
     /// </remarks>
     private void ClearNotificationBacklog()
@@ -1209,13 +1209,13 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para><b>A tag already outstanding is a replacement, not another entry.</b> Windows swaps it
-    /// in place, so it moves to the back of the queue rather than counting twice — a chat app
+    /// in place, so it moves to the back of the queue rather than counting twice: a chat app
     /// updating one conversation would otherwise evict four of its own for nothing.</para>
     /// <para>The list can over-count, because a toast the user dismisses by hand reports nothing
     /// back and a toast that expires reports nothing either. That costs nothing: withdrawing a
     /// toast that has already gone is a no-op, and over-counting only makes this slightly eager.
     /// It cannot under-count, which is the direction that would matter.</para>
-    /// <para>Messenger takes this much further — every message notification it raises carries the
+    /// <para>Messenger takes this much further: every message notification it raises carries the
     /// single tag <c>"m"</c> with <c>renotify</c>, so it holds exactly one at a time. Five is the
     /// gentler version of the same idea: enough that a burst of messages is still legible.</para>
     /// </remarks>
@@ -1288,13 +1288,13 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>Without one, every launcher's notifications arrive as "Little Launcher" and nothing
-    /// says which raised them — which defeats the point of a tray of separate things. Notifications
+    /// says which raised them, which defeats the point of a tray of separate things. Notifications
     /// sharing a header <c>id</c> are grouped under its title in Notification Center.</para>
     /// <para><b>Written into the payload by hand, because <c>AppNotificationBuilder</c> has no
     /// <c>SetHeader</c>.</b> The builder still produces everything else; this reopens its XML and
     /// inserts the one element. <c>Tag</c> and <c>Group</c> are re-applied because they live on the
-    /// <c>AppNotification</c> rather than in the payload — <c>BuildNotification</c> sets them after
-    /// constructing it — so they do not survive the round trip.</para>
+    /// <c>AppNotification</c> rather than in the payload (<c>BuildNotification</c> sets them after
+    /// constructing it), so they do not survive the round trip.</para>
     /// <para>The <c>id</c> is the launcher's <see cref="ToastGroup"/>, so the header and the group
     /// name the same set of toasts and one removal clears both.</para>
     /// <para>Anything unexpected returns the notification untouched: losing a header costs a
@@ -1398,8 +1398,8 @@ public sealed partial class WebFlyoutWindow
     /// Deletes the avatars written for this launcher's toasts, now that none of them are showing.
     /// </summary>
     /// <remarks>
-    /// One file per toast, and a notification the page gave no tag of its own gets an invented one
-    /// — unique per notification, so for a busy launcher this is a file per message. They were only
+    /// One file per toast, and a notification the page gave no tag of its own gets an invented one:
+    /// unique per notification, so for a busy launcher this is a file per message. They were only
     /// ever needed for as long as Windows was drawing the toast.
     /// </remarks>
     private void DeleteNotificationIcons(DateTime writtenBefore)
@@ -1429,7 +1429,7 @@ public sealed partial class WebFlyoutWindow
     /// Makes a page-supplied string safe to use as a Windows toast tag or group.
     /// </summary>
     /// <remarks>
-    /// Both are capped at 64 characters, and a page's tag is arbitrary text — a URL, a thread id,
+    /// Both are capped at 64 characters, and a page's tag is arbitrary text: a URL, a thread id,
     /// occasionally something long enough to be rejected outright. Hashing anything that does not
     /// fit keeps the one property that matters: the same tag maps to the same identifier, which is
     /// what makes Windows replace the earlier toast rather than stack another one.
@@ -1458,7 +1458,7 @@ public sealed partial class WebFlyoutWindow
         }
 
         // A header click acknowledges the whole launcher, and Windows does not clear a header's
-        // notifications itself — its own documentation says "Clicking on a header doesn't clear the
+        // notifications itself: its own documentation says "Clicking on a header doesn't clear the
         // notifications belonging to that header. Your app should use the notification APIs to
         // clear the relevant notifications." So this is where that happens.
         //
@@ -1482,7 +1482,7 @@ public sealed partial class WebFlyoutWindow
         //
         //   * a page that built this with `new Notification(...)` is listening on the object it
         //     handed us, so `onclick` is raised on the shim;
-        //   * a page that used `registration.showNotification()` — Teams, WhatsApp, Messenger — is
+        //   * a page that used `registration.showNotification()` (Teams, WhatsApp, Messenger) is
         //     listening for `notificationclick` **in its service worker**, and never sees that
         //     `onclick` at all.
         //
@@ -1491,7 +1491,7 @@ public sealed partial class WebFlyoutWindow
         // persistent notification was never closed and was still sitting in `getNotifications()`
         // when the flyout came forward. The worker is now sent the same empty-action message a
         // toast *button* sends, which its handler already answers by closing the notification and
-        // dispatching a genuine `notificationclick` — see the worker bridge.
+        // dispatching a genuine `notificationclick`: see the worker bridge.
         //
         // Both are sent, because there is no way to know which kind of page it was, and each is
         // inert for the other: a `new Notification` page has nothing under that tag in
@@ -1517,7 +1517,7 @@ public sealed partial class WebFlyoutWindow
         // Already open: bring it forward rather than toggling, which would dismiss it.
         //
         // This used to do nothing at all, on the reasoning that an open flyout is already on
-        // screen. True of a flyout — it is always-on-top, so open means visible and in front — and
+        // screen. True of a flyout (it is always-on-top, so open means visible and in front), and
         // false of a regular window, which can sit open and buried behind whatever the user was
         // working in, or minimized to its taskbar button. Clicking the toast then appeared to do
         // nothing whatsoever.

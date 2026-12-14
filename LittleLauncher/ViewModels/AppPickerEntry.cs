@@ -57,7 +57,7 @@ public partial class AppPickerEntry : ObservableObject
     /// <summary>Shell parsing name used to extract the list icon via <c>ShellIcons</c>.</summary>
     public string IconTarget { get; }
 
-    /// <summary>List icon — assigned asynchronously after enumeration (background STA thread).</summary>
+    /// <summary>List icon: assigned asynchronously after enumeration (background STA thread).</summary>
     [ObservableProperty]
     public partial ImageSource? Icon { get; set; }
 

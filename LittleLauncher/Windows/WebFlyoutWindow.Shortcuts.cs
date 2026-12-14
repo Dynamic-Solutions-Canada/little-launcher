@@ -14,21 +14,21 @@ namespace LittleLauncher.Windows;
 /// The browser keyboard shortcuts, and the sheet that lists them.
 /// </summary>
 /// <remarks>
-/// <para><b>Chromium's own accelerators are deliberately off</b> — <c>ConfigureCore</c> sets
+/// <para><b>Chromium's own accelerators are deliberately off</b>: <c>ConfigureCore</c> sets
 /// <c>AreBrowserAcceleratorKeysEnabled = false</c>, so a tray flyout does not inherit Ctrl+N,
 /// Ctrl+P and the rest of a browser window's keys, most of which have nowhere sensible to go from
 /// here. Turning them back on is not the way to get Ctrl+W: it would bring the whole set, and the
 /// ones the flyout wants (close *this* tab, cycle *these* tabs) do not mean what Chromium means by
 /// them anyway. So the host owns them, and the set is the short list a launcher can actually
 /// honour.</para>
-/// <para><b>Two routes in, because focus is in one of two places.</b> With the chrome focused — the
-/// address box, a tab chip, a bookmark — XAML sees the key and
+/// <para><b>Two routes in, because focus is in one of two places.</b> With the chrome focused (the
+/// address box, a tab chip, a bookmark), XAML sees the key and
 /// <see cref="KeyboardAccelerator"/> is enough. With the <em>page</em> focused, which is most of the
 /// time, the key never reaches this window at all: WebView2's child HWNDs take it, and
 /// <c>WM_KEYDOWN</c> never reaches the window subclass. That is the same wall the Escape-to-dismiss
 /// behaviour hits, and is why <c>_pageHadFocus</c> exists.</para>
 /// <para>So the page half is a document-created script that listens in the <b>capture</b> phase and
-/// posts the combo back — capture, so a page that swallows keydown on the way up cannot take the
+/// posts the combo back: capture, so a page that swallows keydown on the way up cannot take the
 /// browser's own shortcuts with it. Both routes end in <see cref="InvokeShortcut"/>, so there is one
 /// list of what the keys do and no way for the two to drift.</para>
 /// <para>The limits are worth knowing: a key pressed inside a cross-origin iframe belongs to that
@@ -39,7 +39,7 @@ namespace LittleLauncher.Windows;
 public sealed partial class WebFlyoutWindow
 {
     /// <summary>
-    /// The one list. Everything — the accelerators, the page script and the sheet — is built from
+    /// The one list. Everything (the accelerators, the page script and the sheet) is built from
     /// it, so a shortcut cannot be handled without being documented or documented without working.
     /// </summary>
     /// <param name="Id">Matched by both routes; also the page script's wire value.</param>
@@ -113,7 +113,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>Capture phase and <c>preventDefault</c>, so the page neither swallows the key first nor
-    /// acts on it afterwards — a chat app that binds Ctrl+W to something of its own would otherwise
+    /// acts on it afterwards: a chat app that binds Ctrl+W to something of its own would otherwise
     /// both close the tab and do that. Everything not in the list is left entirely alone: the script
     /// returns before touching the event, so ordinary typing is untouched.</para>
     /// <para>Ctrl+wheel is caught here too, for a different reason: left to the browser it drives a
@@ -227,7 +227,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// Built from the same table, with the handful of combos XAML cannot express left to the page
-    /// script — <c>Ctrl+Plus</c> and the numeric jumps differ by keyboard layout, and are not worth
+    /// script: <c>Ctrl+Plus</c> and the numeric jumps differ by keyboard layout, and are not worth
     /// a per-layout table for the case where focus happens to be on a tab chip.
     /// </remarks>
     private void InstallShortcutAccelerators(UIElement root)
@@ -370,7 +370,7 @@ public sealed partial class WebFlyoutWindow
 
     /// <summary>Notes a closing tab's address, so Ctrl+Shift+T can bring it back.</summary>
     /// <remarks>
-    /// The address only — a tab is closed to release its browser, and holding the browser open to
+    /// The address only: a tab is closed to release its browser, and holding the browser open to
     /// make reopening cheaper would undo the reason for closing it. Reopening reloads, exactly as
     /// it does in a browser after a restart.
     /// </remarks>
@@ -433,7 +433,7 @@ public sealed partial class WebFlyoutWindow
     /// <summary>Moves <paramref name="rungs"/> along the zoom ladder, as a browser's zoom does.</summary>
     /// <remarks>
     /// <para>Persisted rather than held for the visit, because <see cref="Launcher.WebZoomPercent"/>
-    /// is a launcher setting and there is no per-visit zoom to write to — see <c>ApplyZoom</c> for
+    /// is a launcher setting and there is no per-visit zoom to write to: see <c>ApplyZoom</c> for
     /// why this is a CSS zoom rather than the controller's.</para>
     /// <para>Rungs of <see cref="Launcher.WebZoomLevels"/>, not a flat percentage: a step used to
     /// add ten points, which walks straight off the levels the "…" menu and the settings dialog

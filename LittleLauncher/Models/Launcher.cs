@@ -96,7 +96,7 @@ public static class TrayIconModes
 /// <summary>Integer constants for <see cref="Launcher.Kind"/>.</summary>
 public static class LauncherKinds
 {
-    /// <summary>The tray icon opens a flyout of launcher items. The original — and default — kind.</summary>
+    /// <summary>The tray icon opens a flyout of launcher items. The original (and default) kind.</summary>
     public const int Items = 0;
 
     /// <summary>The tray icon opens a web flyout showing <see cref="Launcher.WebUrl"/>.</summary>
@@ -108,7 +108,7 @@ public static class LauncherKinds
 }
 
 /// <summary>
-/// Integer constants for <see cref="Launcher.WebHiddenPolicy"/> — what a web launcher's
+/// Integer constants for <see cref="Launcher.WebHiddenPolicy"/>: what a web launcher's
 /// browser does once its flyout is dismissed.
 /// </summary>
 /// <remarks>
@@ -163,11 +163,11 @@ public static class WebAnchors
     /// <para>One of the answers to "where does this open?", not a modifier on the other ten. It used
     /// to be a separate <c>WebRememberPosition</c> flag, and the pair had a dead cell: with
     /// remembering on, nine of the ten anchors decided only where the <em>very first</em> open
-    /// landed — before the drag that is the next thing the user does. Follow the tray, sit in a
+    /// landed, before the drag that is the next thing the user does. Follow the tray, sit in a
     /// fixed spot, and stay where I put it are three mutually exclusive answers, so they are three
     /// values of one setting.</para>
-    /// <para>With nothing dragged yet — a launcher just set to this, or one that arrived over sync,
-    /// since <c>WebFlyoutPosition</c> deliberately does not travel — it places like
+    /// <para>With nothing dragged yet (a launcher just set to this, or one that arrived over sync,
+    /// since <c>WebFlyoutPosition</c> deliberately does not travel), it places like
     /// <see cref="Tray"/>, and the first drag settles it.</para>
     /// </remarks>
     public const int LastPosition = 10;
@@ -402,7 +402,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// </summary>
     /// <remarks>
     /// Kept only so settings written before the merge still load, and so a launcher arriving from
-    /// an older machine over sync can be brought forward the same way — see
+    /// an older machine over sync can be brought forward the same way: see
     /// <see cref="MigrateWebModel"/>, which clears it. Nothing should read it: the launcher's
     /// address is <see cref="WebAddress"/>, which is the first entry in
     /// <see cref="WebBookmarks"/>.
@@ -412,7 +412,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
 
     /// <summary>
     /// Web flyout width in DIPs. 0 means "not set" and resolves to
-    /// <see cref="DefaultWebFlyoutWidth"/> — the property is omitted from settings.json while
+    /// <see cref="DefaultWebFlyoutWidth"/>: the property is omitted from settings.json while
     /// it holds the CLR default, so 0 has to mean the default rather than a real size.
     /// </summary>
     [ObservableProperty]
@@ -448,7 +448,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// <remarks>
     /// Phrased as "show" rather than "hide" so the default behaviour is <c>false</c>: a flyout is
     /// a small window and the address is chrome most launchers do not want standing in for page.
-    /// With it off the bar is still reachable — the header carries a button that reveals it for
+    /// With it off the bar is still reachable: the header carries a button that reveals it for
     /// as long as the flyout stays open. Same schema 0 <c>WhenWritingDefault</c> constraint as
     /// <see cref="WebPinFlyout"/>: a bool defaulting to <c>true</c> could not be turned off.
     /// </remarks>
@@ -481,14 +481,14 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// Present this web launcher as an ordinary app window rather than as a flyout.
     /// </summary>
     /// <remarks>
-    /// <para>Turns off the three things that make it a flyout — always-on-top, dismiss-on-focus-loss,
-    /// and being hidden from the taskbar and the task switcher — so it behaves like the application
+    /// <para>Turns off the three things that make it a flyout (always-on-top, dismiss-on-focus-loss,
+    /// and being hidden from the taskbar and the task switcher), so it behaves like the application
     /// the page usually is. Its pinned taskbar button then shows the running indicator while it is
     /// open, and clicking that button closes it again.</para>
     /// <para><b>The taskbar button is why the switcher entry comes with it, and it cannot be had
     /// alone.</b> The shell derives the running indicator purely from whether a taskbar-eligible
     /// window exists, and eligibility is <c>WS_EX_TOOLWINDOW</c>, which governs the taskbar and
-    /// both switchers together. Four ways round it were measured and all failed — see
+    /// both switchers together. Four ways round it were measured and all failed: see
     /// <c>WebFlyoutWindow.TaskbarButton.cs</c>. That is the whole reason this is one opt-in setting
     /// rather than a "show in taskbar" toggle: the two are the same switch, so the honest thing is
     /// to name the window kind rather than a symptom of it.</para>
@@ -503,7 +503,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// minimizing it.
     /// </summary>
     /// <remarks>
-    /// Defaults <c>false</c> — minimize — because that is what every other app window does, and
+    /// Defaults <c>false</c> (minimize), because that is what every other app window does, and
     /// regular-window mode exists precisely to behave like one. Closing is the option because a
     /// launcher is cheap to reopen from the same button, so for some launchers the round trip is
     /// more useful than a minimized window sitting in the taskbar. Meaningless unless
@@ -513,7 +513,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     public partial bool WebTaskbarClickCloses { get; set; }
 
     /// <summary>
-    /// In regular-window mode, close when focus is lost — a flyout's dismissal, but keeping the
+    /// In regular-window mode, close when focus is lost: a flyout's dismissal, but keeping the
     /// taskbar button and the switcher entry.
     /// </summary>
     /// <remarks>
@@ -521,7 +521,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// that splits them: <see cref="WebRegularWindow"/> decides whether the shell sees a window,
     /// this decides whether it survives being clicked away from. A launcher that wants to be
     /// Alt-Tab-able while still getting out of the way on its own sets both.</para>
-    /// <para>Defaults <c>false</c> — stay open — which is both the behaviour regular-window mode
+    /// <para>Defaults <c>false</c> (stay open), which is both the behaviour regular-window mode
     /// shipped with and what an ordinary app window does. Meaningless without
     /// <see cref="WebRegularWindow"/>: a flyout already dismisses on focus loss unless
     /// <see cref="WebPinFlyout"/> says otherwise.</para>
@@ -537,12 +537,12 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// <para>Minted by <c>LauncherSettingsWindow.PinToTaskbar_Click</c> and passed to the companion
     /// exe, rather than minted inside the companion, purely so that it can be written down. A
     /// window that wants to light the pinned button must carry the identical string, so somebody
-    /// has to remember it — and the companion exits immediately after pinning.</para>
+    /// has to remember it, and the companion exits immediately after pinning.</para>
     /// <para><b>Do not go back to reading it out of the taskbar's pin store.</b> That was tried:
     /// on a machine with eleven Little Launcher pins,
     /// <c>HKCU\…\Explorer\Taskband\Favorites</c> and <c>FavoritesResolve</c> between them held the
     /// AUMIDs of eight, and re-pinning the missing ones did not add them. Windows 11 keeps some
-    /// pins in a form that never embeds the string. A mismatch is not a quiet failure — the window
+    /// pins in a form that never embeds the string. A mismatch is not a quiet failure: the window
     /// raises a second taskbar button beside the pin.</para>
     /// <para>Not web-specific despite living beside the web settings: any launcher can be pinned.
     /// It is only *read* by regular-window mode today.</para>
@@ -558,12 +558,12 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// Sharing is what a **new** launcher gets, because signing in once and having every launcher
     /// onto the same system already signed in is what people expect; a private profile means signing
     /// in per launcher, and again whenever a session expires. Isolation is still there for the
-    /// opposite case — two launchers as two accounts on the same site.
+    /// opposite case: two launchers as two accounts on the same site.
     /// <para><b>The model default stays <c>false</c>, and new launchers are given <c>true</c> at
     /// creation</b> (<c>LaunchersPage.AddLauncherButton_Click</c> and its web twin). It cannot be a
     /// model default: schema 0 files (<c>WhenWritingDefault</c>) omitted a property holding the CLR
     /// default, so a <c>= true</c> initialiser would read as <c>true</c> for every launcher that
-    /// never stored the field — silently moving existing launchers onto a profile they were never signed in to, and
+    /// never stored the field, silently moving existing launchers onto a profile they were never signed in to, and
     /// making <c>false</c> impossible to persist. Same reason <c>ShowTitle</c> is set at creation.
     /// </para>
     /// </remarks>
@@ -585,7 +585,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
 
     /// <summary>
     /// Legacy: whether a dragged position outlived the visit, before that became
-    /// <see cref="WebAnchors.LastPosition"/> — an answer to "where does this open?" rather than a
+    /// <see cref="WebAnchors.LastPosition"/>: an answer to "where does this open?" rather than a
     /// flag on top of the answers.
     /// </summary>
     /// <remarks>
@@ -611,14 +611,14 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// Hold the flyout at its configured size, making any drag-resize temporary.
     /// </summary>
     /// <remarks>
-    /// <para>Surfaced as <b>Remember Size</b>, which is <b>on</b> by default — so this property is
+    /// <para>Surfaced as <b>Remember Size</b>, which is <b>on</b> by default, so this property is
     /// its inverse, and off means locked. A bool that defaulted to <c>true</c> could not be turned
     /// off in a schema 0 settings file: <c>WhenWritingDefault</c> dropped <c>false</c> on save and
     /// the field initialiser put <c>true</c> back on load. See
     /// <c>docs/user-settings.md</c>.</para>
     /// <para>Locking is how a size is pinned down: set the width and height you want, turn Remember
     /// Size off, and dragging the edges then only lasts as long as the flyout is open. It is the
-    /// same bargain the header's maximize makes, one step less drastic — and unlike maximize it is
+    /// same bargain the header's maximize makes, one step less drastic, and unlike maximize it is
     /// a property of the launcher, because "this one is always this big" is a decision about the
     /// launcher rather than about one viewing.</para>
     /// </remarks>
@@ -632,7 +632,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// <remarks>
     /// <para>Off (the default) a <c>target="_blank"</c> link, a <c>window.open</c> or a Ctrl-click
     /// becomes another tab of the launcher, which is what a browser does and what keeps a signed-in
-    /// page's popups — an OAuth sign-in, a "compose in a new window" — working inside the flyout at
+    /// page's popups (an OAuth sign-in, a "compose in a new window") working inside the flyout at
     /// all. On restores the behaviour web launchers shipped with: the link leaves for the real
     /// browser and the flyout stays on its one page.</para>
     /// <para>Phrased as "in the browser" rather than "in tabs" so <c>false</c> is the default
@@ -657,7 +657,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// </summary>
     /// <remarks>
     /// For a bar of familiar sites, the labels are the widest part of every button and say the
-    /// least — the favicon already identifies the page. Names still exist and become tooltips, so
+    /// least: the favicon already identifies the page. Names still exist and become tooltips, so
     /// nothing is lost, and a bar that scrolled now usually does not.
     /// </remarks>
     [ObservableProperty]
@@ -668,11 +668,11 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// </summary>
     /// <remarks>
     /// <para>"Continue where you left off", per launcher. <c>_rememberedUrl</c> already survives an
-    /// idle unload, but only in memory — closing Little Launcher forgot everything, so a launcher
+    /// idle unload, but only in memory: closing Little Launcher forgot everything, so a launcher
     /// used as a small browser came back at its address with the four tabs gone.</para>
     /// <para><b>Restored when the launcher is opened, not at startup</b>, which is what keeps the
     /// resource contract intact: a launcher nobody opens still costs nothing, and one that is opened
-    /// costs exactly what its tabs cost — which is what they cost before the restart. All but the
+    /// costs exactly what its tabs cost, which is what they cost before the restart. All but the
     /// active one are built in the background, so only the page being looked at renders.</para>
     /// <para><b>Deliberately not synced</b>, for the reason <see cref="WebFlyoutPosition"/> is not:
     /// a set of open tabs is what one machine was doing, not a preference about the launcher. See
@@ -704,8 +704,8 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// <remarks>
     /// Not a setting, and deliberately so. One bookmark is the launcher's address and there is
     /// nothing to pick between, so a bar would be a strip holding the page already on screen; two
-    /// is a choice, and a choice wants a bar. Adding the second — in settings, or with the star in
-    /// the flyout — is therefore the whole of "turn the bar on", which is one act instead of two
+    /// is a choice, and a choice wants a bar. Adding the second (in settings, or with the star in
+    /// the flyout) is therefore the whole of "turn the bar on", which is one act instead of two
     /// that would each be useless without the other.
     /// </remarks>
     [JsonIgnore]
@@ -835,7 +835,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
 
         // Remembering a dragged position was a flag beside the anchor and is now one of the
         // anchor's own values, so a launcher that had it on is one anchored to its last position.
-        // WebFlyoutPosition is kept — it is the position in question.
+        // WebFlyoutPosition is kept: it is the position in question.
         if (WebRememberPosition)
         {
             WebAnchor = WebAnchors.LastPosition;
@@ -871,7 +871,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// which moves that bookmark to the front and clears this.
     /// </summary>
     /// <remarks>
-    /// Not observable and not a property anything should read — it exists so old settings and
+    /// Not observable and not a property anything should read: it exists so old settings and
     /// launchers synced from an older build still say which page they opened at.
     /// </remarks>
     public string WebDefaultBookmarkUrl { get; set; } = "";
@@ -931,10 +931,10 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// <summary>SFTP port for the shared launcher file (SFTP mode only).</summary>
     public int SharedSftpPort { get; set; } = 22;
 
-    /// <summary>SFTP username — defaults to Windows username if empty (SFTP mode only).</summary>
+    /// <summary>SFTP username: defaults to Windows username if empty (SFTP mode only).</summary>
     public string SharedSftpUsername { get; set; } = "";
 
-    /// <summary>Path to a private key for the shared SFTP connection — auto-detected if empty (SFTP mode only).</summary>
+    /// <summary>Path to a private key for the shared SFTP connection: auto-detected if empty (SFTP mode only).</summary>
     public string SharedSftpPrivateKeyPath { get; set; } = "";
 
     /// <summary>
@@ -969,7 +969,7 @@ public partial class Launcher : ObservableObject, IJsonOnDeserializing, IJsonOnD
     /// The share link for a launcher shared through a cloud account.
     /// </summary>
     /// <remarks>
-    /// This is what a subscriber is given and all they need — the file's location in the owner's
+    /// This is what a subscriber is given and all they need: the file's location in the owner's
     /// drive is the owner's business, and may not even be readable to them. The owner keeps a copy
     /// here too so the link can be shown again without re-minting it.
     /// </remarks>

@@ -17,7 +17,7 @@ namespace LittleLauncher.Services;
 /// settings to, and every participant authenticates as themselves.</para>
 /// <para><b>This is the transport where 2-way sharing actually works cleanly.</b> The location is
 /// already a real shared address, so there is no link to mint, no permission to grant and no
-/// subscriber-side resolution step — both sides simply write to the same URL with their own
+/// subscriber-side resolution step: both sides simply write to the same URL with their own
 /// credentials.</para>
 /// </remarks>
 public static class WebDavSharedStore
@@ -214,7 +214,7 @@ public static class WebDavSharedStore
     }
 
     /// <remarks>
-    /// Basic auth sent pre-emptively rather than after a 401 challenge — it halves the round
+    /// Basic auth sent pre-emptively rather than after a 401 challenge: it halves the round
     /// trips, and some servers answer an unauthenticated request with 404 instead of 401, which
     /// would surface as "wrong path" when the real problem is the credential.
     /// </remarks>

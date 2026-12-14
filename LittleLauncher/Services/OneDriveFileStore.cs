@@ -10,7 +10,7 @@ namespace LittleLauncher.Services;
 /// </summary>
 /// <remarks>
 /// <para><b>Scope is <c>Files.ReadWrite.AppFolder</c>.</b> Graph creates a folder reserved for
-/// this app under <i>Apps/Little Launcher</i> and grants access to nothing else — the consent
+/// this app under <i>Apps/Little Launcher</i> and grants access to nothing else: the consent
 /// prompt asks for one folder rather than the user's whole drive, which is both the honest
 /// request and the easy one to accept.</para>
 /// <para><b>This is personal Microsoft accounts only.</b> Microsoft has never extended the app
@@ -53,17 +53,17 @@ public sealed class OneDriveFileStore : ICloudFileStore
     public const string PrivateScope = "Files.ReadWrite.AppFolder offline_access";
 
     /// <summary>
-    /// What sharing additionally needs — write access to the drive proper.
+    /// What sharing additionally needs: write access to the drive proper.
     /// </summary>
     /// <remarks>
     /// <para>The app folder cannot be shared: it is private per-app storage with no way to grant
     /// another person access, so a launcher shared from it would be unreachable by the person it
-    /// was shared with. Graph offers no middle ground for consumer OneDrive — there is no
-    /// per-file equivalent of Google's <c>drive.file</c> — so sharing costs full drive access.</para>
+    /// was shared with. Graph offers no middle ground for consumer OneDrive (there is no
+    /// per-file equivalent of Google's <c>drive.file</c>), so sharing costs full drive access.</para>
     /// <para><b>Requested only when the user first shares to OneDrive</b>, never at first
     /// sign-in. Someone who only syncs should never be asked for their whole drive to enable a
     /// feature they are not using; that prompt is the single biggest reason people abandon an
-    /// OAuth flow. Private launchers stay in the app folder either way — broadening the grant
+    /// OAuth flow. Private launchers stay in the app folder either way: broadening the grant
     /// does not move them.</para>
     /// </remarks>
     public const string SharingScope = "Files.ReadWrite offline_access";
@@ -104,8 +104,8 @@ public sealed class OneDriveFileStore : ICloudFileStore
     /// </summary>
     /// <remarks>
     /// Incremental consent: called the first time the user shares a launcher to OneDrive,
-    /// never at ordinary sign-in. The account is unchanged — this only widens what the app may
-    /// do with it — so the existing display name is carried over rather than re-fetched.
+    /// never at ordinary sign-in. The account is unchanged (this only widens what the app may
+    /// do with it), so the existing display name is carried over rather than re-fetched.
     /// </remarks>
     public async Task<(bool Success, string Message)> RequestSharingConsentAsync(
         CancellationToken ct = default)
@@ -237,7 +237,7 @@ public sealed class OneDriveFileStore : ICloudFileStore
         }
         catch (Exception ex)
         {
-            // Cosmetic only — never block a working sign-in over a missing label.
+            // Cosmetic only: never block a working sign-in over a missing label.
             Logger.Debug(ex, "Could not read the OneDrive account name");
             return "";
         }

@@ -14,7 +14,7 @@ namespace LittleLauncher.Services;
 /// shortcuts and links can be dropped straight into a launcher's flyout.
 /// </summary>
 /// <remarks>
-/// Nothing here touches the network or the shell icon cache — <see cref="CreateItemsAsync"/>
+/// Nothing here touches the network or the shell icon cache: <see cref="CreateItemsAsync"/>
 /// is deliberately cheap so the drop completes immediately and the source app is released.
 /// The slow work lives in <see cref="EnrichAsync"/>, which the caller runs afterwards.
 /// </remarks>
@@ -29,7 +29,7 @@ internal static class DroppedItemFactory
     private const string DocumentGlyph = "";  // Page
 
     /// <summary>
-    /// Whether a payload looks droppable. Called from <c>DragOver</c>, which is synchronous —
+    /// Whether a payload looks droppable. Called from <c>DragOver</c>, which is synchronous:
     /// only the format list can be inspected there, never the data itself.
     /// </summary>
     /// <remarks>
@@ -122,13 +122,13 @@ internal static class DroppedItemFactory
 
     /// <summary>
     /// Fills in the parts that need the network or the shell: website titles and icons.
-    /// Safe to run after the items are already visible — they update in place.
+    /// Safe to run after the items are already visible: they update in place.
     /// </summary>
     public static async Task EnrichAsync(IReadOnlyList<LauncherItem> items)
     {
         foreach (var item in items)
         {
-            // Only replace the host placeholder — a name taken from a .url filename is
+            // Only replace the host placeholder: a name taken from a .url filename is
             // the user's own and outranks whatever <title> the site happens to carry.
             if (!item.IsWebsite || !IsHostPlaceholder(item))
             {
@@ -272,7 +272,7 @@ internal static class DroppedItemFactory
     private static string NameFromPath(string path)
     {
         var name = Path.GetFileNameWithoutExtension(path);
-        // A drive root ("D:\") has no filename — fall back to the path itself.
+        // A drive root ("D:\") has no filename; fall back to the path itself.
         return string.IsNullOrEmpty(name) ? path : name;
     }
 }

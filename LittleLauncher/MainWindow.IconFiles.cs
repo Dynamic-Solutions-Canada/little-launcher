@@ -44,13 +44,13 @@ public sealed partial class MainWindow
     /// <remarks>
     /// <para>A toast used to carry no launcher icon at all: the notification code looked only for
     /// the *adopted page* icon, which is written solely for a web launcher that has not had an icon
-    /// chosen for it — so a launcher with a custom image or a glyph had no file at that path and
+    /// chosen for it, so a launcher with a custom image or a glyph had no file at that path and
     /// Windows fell back to Little Launcher's own logo. Every notification therefore wore the app's
     /// icon rather than the site's, blurred by being scaled up from the small logo the manifest
     /// declares.</para>
     /// <para>Resolved through <see cref="ResolveBaseIconBitmap"/> like every other surface, so a
-    /// toast shows exactly what the tray shows — composite, preset, glyph, adopted favicon or
-    /// custom image alike — at the 256px that bitmap is already produced at, comfortably above what
+    /// toast shows exactly what the tray shows (composite, preset, glyph, adopted favicon or
+    /// custom image alike) at the 256px that bitmap is already produced at, comfortably above what
     /// a toast asks for at any DPI.</para>
     /// <para>PNG rather than the existing <c>.ico</c>: the notification platform does not render
     /// multi-image icon files, and pointing it at one is how you get nothing at all.</para>
@@ -209,7 +209,7 @@ public sealed partial class MainWindow
 
     /// <summary>
     /// Refreshes a single launcher's tray icon and persists its .ico to disk.
-    /// Does NOT update settings-icon.ico or clean up stale files — callers
+    /// Does NOT update settings-icon.ico or clean up stale files: callers
     /// that process multiple launchers should do that once at the end.
     /// </summary>
     private void RefreshLauncherIcon(Launcher launcher)

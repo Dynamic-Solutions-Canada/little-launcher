@@ -5,10 +5,10 @@ namespace LittleLauncher.Services;
 
 /// <summary>
 /// The single entry point for global launcher sync. Fans out across every destination the user
-/// has switched on — SFTP, a signed-in cloud account, WebDAV, a folder — in any combination.
+/// has switched on (SFTP, a signed-in cloud account, WebDAV, a folder) in any combination.
 /// </summary>
 /// <remarks>
-/// <para>Callers outside this folder — <see cref="AutoSyncService"/> and the Cloud Sync page —
+/// <para>Callers outside this folder (<see cref="AutoSyncService"/> and the Cloud Sync page)
 /// must go through here rather than naming a transport, so adding or changing one does not mean
 /// auditing every trigger for a case that was missed.</para>
 /// <para><see cref="SftpSyncService"/> also holds the per-launcher *shared* sync, which is a
@@ -21,7 +21,7 @@ public static class LauncherSyncService
 
     /// <summary>
     /// True when at least one enabled destination is usable. Every automatic trigger is gated on
-    /// this — destinations that are switched on but not yet configured must be inert, not failing.
+    /// this: destinations that are switched on but not yet configured must be inert, not failing.
     /// </summary>
     public static bool IsConfigured => SyncDestinations.Active().Count > 0;
 
@@ -69,7 +69,7 @@ public static class LauncherSyncService
     /// Push all launchers to every enabled destination.
     /// </summary>
     /// <remarks>
-    /// One destination failing must not stop the others — the whole point of enabling several is
+    /// One destination failing must not stop the others: the whole point of enabling several is
     /// that a server being down does not mean the change is lost. Succeeds if any destination
     /// took the copy, and names the ones that did not.
     /// </remarks>
@@ -127,11 +127,11 @@ public static class LauncherSyncService
     /// are replicas of one thing, so the question is not "which is authoritative" but "which was
     /// written last". Asking each for its timestamp first means one download, not several.</para>
     /// <para>A destination that cannot report a timestamp is skipped rather than assumed empty or
-    /// assumed newest — both of those would let an unreachable server decide the outcome.</para>
+    /// assumed newest: both of those would let an unreachable server decide the outcome.</para>
     /// </remarks>
     /// <param name="force">
     /// Applies the remote copy even when local changes are newer. Only for a download the user
-    /// explicitly asked for — automatic syncs must never overrule newer local work.
+    /// explicitly asked for: automatic syncs must never overrule newer local work.
     /// </param>
     public static async Task<(bool Success, string Message)> DownloadLaunchersAsync(
         string? password = null, bool force = false)

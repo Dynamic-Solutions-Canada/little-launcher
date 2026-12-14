@@ -25,7 +25,7 @@ namespace LauncherShortcut;
 ///   WARNING: Windows caches pin display names per AUMID in CloudStore. If you
 ///   ever need to change the pin display name format, you MUST change the AUMID
 ///   format to bust the cache. Simply changing RelaunchDisplayNameResource is
-///   not sufficient — the cached name persists across unpin/repin cycles.
+///   not sufficient: the cached name persists across unpin/repin cycles.
 ///
 /// Arguments:
 ///   --launcher {guid}  Target launcher ID
@@ -121,7 +121,7 @@ static class Program
     // These tell the taskbar exactly what command, icon, and display name to use
     // for the manual-only fallback. A shortcut-backed pin sets only the AUMID here,
     // avoiding competing launch metadata from two shell identity sources.
-    // The display name format must be "Little Launcher - {name}" — changing this
+    // The display name format must be "Little Launcher - {name}": changing this
     // requires a new AUMID format to bust Windows' per-AUMID CloudStore cache.
     private static bool _shortcutIdentity;
     private static string? _relaunchAppId;
@@ -137,7 +137,7 @@ static class Program
             const int HCBT_ACTIVATE = 5;
             if (code == HCBT_CREATEWND || code == HCBT_ACTIVATE)
             {
-                // wParam is the HWND — set our icon immediately.
+                // wParam is the HWND: set our icon immediately.
                 // HCBT_CREATEWND fires before the window is visible, so the shell
                 // picks up our icon for the taskbar without flashing the embedded one.
                 // HCBT_ACTIVATE is a backup to re-set the icon once fully initialized.
@@ -150,7 +150,7 @@ static class Program
                 {
                     SendMessage(wParam, 0x0080 /* WM_SETICON */, 0 /* ICON_SMALL */, _hIconSmall);
                 }
-                // Unhook on activate — the dialog is fully initialized at this point
+                // Unhook on activate: the dialog is fully initialized at this point
                 if (code == HCBT_ACTIVATE && _cbtHook != 0)
                 {
                     // Stamp the AUMID; add relaunch metadata only without a matching shortcut.
@@ -337,7 +337,7 @@ static class Program
                 string exePath = Path.Combine(AppContext.BaseDirectory, "LittleLauncherFlyout.exe");
                 _relaunchAppId = aumid;
                 _relaunchCommand = $"\"{exePath}\" --launcher {launcherId}";
-                // Must be an icon *resource* reference — "path,index" — not a bare path.
+                // Must be an icon *resource* reference ("path,index"), not a bare path.
                 // Windows cannot parse a path on its own, so the taskbar silently falls back to
                 // the generic document icon: the pinned button came up blank while the window's
                 // title bar (which is driven by WM_SETICON, not this) showed the right icon.
@@ -408,7 +408,7 @@ static class Program
 
         if (target == 0)
         {
-            // Main app isn't running — launch it, then signal the flyout.
+            // Main app isn't running: launch it, then signal the flyout.
             string myDir = AppContext.BaseDirectory;
             string mainExe = Path.Combine(myDir, "LittleLauncher.exe");
 
@@ -458,7 +458,7 @@ static class Program
             }
         }
 
-        // App is running — signal it. A jump list task names an entry to launch; everything else
+        // App is running: signal it. A jump list task names an entry to launch; everything else
         // means "show the flyout", and the two are different messages because their two words of
         // payload mean different things.
         if (itemIndex >= 0 && !string.IsNullOrEmpty(launcherId))

@@ -43,7 +43,7 @@ public enum ItemEditorResult
 /// <remarks>
 /// This is a standalone window rather than a <c>ContentDialog</c> because a
 /// <c>ContentDialog</c> renders inside its host window's content area and cannot overflow
-/// the HWND — the form needs ~460&#215;620 and the flyout it is opened from can be as narrow
+/// the HWND: the form needs ~460&#215;620 and the flyout it is opened from can be as narrow
 /// as one 175px column. Callers await <see cref="ShowAsync"/>, which completes with an
 /// <see cref="ItemEditorResult"/>.
 /// </remarks>
@@ -51,7 +51,7 @@ public sealed class ItemEditorWindow : Window
 {
     private const int WindowWidthDips = 560;
 
-    // Sized to the taller of the two tabs plus chrome, rather than left oversized — the
+    // Sized to the taller of the two tabs plus chrome, rather than left oversized: the
     // form is top-aligned above a bottom-anchored button row, so surplus height shows up
     // as a large empty gap in the middle of the window.
     private const int WindowHeightDips = 620;
@@ -64,7 +64,7 @@ public sealed class ItemEditorWindow : Window
     /// <summary>
     /// Opens the editor. When <paramref name="existingItem"/> is null a new item is appended
     /// to <paramref name="targetList"/>; otherwise the existing item is mutated in place.
-    /// The caller is responsible for persisting — and, on
+    /// The caller is responsible for persisting, and, on
     /// <see cref="ItemEditorResult.Deleted"/>, for removing the item.
     /// </summary>
     public static Task<ItemEditorResult> ShowAsync(
@@ -87,7 +87,7 @@ public sealed class ItemEditorWindow : Window
         Title = UiText.Get(isEdit ? "itemEditor.editTitle" : "itemEditor.addTitle");
         SystemBackdrop = new MicaBackdrop();
 
-        // Owned windows always sit above their owner — required because the flyout sets
+        // Owned windows always sit above their owner: required because the flyout sets
         // IsAlwaysOnTop and would otherwise cover this.
         if (ownerHwnd != IntPtr.Zero)
         {
@@ -289,7 +289,7 @@ public sealed class ItemEditorWindow : Window
 
         /// <summary>
         /// Brings the selected row into view. Deferred to the dispatcher because the list was
-        /// just re-sourced — the containers do not exist yet in this pass, so scrolling
+        /// just re-sourced: the containers do not exist yet in this pass, so scrolling
         /// immediately would be a no-op.
         /// </summary>
         void ScrollSelectionIntoView(AppPickerEntry entry) =>
@@ -393,7 +393,7 @@ public sealed class ItemEditorWindow : Window
             }
             else if (!existingItem!.IsWebsite)
             {
-                // Not in the catalog (e.g. a hand-browsed exe) — show it on the File/link tab.
+                // Not in the catalog (e.g. a hand-browsed exe): show it on the File/link tab.
                 populating = true;
                 pathBox.Text = existingItem.Path;
                 populating = false;
@@ -957,7 +957,7 @@ public sealed class ItemEditorWindow : Window
             }
             else if (path.StartsWith(@"shell:AppsFolder\", StringComparison.OrdinalIgnoreCase))
             {
-                // Store / packaged app — extract icon via shell
+                // Store / packaged app: extract icon via shell
                 string aumid = path[@"shell:AppsFolder\".Length..];
                 iconStatus.Text = UiText.Get("itemEditor.icon.extracting");
                 refreshButton.IsEnabled = false;
@@ -1168,7 +1168,7 @@ public sealed class ItemEditorWindow : Window
         {
             var (t, _, _) = ResolveTarget();
             // While editing, the existing app/PWA row auto-selects once the catalog
-            // finishes loading — treat that pending state as valid so Save isn't disabled.
+            // finishes loading: treat that pending state as valid so Save isn't disabled.
             if (string.IsNullOrWhiteSpace(t) && !(isEdit && pendingEditSelect))
             {
                 validationHint.Text = UiText.Get("itemEditor.targetRequired");

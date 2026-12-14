@@ -90,14 +90,14 @@ public partial class LauncherItem : ObservableObject
 
     /// <summary>
     /// Whether this item is a column break. Column breaks split the flyout into multiple
-    /// side-by-side columns. Not launchable — purely a structural divider.
+    /// side-by-side columns. Not launchable: purely a structural divider.
     /// </summary>
     [ObservableProperty]
     public partial bool IsColumnBreak { get; set; }
 
     /// <summary>
     /// Whether this group is currently expanded in the settings UI.
-    /// Not serialized — purely transient UI state.
+    /// Not serialized: purely transient UI state.
     /// </summary>
     [JsonIgnore]
     public bool IsExpanded { get; set; } = true;
@@ -168,7 +168,7 @@ public partial class LauncherItem : ObservableObject
     /// </summary>
     /// <remarks>
     /// A <c>ListViewItem</c> derives its accessible name from <c>ToString()</c> when the row is
-    /// built from a template rather than plain text — which every flyout list is. Without this,
+    /// built from a template rather than plain text, which every flyout list is. Without this,
     /// a screen reader announced "LittleLauncher.Models.LauncherItem" for every shortcut in
     /// every launcher. Column breaks are invisible sentinels and headings have no target, so
     /// they say what they are rather than pretending to be launchable.

@@ -28,14 +28,14 @@ namespace LittleLauncher.Windows;
 /// <see cref="Launcher.WebAddress"/>. One instance per launcher, created on first use.
 /// </summary>
 /// <remarks>
-/// <para>It behaves like <see cref="FlyoutWindow"/> — anchored above the tray, always on top,
-/// out of Alt-Tab, dismissed on focus loss — but its resource model is the opposite one.
+/// <para>It behaves like <see cref="FlyoutWindow"/> (anchored above the tray, always on top,
+/// out of Alt-Tab, dismissed on focus loss), but its resource model is the opposite one.
 /// The flyout is warmed up at startup and merely parked when dismissed, because its content is
 /// cheap to keep and expensive to re-rasterise. A browser is the reverse: a dashboard of camera
 /// cards keeps decoding video, polling and holding hundreds of megabytes for as long as its
 /// renderer lives. So nothing here is created until the user first opens the flyout, and
-/// dismissing it suspends the browser and — under the default
-/// <see cref="WebHiddenPolicies.UnloadWhenIdle"/> — tears it down entirely once the flyout has
+/// dismissing it suspends the browser and (under the default
+/// <see cref="WebHiddenPolicies.UnloadWhenIdle"/>) tears it down entirely once the flyout has
 /// sat unused. See <see cref="ApplyHiddenPolicy"/>.</para>
 /// <para>The window itself outlives a dismissal (parked off the virtual screen, as the flyout
 /// does) since an empty WinUI window costs nothing and reopening is then a pure move.</para>
@@ -64,7 +64,7 @@ public sealed partial class WebFlyoutWindow : Window
     private const uint ShowAnimationDurationMs = 200;
     private const uint HideAnimationDurationMs = 160;
 
-    /// <summary>See <c>FlyoutWindow.FadeOutCompleteAt</c> — the fade finishes before the park.</summary>
+    /// <summary>See <c>FlyoutWindow.FadeOutCompleteAt</c>: the fade finishes before the park.</summary>
     private const double FadeOutCompleteAt = 0.8;
 
     /// <summary>Re-click grace period, so the tray click that dismissed the flyout cannot reopen it.</summary>
@@ -148,7 +148,7 @@ public sealed partial class WebFlyoutWindow : Window
     private MainWindow? _owner;
 
     /// <summary>
-    /// The browser currently on screen — the active tab's. Every browser this launcher owns is a
+    /// The browser currently on screen: the active tab's. Every browser this launcher owns is a
     /// tab; see <c>WebFlyoutWindow.Tabs.cs</c>.
     /// </summary>
     private WebView2? _webView;
@@ -158,13 +158,13 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// <para>Chromium keeps the rest by itself: across a dismissal the document's
-    /// <c>activeElement</c> and the caret position both survive — measured, a caret left at offset 9
+    /// <c>activeElement</c> and the caret position both survive; measured, a caret left at offset 9
     /// in a textarea came back at offset 9. The only thing missing was anyone handing focus back to
     /// the browser, because the show path calls <c>SetFocus</c> on the flyout's top-level window and
     /// nothing routes that into the WebView2.</para>
     /// <para><b>Only when the page had focus</b>, which is what keeps this from costing anything.
-    /// Focus in the page means Escape belongs to the page — <c>WM_KEYDOWN</c> goes to the browser's
-    /// child windows and never reaches this window's subclass — so restoring it unconditionally
+    /// Focus in the page means Escape belongs to the page (<c>WM_KEYDOWN</c> goes to the browser's
+    /// child windows and never reaches this window's subclass), so restoring it unconditionally
     /// would quietly take Escape-to-dismiss away from every launcher. Restoring it only for someone
     /// who was already typing in the page trades the key away exactly where they had already given
     /// it up, and leaves it working everywhere else.</para>
@@ -192,7 +192,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// A <c>MenuFlyout</c> that is allowed to overflow this window is hosted in a popup of its own,
-    /// so opening it deactivates the flyout — which would dismiss it and take the menu down in the
+    /// so opening it deactivates the flyout, which would dismiss it and take the menu down in the
     /// same motion. Same reason <c>_isModalOpen</c> exists.
     /// </remarks>
     private bool _isMenuOpen;
@@ -201,7 +201,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// True when this launcher is a regular window that should not dismiss itself on focus loss.
     /// </summary>
     /// <remarks>
-    /// The default for a window — an ordinary app window does not vanish when you click another
+    /// The default for a window: an ordinary app window does not vanish when you click another
     /// one, and its taskbar button is how it gets closed instead. <c>WebWindowAutoHide</c> opts
     /// back into a flyout's dismissal while keeping the taskbar button and switcher entry, which
     /// is a combination neither mode offers on its own.
@@ -229,7 +229,7 @@ public sealed partial class WebFlyoutWindow : Window
     private Window? _openModal;
 
     /// <summary>
-    /// Runs only while a dialog the flyout raised — a file picker, a passkey prompt — holds the
+    /// Runs only while a dialog the flyout raised (a file picker, a passkey prompt) holds the
     /// foreground. See <see cref="StartForegroundWatch"/>.
     /// </summary>
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _foregroundWatchTimer;
@@ -239,11 +239,11 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// <para>A URL rather than a <see cref="WebBookmark"/>, because the bar does not decide what is
-    /// showing — the tab does. Typing an address moves this exactly as clicking a bookmark does,
+    /// showing: the tab does. Typing an address moves this exactly as clicking a bookmark does,
     /// which is the whole of what "the bar is stateless" means here: it opens pages, it does not
     /// own the one that is open.</para>
-    /// <para>Set only by the two gestures that mean "go here" — a bookmark click and the address
-    /// box — never from inside <c>Navigate</c>. Empty therefore means "the user has not steered
+    /// <para>Set only by the two gestures that mean "go here" (a bookmark click and the address
+    /// box), never from inside <c>Navigate</c>. Empty therefore means "the user has not steered
     /// this launcher anywhere", which is what lets a settings change to its address still move the
     /// page while a page the user chose is left alone.</para>
     /// <para>Session state, not settings: it survives an idle unload, which is the point, and not a
@@ -277,7 +277,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// <remarks>
     /// Deliberately not a launcher setting: this is "let me look at the whole dashboard for a
     /// minute", not a new size for the launcher. It is dropped when the flyout is dismissed
-    /// (<see cref="ParkOffScreen"/>), so the next open is at the configured size — which is also
+    /// (<see cref="ParkOffScreen"/>), so the next open is at the configured size, which is also
     /// why nothing on this path may write <see cref="Launcher.WebFlyoutWidth"/> /
     /// <see cref="Launcher.WebFlyoutHeight"/>.
     /// </remarks>
@@ -286,7 +286,7 @@ public sealed partial class WebFlyoutWindow : Window
 
     /// <summary>
     /// True when a drag-resize has been made under <see cref="Launcher.WebLockSize"/> and so was
-    /// never written to the launcher — the flyout is currently a size that must not outlive it.
+    /// never written to the launcher: the flyout is currently a size that must not outlive it.
     /// </summary>
     /// <remarks>
     /// No "pre-resize" rect is kept alongside it, unlike <see cref="_preMaximizeRect"/>: the size
@@ -356,7 +356,7 @@ public sealed partial class WebFlyoutWindow : Window
         presenter.IsAlwaysOnTop = !launcher.WebRegularWindow || launcher.WebPinFlyout;
 
         // A context-menu presenter is not minimizable, and the shell will not send a minimize to a
-        // window that says it cannot be — so in regular-window mode a click on the taskbar button
+        // window that says it cannot be, so in regular-window mode a click on the taskbar button
         // produced nothing at all, neither the minimize nor the close that is meant to intercept
         // it. This is what makes that click reach the window in the first place.
         presenter.IsMinimizable = launcher.WebRegularWindow;
@@ -379,7 +379,7 @@ public sealed partial class WebFlyoutWindow : Window
         };
 
         // Pinning is reachable from the flyout itself, not just its settings: whether it should
-        // survive a click elsewhere is a per-moment decision — glance at a dashboard, or leave
+        // survive a click elsewhere is a per-moment decision: glance at a dashboard, or leave
         // the cameras up while working in another window.
         _pinButton = BuildHeaderButton(PinGlyph(launcher.WebPinFlyout), PinTooltip(launcher.WebPinFlyout), (_, _) => TogglePin());
 
@@ -395,7 +395,7 @@ public sealed partial class WebFlyoutWindow : Window
         UpdateMinimizeButton();
 
         // Sized for the moment, not for good. A tray flyout is small because that is what it is
-        // for, but a dashboard occasionally wants the whole screen — and being able to grow it
+        // for, but a dashboard occasionally wants the whole screen, and being able to grow it
         // there and back beats resizing the launcher and putting it back afterwards.
         _maximizeButton = BuildHeaderButton(MaximizeGlyph(false), MaximizeTooltip(false), (_, _) => ToggleMaximized());
 
@@ -404,7 +404,7 @@ public sealed partial class WebFlyoutWindow : Window
         WirePositionPicker();
 
         // Reload acts on the page, not on the flyout, so it sits with Back and Forward on the
-        // left where a browser puts it — the same reasoning that moved Back there. Built here,
+        // left where a browser puts it: the same reasoning that moved Back there. Built here,
         // added to the nav group below.
         //
         // U+E72C is Segoe Fluent's Refresh glyph, escaped rather than pasted for the reason
@@ -441,9 +441,9 @@ public sealed partial class WebFlyoutWindow : Window
         headerButtons.Children.Add(BuildHeaderButton("", UiText.Get("common.close"), (_, _) => HideFlyout(), redOnHover: true));
 
         // Back sits on the left, where every browser puts it, rather than among the window
-        // controls on the right — it acts on the page, not on the flyout.
+        // controls on the right: it acts on the page, not on the flyout.
         //
-        // U+E112 is Segoe Fluent's Back arrow — the code point behind WinUI's own
+        // U+E112 is Segoe Fluent's Back arrow: the code point behind WinUI's own
         // Symbol.Back, and the one the sibling Persistent app uses. Written as an escape, not
         // as a literal character: a literal private-use glyph does not survive every editing
         // round-trip, and when it was silently dropped this button rendered as a blank square.
@@ -451,7 +451,7 @@ public sealed partial class WebFlyoutWindow : Window
         _backButton.IsEnabled = false;
         _backButton.Margin = new Thickness(-6, 0, 0, 0);
 
-        // U+E111 is Segoe Fluent's Forward arrow — Symbol.Forward, the mirror of Back's E112.
+        // U+E111 is Segoe Fluent's Forward arrow: Symbol.Forward, the mirror of Back's E112.
         // Escaped rather than pasted, for the reason recorded on the back button.
         _forwardButton = BuildHeaderButton("\uE111", UiText.Get("common.forward"), (_, _) => GoForward());
         _forwardButton.IsEnabled = false;
@@ -507,7 +507,7 @@ public sealed partial class WebFlyoutWindow : Window
         };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_addressBox, UiText.Get("common.address"));
         _addressBox.KeyDown += AddressBox_KeyDown;
-        // Clicking in selects the whole address, as every browser does — the common reasons to
+        // Clicking in selects the whole address, as every browser does: the common reasons to
         // come here are replacing it and copying it, and both want it selected.
         _addressBox.GotFocus += (_, _) => _addressBox.SelectAll();
 
@@ -529,7 +529,7 @@ public sealed partial class WebFlyoutWindow : Window
         };
 
         // The star sits at the end of the address, where every browser puts it, because it is
-        // about the address rather than about the window — the same reasoning that keeps Back and
+        // about the address rather than about the window: the same reasoning that keeps Back and
         // Reload on the left of the header instead of among the window controls.
         _bookmarkStar = BuildBookmarkStar();
 
@@ -541,12 +541,12 @@ public sealed partial class WebFlyoutWindow : Window
         _addressBar.Children.Add(_bookmarkStar);
 
         // The star answers for whatever the box says, so it has to follow it while it is being
-        // typed into — an address half-typed is not one the bar holds, and a star still showing
+        // typed into: an address half-typed is not one the bar holds, and a star still showing
         // filled would be claiming otherwise.
         _addressBox.TextChanged += (_, _) => UpdateBookmarkStar();
 
-        // Header, tab strip and address bar travel together in root row 0, so the root's own rows —
-        // and the resize grips' row spans — stay exactly as they were. The tabs sit between the two
+        // Header, tab strip and address bar travel together in root row 0, so the root's own rows
+        // (and the resize grips' row spans) stay exactly as they were. The tabs sit between the two
         // for the reason a browser puts them there: they choose the page, the address bar describes
         // whichever one they chose.
         var chrome = new StackPanel();
@@ -596,13 +596,13 @@ public sealed partial class WebFlyoutWindow : Window
         {
             // Inset by the grip thickness so the browser never occupies the strip the resize
             // grips need. The grips sit above it in z-order anyway, but a hosted browser is not
-            // an ordinary XAML sibling — keeping them physically disjoint means the edges stay
+            // an ordinary XAML sibling: keeping them physically disjoint means the edges stay
             // grabbable no matter how WebView2 routes its own input.
             Margin = new Thickness(GripThickness, 0, GripThickness, GripThickness),
         };
 
         // Row 0 is the prompt bar; the browser and the status overlay share row 1. A row of its
-        // own, not an overlay: the same reasoning as the resize grips above — buttons floating
+        // own, not an overlay: the same reasoning as the resize grips above; buttons floating
         // over a hosted browser depend on how WebView2 routes input, and a permission prompt the
         // user cannot click is worse than one that costs a little height. This is also what a
         // browser does with an infobar.
@@ -612,7 +612,7 @@ public sealed partial class WebFlyoutWindow : Window
         Grid.SetRow(_statusPanel, 1);
         _contentHost.Children.Add(_statusPanel);
 
-        // The bar the flyout asks its questions in — camera, microphone, notifications. Built up
+        // The bar the flyout asks its questions in: camera, microphone, notifications. Built up
         // front and left collapsed; it takes no height until something is asked.
         BuildPromptBar();
 
@@ -636,7 +636,7 @@ public sealed partial class WebFlyoutWindow : Window
             Visibility = Visibility.Collapsed,
             VerticalAlignment = VerticalAlignment.Bottom,
             // Opaque, with a hairline above it. Without this the strip is acrylic over the page,
-            // which makes its extent ambiguous — and a row of buttons floating over a website
+            // which makes its extent ambiguous, and a row of buttons floating over a website
             // reads as badly aligned even when it is centred in its own box.
             Background = (Brush)Application.Current.Resources["LayerFillColorDefaultBrush"],
             BorderBrush = (Brush)Application.Current.Resources["DividerStrokeColorDefaultBrush"],
@@ -661,7 +661,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // The caret that marks where a dragged bookmark will land, in a layer of its own over the
         // strip's own cell. Drawn rather than mimed by shuffling the buttons, for the reason
-        // recorded on BookmarkStrip_DragOver — and in an overlay so it adds nothing to the strip's
+        // recorded on BookmarkStrip_DragOver, and in an overlay so it adds nothing to the strip's
         // layout, which is what the caret's position is measured from.
         _dropCaret = new Border
         {
@@ -742,7 +742,7 @@ public sealed partial class WebFlyoutWindow : Window
         {
             e.Handled = true;
             // Escape while editing the address means "forget what I typed", not "close the
-            // window" — checked here rather than relying on the TextBox marking the key handled
+            // window": checked here rather than relying on the TextBox marking the key handled
             // first, because an accelerator and a bubbling KeyDown do not resolve in a fixed order.
             if (CancelAddressEditing())
             {
@@ -762,7 +762,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // Here, rather than at the first show that enters regular-window mode, so the window is
         // never on screen without an icon. ShowFlyout puts it in front of the user and only then
-        // calls ApplyTaskbarButton, which used to be where the icon was loaded — measured at 250ms
+        // calls ApplyTaskbarButton, which used to be where the icon was loaded: measured at 250ms
         // of visible window carrying nothing. Windows re-reads the icon whenever it draws it, so
         // its taskbar and switchers never showed that gap; anything that reads a window's icon
         // once, as it appears, would. Costs two handles per web launcher for the app's lifetime.
@@ -781,7 +781,7 @@ public sealed partial class WebFlyoutWindow : Window
     }
 
     /// <param name="redOnHover">
-    /// Tints the glyph with the system's critical colour while the pointer is over it — for Close,
+    /// Tints the glyph with the system's critical colour while the pointer is over it: for Close,
     /// which is the one button here that throws away what is on screen. A theme brush rather than
     /// a literal red, so it stays legible against both the light and dark acrylic header.
     /// </param>
@@ -802,7 +802,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // A disabled button has to read as *less* than an enabled one. The default template paints
         // the disabled state with ControlFillColorDisabled, and against buttons that are otherwise
-        // flat and transparent that fill was the only visible box in the header — so Forward, which
+        // flat and transparent that fill was the only visible box in the header, so Forward, which
         // cannot be pressed, looked raised while Back, which can, looked like part of the
         // background. Dimming is left to ButtonForegroundDisabled, which is the whole signal.
         button.Resources["ButtonBackgroundDisabled"] = transparent;
@@ -810,7 +810,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // The glyph, not a red fill behind it. A title-bar-style red block would be the only solid
         // shape in a header of flat transparent buttons, and it is a flyout's close rather than an
-        // application's — recolouring the glyph reads as the same warning at the right weight.
+        // application's: recolouring the glyph reads as the same warning at the right weight.
         // Pressed matches Pointer-over, or the colour drops away at the moment of committing to it.
         //
         // Overriding the template brushes on the button's own Resources is how the disabled state
@@ -854,8 +854,8 @@ public sealed partial class WebFlyoutWindow : Window
     /// <remarks>
     /// The window is borderless (no non-client area at all), so there is no system sizing border
     /// to drag: `WM_NCHITTEST` never reaches this window for a point that lands on the XAML island
-    /// or the hosted browser. Resizing is therefore done in XAML — capture the pointer on a strip,
-    /// move the window with `SetWindowPos` as the cursor moves, and persist the result — which
+    /// or the hosted browser. Resizing is therefore done in XAML (capture the pointer on a strip,
+    /// move the window with `SetWindowPos` as the cursor moves, and persist the result), which
     /// also keeps the flyout's chrome-free look intact.
     /// </remarks>
     private void AddResizeGrips(Grid root)
@@ -913,7 +913,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// Hides the resize grips in the states that cannot be resized, and restores them after.
     /// </summary>
     /// <remarks>
-    /// The grips are transparent, so "showing" one means showing its resize cursor — and a resize
+    /// The grips are transparent, so "showing" one means showing its resize cursor, and a resize
     /// cursor is a promise. While maximized or display fullscreen there is no edge to drag (one is the
     /// work area, the other the screen) and <see cref="Grip_PointerPressed"/> refuses the drag, so
     /// leaving them hit-testable offered a resize that could not happen. Collapsing them removes
@@ -1033,7 +1033,7 @@ public sealed partial class WebFlyoutWindow : Window
 
     /// <summary>Persists the dragged size so the flyout reopens at it.</summary>
     /// <remarks>
-    /// Written only on release, and only from a real drag — the placement code clamps the flyout
+    /// Written only on release, and only from a real drag: the placement code clamps the flyout
     /// to the work area on every open, and persisting that would silently shrink the launcher on
     /// the first open on a smaller screen.
     /// <para>With <see cref="Launcher.WebLockSize"/> set (Remember Size off) nothing is written at
@@ -1107,7 +1107,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// <remarks>
     /// Same contract as the item flyout's <c>RunModalAsync</c>: the flyout is pinned open for the
     /// duration (it dismisses on focus loss, and opening a window takes focus away), and it drops
-    /// its always-on-top flag — owner relationship alone does not beat a topmost owner, so the
+    /// its always-on-top flag; owner relationship alone does not beat a topmost owner, so the
     /// settings window would otherwise open *behind* the flyout that spawned it.
     /// </remarks>
     private async Task OpenLauncherSettingsAsync(LauncherSettingsSection? section = null)
@@ -1219,7 +1219,7 @@ public sealed partial class WebFlyoutWindow : Window
     {
         try
         {
-            // A regular window is on top only when its pin says so — a flyout is always-on-top by
+            // A regular window is on top only when its pin says so: a flyout is always-on-top by
             // nature, a window is not. Resolved here rather than at each caller: they are all
             // either dropping it for a modal (false stays false) or restoring the default, and
             // "the default" is exactly what differs between the two window kinds.
@@ -1306,7 +1306,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// <see cref="Launcher.WebPinFlyout"/> is one stored flag with two readings, because the two
-    /// window kinds make "keep this in front of me" mean different things — and in each kind the
+    /// window kinds make "keep this in front of me" mean different things, and in each kind the
     /// other reading is meaningless. A flyout's risk is that it vanishes when you click away, so
     /// pinning stops the dismissal. A regular window never dismisses itself in the first place; its
     /// risk is being buried, so pinning keeps it on top. Storing a second flag would mean carrying
@@ -1340,7 +1340,7 @@ public sealed partial class WebFlyoutWindow : Window
         SetHeaderLabel(_pinButton, PinTooltip(_launcher.WebPinFlyout));
     }
 
-    // U+E922 is Segoe Fluent's ChromeMaximize and U+E923 its ChromeRestore — the pair every
+    // U+E922 is Segoe Fluent's ChromeMaximize and U+E923 its ChromeRestore: the pair every
     // window uses for this, so the button needs no explaining. Written as escapes rather than
     // pasted, for the reason recorded on the back button.
     private static string MaximizeGlyph(bool maximized) => maximized ? "\uE923" : "\uE922";
@@ -1371,11 +1371,11 @@ public sealed partial class WebFlyoutWindow : Window
     /// Fills the work area of the monitor the flyout is on, remembering the rect to come back to.
     /// </summary>
     /// <remarks>
-    /// The <b>work area</b>, not the whole monitor — this is still a tray flyout, and covering the
+    /// The <b>work area</b>, not the whole monitor: this is still a tray flyout, and covering the
     /// taskbar would hide the tray icon it was opened from. Page fullscreen is the other case and
     /// deliberately does take the whole screen (<see cref="ApplyFullScreen"/>).
-    /// <para>Nothing here is persisted. The remembered rect is whatever the flyout was — its
-    /// configured size, or a position it had been dragged to — so restoring puts it back exactly,
+    /// <para>Nothing here is persisted. The remembered rect is whatever the flyout was (its
+    /// configured size, or a position it had been dragged to), so restoring puts it back exactly,
     /// and a dismissal while maximized simply drops the state.</para>
     /// </remarks>
     private void EnterMaximized()
@@ -1413,8 +1413,8 @@ public sealed partial class WebFlyoutWindow : Window
     /// Leaves the maximized state, optionally putting the window back where it came from.
     /// </summary>
     /// <param name="restoreGeometry">
-    /// False only when the caller is about to place the window itself — <see cref="ParkOffScreen"/>
-    /// parks it at the pre-maximize size — so the rect is not written twice.
+    /// False only when the caller is about to place the window itself (<see cref="ParkOffScreen"/>
+    /// parks it at the pre-maximize size), so the rect is not written twice.
     /// </param>
     private void ExitMaximized(bool restoreGeometry)
     {
@@ -1510,7 +1510,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// The same trick <c>FlyoutWindow.WarmUp</c> uses, and for the same reason: WinUI only draws
     /// a window that has actually been visible, so the first open otherwise showed the bar's
     /// buttons measuring and its icons decoding while it was already on screen.
-    /// <para>This does not weaken the resource promise. What is built here is a strip of XAML —
+    /// <para>This does not weaken the resource promise. What is built here is a strip of XAML:
     /// no browser is created until a bookmark is clicked, which is the expensive part and the
     /// whole reason web launchers are excluded from the flyout warm-up.</para>
     /// </remarks>
@@ -1535,19 +1535,19 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// <para><b>This is the deliberate exception to "warm-up skips web launchers".</b> That rule
-    /// exists so nothing boots a renderer for a page the user may never look at — but
+    /// exists so nothing boots a renderer for a page the user may never look at, but
     /// <see cref="WebHiddenPolicies.KeepRunning"/> is the user saying the opposite outright, and
     /// the only reason to say it is notifications. Without this the promise only held for launchers
     /// that happened to have been opened by hand since the last restart, so every reboot silently
-    /// switched notifications off until the user remembered to click each tray icon in turn — the
+    /// switched notifications off until the user remembered to click each tray icon in turn: the
     /// one thing a tray launcher should never ask of anyone.</para>
     /// <para>A preload is exactly what opening and dismissing one by hand does: the window is
-    /// parked off the virtual screen, the page loads normally — visible, so nothing defers work
-    /// that a background tab would — and the hidden policy is applied once it has settled, leaving
+    /// parked off the virtual screen, the page loads normally (visible, so nothing defers work
+    /// that a background tab would), and the hidden policy is applied once it has settled, leaving
     /// it collapsed but connected. Nothing appears on screen and nothing takes focus.</para>
     /// <para>Staggered rather than fired at once: this runs at sign-in, when the machine is at its
     /// busiest, and starting several browsers in the same instant is how a launcher earns a
-    /// reputation for slowing boot. Bar-mode launchers are skipped — until a bookmark is picked
+    /// reputation for slowing boot. Bar-mode launchers are skipped: until a bookmark is picked
     /// there is no page to keep running.</para>
     /// </remarks>
     public static void PreloadKeepRunning(MainWindow owner, IEnumerable<Launcher> launchers)
@@ -1562,7 +1562,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // Held in a static field, not a local. A DispatcherQueueTimer is only kept alive by
         // something referencing it: a local one is collectable the moment this method returns, and
-        // ten seconds is ample for that to happen — which is exactly what went wrong. Preload
+        // ten seconds is ample for that to happen, which is exactly what went wrong. Preload
         // silently never ran, with no log line and nothing to see, because the timer was gone
         // before it could tick. Every other timer in this class is a field for the same reason.
         _preloadQueueTimer?.Stop();
@@ -1628,8 +1628,8 @@ public sealed partial class WebFlyoutWindow : Window
     /// True when this launcher wants preloading and has no browser yet.
     /// </summary>
     /// <remarks>
-    /// A launcher whose page failed to load still counts as loaded — the browser exists, showing
-    /// its error — so a site that is down does not get retried on a loop for the life of the app.
+    /// A launcher whose page failed to load still counts as loaded (the browser exists, showing
+    /// its error), so a site that is down does not get retried on a loop for the life of the app.
     /// Opening it offers Retry, which is where a second attempt belongs.
     /// </remarks>
     private static bool NeedsPreload(Launcher launcher) =>
@@ -1656,7 +1656,7 @@ public sealed partial class WebFlyoutWindow : Window
         _contentPreparation = PrepareContentAsync();
 
         // A page that never finishes loading must not be left rendering for the session. The
-        // navigation is not cancelled — only the "it has settled" decision is forced.
+        // navigation is not cancelled: only the "it has settled" decision is forced.
         _preloadTimer ??= DispatcherQueue.CreateTimer();
         _preloadTimer.Stop();
         _preloadTimer.IsRepeating = false;
@@ -1785,10 +1785,10 @@ public sealed partial class WebFlyoutWindow : Window
     /// <remarks>
     /// <para>All of them, not a list to pick from: WebView2 exposes no way to enumerate saved
     /// passwords, only to clear the category. So this is the honest shape of what the platform
-    /// allows — "forget them all", not "manage them".</para>
+    /// allows: "forget them all", not "manage them".</para>
     /// <para>Every profile, because a password manager replaces the built-in one everywhere, and
     /// leaving the old logins in the profiles that happen to be closed would mean they reappeared
-    /// launcher by launcher. Profiles with no browser running are cleared by starting nothing — the
+    /// launcher by launcher. Profiles with no browser running are cleared by starting nothing: the
     /// data is a folder, and the next browser on it reads what is left.</para>
     /// </remarks>
     public static async Task<bool> ClearSavedPasswordsAsync(Launcher launcher)
@@ -1796,7 +1796,7 @@ public sealed partial class WebFlyoutWindow : Window
         const CoreWebView2BrowsingDataKinds kinds =
             CoreWebView2BrowsingDataKinds.PasswordAutosave | CoreWebView2BrowsingDataKinds.GeneralAutofill;
 
-        // One clear does the whole profile, so the first sibling with a live browser is enough — the
+        // One clear does the whole profile, so the first sibling with a live browser is enough: the
         // others are views onto the same folder, not copies. Same shape as ClearBrowsingDataAsync.
         foreach (string id in ProfileSiblings(launcher))
         {
@@ -1825,7 +1825,7 @@ public sealed partial class WebFlyoutWindow : Window
     }
 
     /// <summary>
-    /// Clears cookies, storage and cache for a web launcher — the way to sign out of a page the
+    /// Clears cookies, storage and cache for a web launcher: the way to sign out of a page the
     /// flyout has stayed signed in to.
     /// </summary>
     /// <remarks>
@@ -1841,13 +1841,13 @@ public sealed partial class WebFlyoutWindow : Window
         {
             if (Instances.TryGetValue(id, out var panel) && panel._webView?.CoreWebView2 is { } core)
             {
-                // One clear does the whole profile — the siblings are views onto it, not copies.
+                // One clear does the whole profile: the siblings are views onto it, not copies.
                 await core.Profile.ClearBrowsingDataAsync();
                 return;
             }
         }
 
-        // Nothing loaded — the profile is just a folder on disk.
+        // Nothing loaded: the profile is just a folder on disk.
         foreach (string id in siblings)
         {
             DisposeLauncher(id);
@@ -1911,7 +1911,7 @@ public sealed partial class WebFlyoutWindow : Window
         Path.Combine(MainWindow.GetPhysicalAppDataDir(), "WebProfiles", "Shared");
 
     /// <summary>
-    /// Every launcher whose cookies live in the same folder as this one's — itself alone unless
+    /// Every launcher whose cookies live in the same folder as this one's: itself alone unless
     /// it is on the shared profile, in which case all of them are.
     /// </summary>
     private static List<string> ProfileSiblings(Launcher launcher)
@@ -1942,8 +1942,8 @@ public sealed partial class WebFlyoutWindow : Window
         bool wasLoaded = panel._webView != null;
         panel.UnloadWebView();
 
-        // Only rebuild it if there is something on screen to rebuild; a dismissed panel — or a
-        // collapsed bookmark bar — deliberately has no browser, and starting one here would
+        // Only rebuild it if there is something on screen to rebuild; a dismissed panel (or a
+        // collapsed bookmark bar) deliberately has no browser, and starting one here would
         // undo the whole resource promise.
         if (wasLoaded && panel._isOpen && !string.IsNullOrEmpty(panel.CurrentTargetUrl()))
         {
@@ -1990,8 +1990,8 @@ public sealed partial class WebFlyoutWindow : Window
         _idleUnloadTimer?.Stop();
 
         // The very first show of this window's life is not animated. WinUI has never drawn it,
-        // so it has no composition surface yet and presents its extended frame — a black
-        // rectangle — for the frames XAML takes to paint. The flyout hides that by pre-rendering
+        // so it has no composition surface yet and presents its extended frame (a black
+        // rectangle) for the frames XAML takes to paint. The flyout hides that by pre-rendering
         // parked off screen at startup; a web launcher deliberately builds nothing until it is
         // asked for, so it takes the plain show instead and slides on every open after this one.
         if (AreAnimationsEnabled && _hasBeenShown && !_isFullScreen)
@@ -2075,7 +2075,7 @@ public sealed partial class WebFlyoutWindow : Window
         }
 
         // Focus loss cannot dismiss the flyout while it is asking something, but closing it
-        // outright still can — and the question goes with it. Refused rather than left pending:
+        // outright still can, and the question goes with it. Refused rather than left pending:
         // nothing is written to the profile, so the page is free to ask again on the next open.
         CancelPendingPermissions();
         StopForegroundWatch();
@@ -2190,8 +2190,8 @@ public sealed partial class WebFlyoutWindow : Window
     /// CPU, network and memory.
     /// </summary>
     /// <remarks>
-    /// Collapsing the control is what makes suspension possible — WebView2 refuses to suspend a
-    /// visible browser — and it also stops rendering on its own, which is what quietens video.
+    /// Collapsing the control is what makes suspension possible (WebView2 refuses to suspend a
+    /// visible browser), and it also stops rendering on its own, which is what quietens video.
     /// Suspension is best-effort (it declines while media is captured or a download is running),
     /// so the idle unload is the guarantee rather than the optimisation: after it fires there is
     /// no browser process left to consume anything.
@@ -2199,7 +2199,7 @@ public sealed partial class WebFlyoutWindow : Window
     private void ApplyHiddenPolicy()
     {
         // Stopped and unsubscribed up front: this window lives for the whole app session, so a
-        // Tick handler left attached on every dismiss would accumulate — and a timer left running
+        // Tick handler left attached on every dismiss would accumulate, and a timer left running
         // after a switch to KeepRunning would unload the page the setting asked to keep.
         if (_idleUnloadTimer != null)
         {
@@ -2381,7 +2381,7 @@ public sealed partial class WebFlyoutWindow : Window
 
     /// <summary>The address the content area should be showing right now.</summary>
     /// <remarks>
-    /// Where the user last steered this launcher, falling back to its address — which is its first
+    /// Where the user last steered this launcher, falling back to its address, which is its first
     /// bookmark. Empty only for a launcher with no bookmarks at all, which is one that has not been
     /// set up yet and is told so rather than navigated anywhere.
     /// </remarks>
@@ -2394,7 +2394,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// <remarks>
     /// A tab the user opened from a link is *their* place in this launcher, so a dismissal and
     /// reopen returns to it rather than yanking them back to the launcher's own page. Everything
-    /// that names a page deliberately — a bookmark click, a settings change, a profile reload —
+    /// that names a page deliberately (a bookmark click, a settings change, a profile reload)
     /// goes through <see cref="ShowHomeContentAsync"/> instead and is unaffected by this.
     /// </remarks>
     private async Task PrepareContentAsync()
@@ -2433,7 +2433,7 @@ public sealed partial class WebFlyoutWindow : Window
         }
 
         // One home tab, whatever the launcher's bookmarks say. A bookmark is a place to send it,
-        // not a browser of its own — extra browsers are made by the user asking for one, with a
+        // not a browser of its own: extra browsers are made by the user asking for one, with a
         // middle-click, a Shift-click or Open in new tab.
         var tab = FindHomeTab(PrimaryTabKey);
 
@@ -2455,7 +2455,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // Resuming a suspended browser puts its last painted frame back on screen instantly, so
         // showing it while a reload is already queued means the user watches the *old* page
-        // appear and then get replaced. Keep it hidden until the new content is ready — hidden
+        // appear and then get replaced. Keep it hidden until the new content is ready: hidden
         // only stops rendering, not loading, so the navigation still runs.
         if (navigating || reloading)
         {
@@ -2488,11 +2488,11 @@ public sealed partial class WebFlyoutWindow : Window
     /// which nothing configured may re-navigate.
     /// </param>
     /// <param name="navigateTo">
-    /// Where this tab is going, or null for one built with nowhere to go — the "+".
+    /// Where this tab is going, or null for one built with nowhere to go: the "+".
     /// </param>
     /// <param name="background">
     /// Build it without bringing it forward, for the gestures that mean "open this but leave me
-    /// where I am" — a middle-click, a Shift/Ctrl-click, <b>Open in new tab</b>. The chip appears
+    /// where I am": a middle-click, a Shift/Ctrl-click, <b>Open in new tab</b>. The chip appears
     /// and the page loads behind whatever is on screen.
     /// </param>
     /// <param name="adopted">
@@ -2533,7 +2533,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // Where it is going, recorded before it goes on screen. A tab reports an empty Source until
         // its first response commits, so a tab that knows its address only once it has arrived is a
-        // blank tab for the length of the load — and a blank tab forces the address bar on. That is
+        // blank tab for the length of the load, and a blank tab forces the address bar on. That is
         // the bar sliding in for every cold open and every link opened in a tab, on launchers that
         // have it switched off. See IsActiveTabBlank, which already made this test for a tab being
         // re-navigated and could not make it for one being built.
@@ -2551,7 +2551,7 @@ public sealed partial class WebFlyoutWindow : Window
         };
         _tabs.Add(tab);
 
-        // Background: the strip has to learn about the chip, but nothing else moves — _webView goes
+        // Background: the strip has to learn about the chip, but nothing else moves; _webView goes
         // on pointing at the tab in front, which is what keeps the header, the address box, zoom and
         // focus describing the page the user is actually looking at.
         if (background)
@@ -2572,7 +2572,7 @@ public sealed partial class WebFlyoutWindow : Window
             Directory.CreateDirectory(userDataFolder);
 
             // A per-launcher profile keeps each panel signed in independently and, more to the
-            // point, keeps it signed in at all — the alternative is re-authenticating to a home
+            // point, keeps it signed in at all: the alternative is re-authenticating to a home
             // dashboard on every app restart. Launchers opted into the shared profile point at one
             // folder instead, and every browser on a folder now shares one environment rather than
             // making its own. See Services/WebViewEnvironments, and the extension service-worker
@@ -2613,7 +2613,7 @@ public sealed partial class WebFlyoutWindow : Window
             }
         }
 
-        // Closed while it was starting — a dismissal that unloaded, or the tab being closed.
+        // Closed while it was starting: a dismissal that unloaded, or the tab being closed.
         if (!_tabs.Contains(tab) || webView.CoreWebView2 == null)
         {
             return null;
@@ -2635,7 +2635,7 @@ public sealed partial class WebFlyoutWindow : Window
             return null;
         }
 
-        // Keys the host owns rather than Chromium — see WebFlyoutWindow.Shortcuts.cs. Same
+        // Keys the host owns rather than Chromium: see WebFlyoutWindow.Shortcuts.cs. Same
         // document-created timing as the two bridges above, for the same reason.
         await InstallShortcutBridgeAsync(webView.CoreWebView2);
         if (!_tabs.Contains(tab))
@@ -2657,7 +2657,7 @@ public sealed partial class WebFlyoutWindow : Window
 
         // CurrentTargetUrl is resolved by the caller, not read again here: in bar mode the address
         // is whichever bookmark was clicked, and reading the launcher's single address at this
-        // point meant the first click on any bookmark loaded the launcher's own URL instead — and
+        // point meant the first click on any bookmark loaded the launcher's own URL instead, and
         // then the page's favicon was adopted onto the bookmark that had been clicked, so it took
         // that page's icon too.
         // NavigateTab, not Navigate: Navigate drives whichever tab is in front, so a background tab
@@ -2687,7 +2687,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// all, so the tab would be a bare rectangle of window background. It is the one line that says
     /// what an empty tab is for, and it sits directly under the address bar that
     /// <see cref="IsActiveTabBlank"/> forces on for exactly this case.</para>
-    /// <para>A tab built to load something never reaches here — it is created knowing its address,
+    /// <para>A tab built to load something never reaches here: it is created knowing its address,
     /// including the one handed to <c>NewWindowRequested.NewWindow</c>, which WebView2 navigates
     /// itself. The <c>NavigatedUrl</c> test below is the belt to that: <c>ActivateTab</c> calls this
     /// for any tab switched back to, and one still loading must not be told it is empty.</para>
@@ -2726,14 +2726,14 @@ public sealed partial class WebFlyoutWindow : Window
         // launcher's CSS zoom instead. Off, the gesture belongs to the shortcut bridge, and the
         // launcher's zoom is the only zoom there is.
         settings.IsZoomControlEnabled = false;
-        // Off when a password manager extension is doing the job — otherwise both offer, and the
+        // Off when a password manager extension is doing the job; otherwise both offer, and the
         // built-in one keeps proposing older saved logins over the manager's. Read per browser, so
         // it applies to a launcher the next time it starts rather than to one already open.
         bool builtIn = UsesBuiltInPasswordManager(_launcher);
         settings.IsPasswordAutosaveEnabled = builtIn;
         settings.IsGeneralAutofillEnabled = builtIn;
 
-        // A link asking for a new window becomes another tab of this launcher — see
+        // A link asking for a new window becomes another tab of this launcher: see
         // HandleNewWindowRequested for why the browser's own NewWindow is used rather than reading
         // the URI and navigating by hand. Launchers set to WebLinksInBrowser hand it to the real
         // browser instead, which is what web launchers shipped with.
@@ -2760,7 +2760,7 @@ public sealed partial class WebFlyoutWindow : Window
         };
 
         // Every handler below that writes shared chrome asks IsActiveCore first: a background tab
-        // navigates on its own — a chat app pushing history, a dashboard refreshing — and without
+        // navigates on its own (a chat app pushing history, a dashboard refreshing), and without
         // the check it would drive the header of a page nobody is looking at.
         core.NavigationStarting += (_, e) =>
         {
@@ -2826,7 +2826,7 @@ public sealed partial class WebFlyoutWindow : Window
         };
 
         // Every WebView2 object handed to a handler is released here, on the UI thread, rather than
-        // left for the finalizer — see ReleaseWebViewObject. The captured crash was one of these
+        // left for the finalizer: see ReleaseWebViewObject. The captured crash was one of these
         // being collected on the .NET Finalizer thread.
         core.NavigationCompleted += (_, e) =>
         {
@@ -2850,7 +2850,7 @@ public sealed partial class WebFlyoutWindow : Window
                     // Per tab, not per active tab: this is the moment a tab's address is finally real,
                     // and it is the only one that catches a page the user browsed to rather than one
                     // opened by a gesture. RefreshTabBar alone recorded only opens, closes and
-                    // switches — so a launcher opened once and browsed within stored the address it
+                    // switches, so a launcher opened once and browsed within stored the address it
                     // started at, or nothing. The save compares before writing, so this is cheap.
                     SaveSession();
 
@@ -2884,7 +2884,7 @@ public sealed partial class WebFlyoutWindow : Window
                 // showing a spinner over a hidden page with no way out but Reload.
                 RevealWebViewIfPending();
 
-                // A preload that could not load — no network yet at sign-in, typically — still has to
+                // A preload that could not load (no network yet at sign-in, typically) still has to
                 // stop rendering. The error is left on screen for whenever it is opened.
                 CompletePreload();
 
@@ -2920,7 +2920,7 @@ public sealed partial class WebFlyoutWindow : Window
         core.PermissionRequested += OnPermissionRequested;
 
         // NotificationReceived is deliberately NOT handled. Being handed its event args means being
-        // handed WebView2 objects that cannot be released safely from managed code — see
+        // handed WebView2 objects that cannot be released safely from managed code: see
         // NotificationBridgeScript. The page reports its notifications over the bridge instead.
 
         ApplyPendingPermissionReset(core);
@@ -2934,7 +2934,7 @@ public sealed partial class WebFlyoutWindow : Window
         Path.Combine(MainWindow.GetPhysicalAppDataDir(), $"web-favicon-{launcherId}.png");
 
     /// <summary>
-    /// True when the launcher's icon is ours to replace — either never chosen, or the page icon
+    /// True when the launcher's icon is ours to replace: either never chosen, or the page icon
     /// we adopted on a previous visit.
     /// </summary>
     /// <remarks>
@@ -2998,7 +2998,7 @@ public sealed partial class WebFlyoutWindow : Window
             File.Move(temp, path, overwrite: true);
 
             // Assigning the same path still raises PropertyChanged, which is what refreshes the
-            // bar button — the file changed even though the string did not.
+            // bar button: the file changed even though the string did not.
             bookmark.IconPath = "";
             bookmark.IconPath = path;
             SettingsManager.SaveSettings();
@@ -3021,14 +3021,14 @@ public sealed partial class WebFlyoutWindow : Window
         await UpdateTabIconAsync(core, tab);
 
         // A link tab is showing whatever site the page sent the user to. It must never rewrite the
-        // launcher's tray icon or a bookmark's — both stand for an address the *user* chose, and an
+        // launcher's tray icon or a bookmark's: both stand for an address the *user* chose, and an
         // icon quietly replaced by a page they merely passed through reads as data corruption.
         if (tab.HomeKey == null)
         {
             return;
         }
 
-        // Whichever bookmark this page *is* — matched on its own address rather than remembered,
+        // Whichever bookmark this page *is*: matched on its own address rather than remembered,
         // since the bar no longer tracks what is showing, and matching also declines to write an
         // icon onto a bookmark the user has navigated away from.
         string source = NormalizeUrl(core.Source);
@@ -3037,7 +3037,7 @@ public sealed partial class WebFlyoutWindow : Window
             await AdoptBookmarkIconAsync(core, bookmark);
         }
 
-        // The tray icon stands for the launcher, and the launcher is its address — its first
+        // The tray icon stands for the launcher, and the launcher is its address: its first
         // bookmark. Any page further along the bar is one of several this launcher holds, and
         // letting each one rewrite the tray icon as it was visited would leave the icon meaning
         // "the last thing I looked at" rather than "this launcher".
@@ -3059,7 +3059,7 @@ public sealed partial class WebFlyoutWindow : Window
                 return;
             }
 
-            // A WinRT stream, not a .NET one — read it through DataReader rather than reaching
+            // A WinRT stream, not a .NET one: read it through DataReader rather than reaching
             // for the interop extension methods.
             uint size = (uint)stream.Size;
             var buffer = new byte[size];
@@ -3111,16 +3111,16 @@ public sealed partial class WebFlyoutWindow : Window
     /// Takes the high-resolution icon the page reported and adopts it as the launcher's.
     /// </summary>
     /// <remarks>
-    /// <para><c>CoreWebView2.GetFaviconAsync</c> returns what the page declared for a browser tab —
-    /// commonly 32 or 64px — and a tray icon, and worse a taskbar pin, are rendered far larger than
+    /// <para><c>CoreWebView2.GetFaviconAsync</c> returns what the page declared for a browser tab
+    /// (commonly 32 or 64px), and a tray icon, and worse a taskbar pin, are rendered far larger than
     /// that. Upscaling is why a freshly created web launcher looked soft enough that choosing a
     /// replacement icon by hand was the obvious thing to do.</para>
     /// <para>A site that can be installed almost always declares something much better in its web
     /// app manifest or as an <c>apple-touch-icon</c>. Those are found and fetched **in the page**,
     /// for the same reason the notification avatar is: they sit behind the same login, so a
     /// host-side fetch gets a redirect where the page gets the image.</para>
-    /// <para>Only ever replaces an icon that is still ours to replace (<see cref="MayAdoptPageIcon"/>)
-    /// — a user who has chosen an icon has made a decision, and a better favicon is not a reason to
+    /// <para>Only ever replaces an icon that is still ours to replace (<see cref="MayAdoptPageIcon"/>):
+    /// a user who has chosen an icon has made a decision, and a better favicon is not a reason to
     /// undo it. In bar mode nothing is adopted at all: the tray icon stands for the launcher, which
     /// is several sites rather than one. Nor from a link tab, for the reason
     /// <see cref="AdoptPageIconAsync"/> gives: the launcher's icon must name an address the user
@@ -3439,7 +3439,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// island: the window stayed put for the whole drag and jumped to the final position on
     /// release. The resize grips already move this window by hand for the same reason, so this
     /// follows them.</para>
-    /// <para>Any flyout can be moved, pinned or not. Restricting it to pinned ones was wrong —
+    /// <para>Any flyout can be moved, pinned or not. Restricting it to pinned ones was wrong:
     /// a moved flyout simply reopens where it was put, which is what moving something is
     /// expected to mean.</para>
     /// <para>Clicks on the header's buttons never reach here: they mark the event handled.</para>
@@ -3797,7 +3797,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// <remarks>
     /// Driven by <c>HistoryChanged</c> rather than <c>NavigationCompleted</c>: a dashboard is
     /// usually a single-page app, so most of its navigation is history pushed by script with no
-    /// document load to hang this off. That event covers Forward too — going back is exactly
+    /// document load to hang this off. That event covers Forward too: going back is exactly
     /// what makes Forward available, and it raises no navigation of its own to listen for.
     /// </remarks>
     private void UpdateNavigationButtons()
@@ -3808,7 +3808,7 @@ public sealed partial class WebFlyoutWindow : Window
         SyncAddressBox();
 
         // Not left to the box's own TextChanged: a switch back to a tab already showing this
-        // address writes the same string, which raises nothing at all — and the star would then
+        // address writes the same string, which raises nothing at all, and the star would then
         // still be answering for the page before it.
         UpdateBookmarkStar();
         _ = RefreshFullscreenAvailabilityAsync();
@@ -3932,7 +3932,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// <c>PrepareContentAsync</c> looks like the helpful thing to do and is not: that path
     /// navigates to <c>CurrentTargetUrl()</c>, so an address typed with no live browser would
     /// silently load the launcher's configured page instead of the one asked for. It is also the
-    /// rule the three existing navigation paths follow — the address bar is a fourth caller of
+    /// rule the three existing navigation paths follow: the address bar is a fourth caller of
     /// <c>Navigate</c>, not a fourth answer to "which URL".
     /// </remarks>
     private void GoToTypedAddress()
@@ -3969,13 +3969,13 @@ public sealed partial class WebFlyoutWindow : Window
     }
 
     /// <summary>
-    /// Takes the keyboard away from the address box — to the page where there is one.
+    /// Takes the keyboard away from the address box, to the page where there is one.
     /// </summary>
     /// <remarks>
     /// The fallback is not decoration. Escape is consumed while the box has focus, so a failure
     /// to move focus off it would swallow every subsequent Escape too and leave the flyout with
     /// no way to be dismissed by keyboard at all. The pin button is the target because it is
-    /// always present and always enabled whenever the header — and so the address bar — is
+    /// always present and always enabled whenever the header (and so the address bar) is
     /// showing; Back and Forward can both be disabled, and the reveal button is hidden outright
     /// once the bar is permanent.
     /// </remarks>
@@ -4088,7 +4088,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// WebView2's real zoom lives on <c>CoreWebView2Controller.ZoomFactor</c>, and WinUI's
-    /// WebView2 control — unlike the WPF and WinForms ones — never surfaces its controller.
+    /// WebView2 control (unlike the WPF and WinForms ones) never surfaces its controller.
     /// CSS zoom is the equivalent that is reachable from here: it reflows the page the same way
     /// browser zoom does, but it lives in the document, so it has to be re-applied on every
     /// navigation rather than set once on the control.
@@ -4138,8 +4138,8 @@ public sealed partial class WebFlyoutWindow : Window
             ApplyTaskbarButton(true);
         }
 
-        // CurrentTargetUrl, not WebUrl. This runs whenever the launcher changes — including
-        // after a bookmark's favicon fetch completes — so reading the launcher's single address
+        // CurrentTargetUrl, not WebUrl. This runs whenever the launcher changes (including
+        // after a bookmark's favicon fetch completes), so reading the launcher's single address
         // here yanked an open bookmark over to it, and the arriving page's icon was then adopted
         // onto whichever bookmark was showing. An empty target means the bar is collapsed with
         // nothing open, which is not an instruction to navigate anywhere.
@@ -4168,7 +4168,7 @@ public sealed partial class WebFlyoutWindow : Window
         }
 
         // Not while the window has deliberately been grown past its configured size. This runs
-        // whenever anything touches the launcher — including a favicon fetch completing — so
+        // whenever anything touches the launcher (including a favicon fetch completing), so
         // without the guard a maximized flyout snapped back to its normal size with no user
         // action at all, exactly as the navigation above once did.
         if (_isOpen && !_isMaximized && !_isFullScreen)
@@ -4303,13 +4303,13 @@ public sealed partial class WebFlyoutWindow : Window
     {
         if (args.WindowActivationState != WindowActivationState.Deactivated)
         {
-            // Activation came back — whatever was being watched for is resolved.
+            // Activation came back: whatever was being watched for is resolved.
             StopForegroundWatch();
 
             // The launcher is in front, so whatever its toasts were announcing has been attended
             // to. Left behind they crowd the Action Center queue, which Windows keeps per *app*
-            // rather than per launcher — twenty entries, evicted oldest-first, split between every
-            // launcher — so one chatty launcher's stale entries push every other launcher's out.
+            // rather than per launcher (twenty entries, evicted oldest-first, split between every
+            // launcher), so one chatty launcher's stale entries push every other launcher's out.
             //
             // Gated on _isOpen, because a window parked off the virtual screen is not something
             // the user has looked at: warm-up and preload both leave one activated in the Win32
@@ -4330,7 +4330,7 @@ public sealed partial class WebFlyoutWindow : Window
             return;
         }
 
-        // A drag that leaves the window, and any owned window, both pin the flyout open — the
+        // A drag that leaves the window, and any owned window, both pin the flyout open: the
         // same rule the item flyout applies to edit mode and its editors.
         // An open question pins the flyout too: a prompt that disappears when the user clicks
         // elsewhere is a request the page never gets an answer to.
@@ -4346,7 +4346,7 @@ public sealed partial class WebFlyoutWindow : Window
         {
             // Re-checked, not just checked above. The decision to dismiss is made here, one
             // dispatcher turn after the event that prompted it, and the state can have moved on
-            // in between — a pin toggled, a modal opened, a resize begun. Evaluating a condition
+            // in between: a pin toggled, a modal opened, a resize begun. Evaluating a condition
             // at one moment and acting on it at another is exactly how a pinned flyout ends up
             // dismissed anyway.
             if (!_isOpen || _isShowing || _isHiding)
@@ -4361,7 +4361,7 @@ public sealed partial class WebFlyoutWindow : Window
 
             if (IsForegroundStillOurs())
             {
-                // Focus is somewhere that belongs to this flyout but is not the flyout itself —
+                // Focus is somewhere that belongs to this flyout but is not the flyout itself:
                 // a file picker, a passkey prompt. Nothing will deactivate this window a second
                 // time when that closes, so watch for it rather than waiting for an event that
                 // is not coming.
@@ -4375,7 +4375,7 @@ public sealed partial class WebFlyoutWindow : Window
 
     /// <summary>
     /// True when the foreground window is this flyout, something inside it, or something it
-    /// raised — so the user has not actually gone anywhere.
+    /// raised, so the user has not actually gone anywhere.
     /// </summary>
     /// <remarks>
     /// Three separate relationships, because a hosted browser produces all three:
@@ -4383,11 +4383,11 @@ public sealed partial class WebFlyoutWindow : Window
     /// <item>the browser's own HWNDs are <b>children</b> of this window, so clicking into the page
     /// deactivates it without the user leaving;</item>
     /// <item>a file picker, the Windows Security passkey prompt or a print dialog is a top-level
-    /// window <b>owned by</b> this one — not a child, which is why <c>IsChild</c> alone let an
+    /// window <b>owned by</b> this one, not a child, which is why <c>IsChild</c> alone let an
     /// upload from Discord or WhatsApp dismiss the flyout the moment the picker appeared;</item>
     /// <item>some of what the browser shows is owned by <b>its own</b> windows instead, so the
     /// owner chain never reaches here. Those are matched by process against WebView2's browser
-    /// process, which is exact — no guessing from window classes or titles.</item>
+    /// process, which is exact: no guessing from window classes or titles.</item>
     /// </list>
     /// </remarks>
     private bool IsForegroundStillOurs()
@@ -4445,7 +4445,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// </summary>
     /// <remarks>
     /// A window only deactivates once. Declining to dismiss because a file picker had focus would
-    /// otherwise pin the flyout open for good — the user closes the picker, clicks another app,
+    /// otherwise pin the flyout open for good: the user closes the picker, clicks another app,
     /// and no second <c>Deactivated</c> ever arrives to reconsider. Polling is the honest way to
     /// track a foreground window belonging to another process; it runs only while a dialog is
     /// actually up, and stops the moment the answer is known.
@@ -4530,7 +4530,7 @@ public sealed partial class WebFlyoutWindow : Window
 
     /// <summary>
     /// Anchors the flyout to the click, the same way the flyout does: above a bottom taskbar,
-    /// below a top one, otherwise above the cursor — then clamped into the work area.
+    /// below a top one, otherwise above the cursor, then clamped into the work area.
     /// </summary>
     /// <param name="anchorOverride">
     /// Answers "where would <em>this</em> anchor put it?" without the launcher having to be set to
@@ -4538,7 +4538,7 @@ public sealed partial class WebFlyoutWindow : Window
     /// opens, so it needs the arithmetic for an anchor the launcher does not hold.
     /// </param>
     /// <param name="sizeOverride">
-    /// The size to place, in pixels, when it is not the launcher's configured one — a move keeps
+    /// The size to place, in pixels, when it is not the launcher's configured one: a move keeps
     /// the size the window already is, since resizing a window that was asked to move is a surprise.
     /// </param>
     private FlyoutPlacement CalculatePlacement(int screenX, int screenY,
@@ -4609,7 +4609,7 @@ public sealed partial class WebFlyoutWindow : Window
             top = workArea.Top;
         }
 
-        // Anchored to its last position, and there is one — clamped into the work area so a screen
+        // Anchored to its last position, and there is one: clamped into the work area so a screen
         // that has since gone away cannot strand it. Nothing dragged yet falls through to the tray
         // placement below, which is what the first open of such a launcher gets.
         int anchor = anchorOverride ?? WebAnchors.Normalize(_launcher.WebAnchor);
@@ -4625,7 +4625,7 @@ public sealed partial class WebFlyoutWindow : Window
             return new FlyoutPlacement(savedLeft, savedTop, savedTop, width, height, SlideEdge.Bottom, WebAnchors.TopLeft);
         }
 
-        // A fixed anchor replaces the tray-relative placement — on the monitor whose tray icon
+        // A fixed anchor replaces the tray-relative placement: on the monitor whose tray icon
         // was clicked, so a corner still means a corner of the screen the user is working on.
         //
         // LastPosition is excluded alongside Tray: it is not a corner, and reaching here means it had

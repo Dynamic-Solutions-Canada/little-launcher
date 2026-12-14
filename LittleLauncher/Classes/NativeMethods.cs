@@ -111,7 +111,7 @@ public static partial class NativeMethods
     /// </summary>
     internal const int WS_EX_TOPMOST = 0x00000008;
 
-    /// <summary>Window does not take foreground focus when clicked — used by floating toolbars.</summary>
+    /// <summary>Window does not take foreground focus when clicked: used by floating toolbars.</summary>
     internal const int WS_EX_NOACTIVATE = 0x08000000;
 
     /// <summary>
@@ -312,7 +312,7 @@ public static partial class NativeMethods
     [DllImport("user32.dll")]
     internal static extern IntPtr MonitorFromPoint(POINT pt, int dwFlags);
 
-    /// <summary>The monitor a window is on — used to size it to that screen, not the primary.</summary>
+    /// <summary>The monitor a window is on: used to size it to that screen, not the primary.</summary>
     [LibraryImport("user32.dll")]
     internal static partial IntPtr MonitorFromWindow(IntPtr hwnd, int dwFlags);
 
@@ -387,12 +387,12 @@ public static partial class NativeMethods
     internal static partial bool IsChild(IntPtr hWndParent, IntPtr hWnd);
 
     /// <summary>
-    /// Walks a window relationship — <see cref="GW_OWNER"/> is the one used here.
+    /// Walks a window relationship: <see cref="GW_OWNER"/> is the one used here.
     /// </summary>
     /// <remarks>
     /// **An owned window is not a child**, which is exactly the gap <see cref="IsChild"/> leaves.
     /// A file picker, the Windows Security passkey prompt and a print dialog are all top-level
-    /// windows *owned by* the window that raised them — and they belong to whichever process
+    /// windows *owned by* the window that raised them, and they belong to whichever process
     /// raised them, which for anything a hosted browser opens is not ours either. Panels that
     /// dismiss on focus loss have to walk this chain, or opening a file picker from a page
     /// dismisses the panel the picker belongs to.
@@ -505,7 +505,7 @@ public static partial class NativeMethods
     internal const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     internal const int DWMWCP_ROUND = 2;
 
-    /// <summary>Square corners — a window filling the screen must not round away its own pixels.</summary>
+    /// <summary>Square corners: a window filling the screen must not round away its own pixels.</summary>
     internal const int DWMWCP_DONOTROUND = 1;
 
     /// <summary>Windows 11 window border colour, as a COLORREF (0x00BBGGRR).</summary>
@@ -544,7 +544,7 @@ public static partial class NativeMethods
 
     #endregion
 
-    #region IPropertyStore (COM) — per-window AppUserModelID
+    #region IPropertyStore (COM): per-window AppUserModelID
 
     [DllImport("shell32.dll", PreserveSig = true)]
     internal static extern int SHGetPropertyStoreForWindow(
@@ -602,7 +602,7 @@ public static partial class NativeMethods
     /// </summary>
     /// <remarks>
     /// WinUI 3 initialises its UI thread with <c>CoInitializeEx</c> only. OLE drag and drop needs
-    /// the extra initialisation <c>OleInitialize</c> performs — without it a hosted WebView2
+    /// the extra initialisation <c>OleInitialize</c> performs; without it a hosted WebView2
     /// silently supports no dragging at all: not HTML5 drags inside the page, and not files
     /// dragged in from outside. The call is safe to repeat; on an already-initialised STA thread
     /// it returns <c>S_FALSE</c>.
@@ -743,7 +743,7 @@ public static partial class NativeMethods
 
     #endregion
 
-    #region Window messages — regular-window mode
+    #region Window messages: regular-window mode
 
     /// <summary>Restores a minimized window to its previous size and position.</summary>
     internal const int SW_RESTORE = 9;
@@ -766,7 +766,7 @@ public static partial class NativeMethods
     /// <remarks>
     /// <b>Not sufficient on its own, and not redundant either.</b> Measured on Windows 11:
     /// <c>AddTab</c> returns <c>S_OK</c> and does nothing at all for a <c>WS_EX_TOOLWINDOW</c>
-    /// window, even with a matching AUMID stamped — the style is what decides eligibility. But for
+    /// window, even with a matching AUMID stamped; the style is what decides eligibility. But for
     /// a window that has just *become* eligible, this is what makes the shell notice without the
     /// hide/show cycle the documentation reaches for, which this app cannot do (<c>SW_HIDE</c>
     /// makes WinUI drop the composition surfaces the off-screen park exists to protect). Dropping
@@ -823,7 +823,7 @@ public static partial class NativeMethods
 
     #endregion
 
-    #region Jump lists (COM) — the task list on a pinned taskbar button
+    #region Jump lists (COM): the task list on a pinned taskbar button
 
     /// <summary>PKEY_Title = { {F29F85E0-4FF9-1068-AB91-08002B27B3D9}, 2 }</summary>
     /// <remarks>
@@ -847,7 +847,7 @@ public static partial class NativeMethods
 
     /// <summary>
     /// The collection a jump list is assembled into. Its first two slots are
-    /// <see cref="IObjectArray"/>'s, because it derives from it — C# interfaces cannot express
+    /// <see cref="IObjectArray"/>'s, because it derives from it: C# interfaces cannot express
     /// COM inheritance, so the base methods are repeated to keep the vtable order right.
     /// </summary>
     [ComImport]
@@ -864,7 +864,7 @@ public static partial class NativeMethods
     }
 
     /// <summary>
-    /// Publishes the custom part of an AppUserModelID's jump list — the menu Windows shows when
+    /// Publishes the custom part of an AppUserModelID's jump list: the menu Windows shows when
     /// its taskbar button is right-clicked.
     /// </summary>
     /// <remarks>
@@ -872,7 +872,7 @@ public static partial class NativeMethods
     /// launcher possible: <c>SetAppID</c> names whichever identity is being published for, and
     /// <see cref="Models.Launcher.PinAumid"/> already records one per pinned launcher.</para>
     /// <para>The sequence is fixed and unforgiving. <c>BeginList</c>, then the content, then
-    /// <c>CommitList</c> — and nothing at all appears until the commit. <c>BeginList</c> also
+    /// <c>CommitList</c>, and nothing at all appears until the commit. <c>BeginList</c> also
     /// hands back the destinations the user has removed by hand, which must be read (and released)
     /// even though user tasks cannot be removed and so can never be among them.</para>
     /// </remarks>

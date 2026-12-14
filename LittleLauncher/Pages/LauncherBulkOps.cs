@@ -19,7 +19,7 @@ using Launcher = LittleLauncher.Models.Launcher;
 namespace LittleLauncher.Pages;
 
 /// <summary>
-/// Bulk operations on a launcher's items — JSON export/import and browser bookmark import.
+/// Bulk operations on a launcher's items: JSON export/import and browser bookmark import.
 /// </summary>
 /// <remarks>
 /// These are launcher-level operations rather than per-item editing, so they live on the
@@ -375,7 +375,7 @@ internal static class LauncherBulkOps
     /// folder name offers up that whole folder's worth in one go.</para>
     /// <para><b>Selection lives in <c>chosen</c>, not in the TreeView.</b> Filtering destroys and
     /// re-creates nodes, so a selection held only by the control would be silently dropped every
-    /// time the search text changed — tick three bookmarks, search for something else, and those
+    /// time the search text changed: tick three bookmarks, search for something else, and those
     /// three would never be imported. The tree is authoritative only for the rows it is currently
     /// showing; everything outside the filter keeps the state it had.</para>
     /// </remarks>
@@ -592,7 +592,7 @@ internal static class LauncherBulkOps
         searchBox.TextChanged += (_, _) => Rebuild();
 
         // Both act on what is currently shown, so "Select All" under a search means "select all
-        // matches" — which is the reason to search before selecting in the first place.
+        // matches", which is the reason to search before selecting in the first place.
         var selectAllButton = new HyperlinkButton { Content = UiText.Get("launchers.bookmarks.selectAll"), Padding = new Thickness(0) };
         var deselectAllButton = new HyperlinkButton { Content = UiText.Get("launchers.bookmarks.deselectAll"), Padding = new Thickness(0) };
 

@@ -11,12 +11,12 @@ namespace LittleLauncher.Services;
 /// <para><b>Prefer the service's own message over our guess.</b> This exists because the first
 /// version did the opposite: it mapped status codes to hand-written text, so a Google 403 saying
 /// <i>"Google Drive API has not been used in project N before or it is disabled. Enable it by
-/// visiting &lt;url&gt;"</i> — a complete, actionable diagnosis with the fix URL in it — was
+/// visiting &lt;url&gt;"</i> (a complete, actionable diagnosis with the fix URL in it) was
 /// replaced with "the account may be out of space or rate-limited", which was simply wrong and
 /// sent the reader looking in the wrong place entirely.</para>
 /// <para>Both Microsoft Graph and Google's APIs return <c>{ "error": { "message": ... } }</c>, so
 /// one extractor serves both. Status-code text is kept only for the few cases where the app really
-/// does know better than the service — chiefly 401, where "sign in again" is more useful than
+/// does know better than the service: chiefly 401, where "sign in again" is more useful than
 /// "Invalid Credentials".</para>
 /// </remarks>
 internal static class CloudErrors
@@ -121,7 +121,7 @@ internal static class CloudErrors
         }
         catch (JsonException)
         {
-            // An HTML error page or a proxy's response — nothing to extract, use the fallback.
+            // An HTML error page or a proxy's response: nothing to extract, use the fallback.
         }
 
         return null;

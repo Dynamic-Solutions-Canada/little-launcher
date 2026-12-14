@@ -9,12 +9,12 @@ namespace LittleLauncher.Windows;
 /// </summary>
 /// <remarks>
 /// <para>A hosted WebView2 is Chromium without a browser around it: no new-tab page, no settings
-/// page, no extensions page. Navigating to one of those addresses does not fail cleanly — it
+/// page, no extensions page. Navigating to one of those addresses does not fail cleanly; it
 /// reaches a scheme with nothing behind it and lands on an error, which is what a
 /// <c>search://local-ntp/local-ntp.html</c> 404 is.</para>
 /// <para>That surfaces through perfectly ordinary use: Bitwarden's biometric-unlock setup opens the
 /// browser's extensions page to finish, and a page or extension that calls <c>window.open()</c> with
-/// no address gets the new-tab page by definition. Neither is doing anything unusual — they are
+/// no address gets the new-tab page by definition. Neither is doing anything unusual: they are
 /// assuming the browser they can see in the user agent.</para>
 /// <para>So these are answered with the nearest honest equivalent rather than left to 404: a
 /// new-tab page becomes this launcher's own empty tab, and a page the flyout genuinely cannot
@@ -44,7 +44,7 @@ public sealed partial class WebFlyoutWindow
 
         e.Cancel = true;
 
-        // A new tab page is a request for an empty tab, which this launcher does have — so the tab
+        // A new tab page is a request for an empty tab, which this launcher does have, so the tab
         // that asked simply becomes one, address bar and all. Blanking it rather than opening
         // another keeps window.open() with no address behaving as it does in a browser.
         if (IsNewTabPage(uri))
@@ -53,7 +53,7 @@ public sealed partial class WebFlyoutWindow
 
             // Going nowhere after all, which is precisely what an empty tab is. Cleared, or the
             // address the tab was built with (or was last sent to) would go on standing in for a
-            // destination — and "has a destination" is the test that decides whether this tab gets
+            // destination, and "has a destination" is the test that decides whether this tab gets
             // the address bar and the notice that say what an empty tab is for.
             tab.NavigatedUrl = "";
             tab.RestoredForUrl = null;
@@ -66,7 +66,7 @@ public sealed partial class WebFlyoutWindow
         }
 
         // Everything else is a page only a real browser has. Saying which, and offering the browser
-        // that does have it, beats a 404 the user cannot act on — this is how Bitwarden's biometric
+        // that does have it, beats a 404 the user cannot act on: this is how Bitwarden's biometric
         // setup ends up somewhere it cannot finish.
         Logger.Info("Declined navigation to the browser page {Uri} in launcher {Name}", uri, _launcher.Name);
 
@@ -89,8 +89,8 @@ public sealed partial class WebFlyoutWindow
     /// True for an address that is not a place: nothing at all, the blank page, or a new tab page.
     /// </summary>
     /// <remarks>
-    /// What separates a tab that is loading from one that is empty, wherever the address came from
-    /// — the one it was built with, the one it was last sent to, or its live <c>Source</c>. The
+    /// What separates a tab that is loading from one that is empty, wherever the address came from:
+    /// the one it was built with, the one it was last sent to, or its live <c>Source</c>. The
     /// new-tab test is gated on <see cref="IsBrowserPage"/> exactly as the interception above is,
     /// because on its own it matches any address with "newtab" anywhere in it, and a site is
     /// perfectly entitled to have a page called that.

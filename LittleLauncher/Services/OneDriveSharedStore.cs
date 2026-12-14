@@ -236,7 +236,7 @@ public static class OneDriveSharedStore
     /// </summary>
     /// <remarks>
     /// Graph's <c>/shares/{encoded}</c> endpoint takes the link in its own base64url form with a
-    /// <c>u!</c> prefix — a plain URL, or standard base64, is rejected.
+    /// <c>u!</c> prefix: a plain URL, or standard base64, is rejected.
     /// </remarks>
     private static async Task<bool> EnsureResolvedAsync(Launcher launcher)
     {

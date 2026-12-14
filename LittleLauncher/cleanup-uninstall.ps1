@@ -6,7 +6,7 @@
 # hold their sign-ins, and the saved window positions), the startup registry entry, Start Menu
 # shortcuts and pinned taskbar shortcuts. This removes those.
 #
-# Quit Little Launcher before running it — a running app rewrites %AppData%\LittleLauncher
+# Quit Little Launcher before running it: a running app rewrites %AppData%\LittleLauncher
 # as soon as it is deleted. The Microsoft Store build does not need this: uninstalling the
 # package takes its data with it.
 

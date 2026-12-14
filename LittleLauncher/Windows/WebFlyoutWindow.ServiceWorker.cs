@@ -15,7 +15,7 @@ namespace LittleLauncher.Windows;
 /// </summary>
 /// <remarks>
 /// <para><b>Why this exists.</b> `WebFlyoutWindow.Permissions.cs` bridges notifications raised by
-/// the *page*, and that is as far as a document-created script can reach — a
+/// the *page*, and that is as far as a document-created script can reach: a
 /// <c>showNotification</c> called from worker scope has no host-visible path at all, and neither
 /// does the <c>notificationclick</c> that a toast button is supposed to raise. Both live in the
 /// worker, so the shim has to live there too.</para>
@@ -25,15 +25,15 @@ namespace LittleLauncher.Windows;
 /// <para><b>Inlined, and never imported.</b> The wrap used to end in <c>importScripts</c> of the
 /// original, which cannot work when it is served at that same URL: a worker's <c>importScripts</c>
 /// resolves against the registration's script resource map, and the main script is already in that
-/// map under its own URL as the wrap — so the wrap imported itself until the stack gave out, with
+/// map under its own URL as the wrap, so the wrap imported itself until the stack gave out, with
 /// no request made and nothing for the host to intercept or fix. It only ever appeared to work
 /// through adoption, which registers a *marked* URL and so imported a different one. See
 /// <see cref="TryFetchOriginalScriptAsync"/>.</para>
 /// <para><b>What the shim does.</b> Two directions:</para>
 /// <list type="bullet">
 /// <item><description><b>Out:</b> <c>showNotification</c> in the worker still makes the real
-/// notification — WebView2 never displays it, but it is what <c>getNotifications()</c> returns and
-/// what a click event must carry — and then asks a window client to raise the page-level
+/// notification (WebView2 never displays it, but it is what <c>getNotifications()</c> returns and
+/// what a click event must carry), and then asks a window client to raise the page-level
 /// notification the host does see.</description></item>
 /// <item><description><b>In:</b> a toast button posts back through the page to the worker, which
 /// dispatches a genuine <c>notificationclick</c> carrying <c>action</c>, <c>reply</c> and the app's
@@ -51,7 +51,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// Keyed by browser, not by URL alone. A resource filter belongs to one <c>CoreWebView2</c>, so
-    /// with tabs on, two tabs on the same site share a worker script URL — and a flat set would see
+    /// with tabs on, two tabs on the same site share a worker script URL, and a flat set would see
     /// the second as already known and never give that tab its filter, leaving one tab bridged and
     /// the other silently not.
     /// </remarks>
@@ -73,7 +73,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// The two arrive separately because <see cref="CoreWebView2Notification"/> has no actions on it
-    /// — it only ever carries non-persistent notifications, which the spec forbids actions on — so
+    /// (it only ever carries non-persistent notifications, which the spec forbids actions on), so
     /// the shim sends them alongside. The tag is the join: the shim gives every notification one,
     /// inventing a unique one where the app supplied none, precisely so this lookup always works.
     /// </remarks>
@@ -89,7 +89,7 @@ public sealed partial class WebFlyoutWindow
     /// <para>An update check re-fetches a worker's top-level script and installs a new worker only
     /// if its <b>bytes differ</b>. That is ordinarily the point: it is what stops a launcher
     /// reinstalling a site's worker on every load. It becomes a trap when what is stored is
-    /// <i>broken</i> — the v1 wrap imported itself and recursed to a stack overflow on every
+    /// <i>broken</i>: the v1 wrap imported itself and recursed to a stack overflow on every
     /// startup, and a corrected wrap that was textually identical to it would have changed nothing
     /// at all.</para>
     /// <para>Changing this constant changes the bytes, so the next update check installs the current
@@ -104,7 +104,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// With tabs on, the notification that produced a toast is very often <b>not</b> the tab on
-    /// screen — that is the point of keeping the others loaded. Posting the action to the active
+    /// screen: that is the point of keeping the others loaded. Posting the action to the active
     /// browser would hand a reply for one conversation to whichever page happened to be in front.
     /// Bounded, because a toast the user ignores reports nothing back.
     /// </remarks>
@@ -1133,7 +1133,7 @@ public sealed partial class WebFlyoutWindow
             return;
         }
 
-        // Anything but the browser fetching the worker's top-level script is left alone — above all
+        // Anything but the browser fetching the worker's top-level script is left alone: above all
         // the wrap's own importScripts, come back for the real thing. Letting that through untouched
         // is the whole point: it is the browser's own fetch, with the profile's cookies on it.
         string marker = ReadHeader(e.Request, "Service-Worker");
@@ -1155,7 +1155,7 @@ public sealed partial class WebFlyoutWindow
             return;
         }
 
-        // Building the response body is asynchronous, so the request has to be held open — a
+        // Building the response body is asynchronous, so the request has to be held open: a
         // handler that returns without either a response or a deferral has declined to interfere.
         var deferral = e.GetDeferral();
         _ = RespondWithWrappedScriptAsync(core, e, uri, deferral);
@@ -1189,14 +1189,14 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// <para><b>Why the DevTools protocol and not the resource handler.</b> The page's own fetch of
     /// a worker script has to carry <c>Service-Worker: script</c> or a site like Messenger answers it
-    /// with the app's HTML instead. A page cannot set that header — it is a forbidden header name,
-    /// so <c>fetch()</c> drops it — and putting it on through
+    /// with the app's HTML instead. A page cannot set that header (it is a forbidden header name,
+    /// so <c>fetch()</c> drops it), and putting it on through
     /// <c>CoreWebView2WebResourceRequestedEventArgs.Request.Headers</c> did not reach the wire
     /// either: the body came back as HTML regardless. <c>Fetch.continueRequest</c> is under no such
     /// restriction, because it is the same channel DevTools itself edits requests on.</para>
     /// <para><b>Scoped to exactly the worker script URLs, and it always continues.</b> An
     /// intercepted request that is never continued simply hangs, and this one is a script a
-    /// registration is waiting on — so every path out of the handler resumes the request, including
+    /// registration is waiting on, so every path out of the handler resumes the request, including
     /// the ones that failed to parse it.</para>
     /// </remarks>
     private readonly Dictionary<CoreWebView2, HashSet<string>> _fetchInterceptUrls = new();
@@ -1225,7 +1225,7 @@ public sealed partial class WebFlyoutWindow
     /// <remarks>
     /// Deliberately crude and deliberately present. Anything that guards its worker script can
     /// answer a request the browser did not make with a 200 and an HTML body, and inlining that
-    /// leaves the site with a worker that cannot parse — strictly worse than not bridging it at all.
+    /// leaves the site with a worker that cannot parse: strictly worse than not bridging it at all.
     /// A leading <c>&lt;</c> is what that always looks like.
     /// </remarks>
     private static bool LooksLikeScript(string? body)
@@ -1250,7 +1250,7 @@ public sealed partial class WebFlyoutWindow
     /// moments later.</para>
     /// <para>That last one is the reason it cannot be repaired by tightening the check. **The sweep
     /// reports and then repairs, in that order**: it announces, pings, and where the worker is not
-    /// ours it adopts — and adoption re-registers, which is what produces the wrap. Measured at 38
+    /// ours it adopts, and adoption re-registers, which is what produces the wrap. Measured at 38
     /// seconds between the report and the wrap on Messages, and four minutes on Teams. Anything that
     /// prompts on the report is racing the repair it is recommending, so it is right only when
     /// adoption fails and there is no way to know that at the moment of asking.</para>
@@ -1293,17 +1293,17 @@ public sealed partial class WebFlyoutWindow
     /// <para><b>Why the wrap no longer pulls the original in itself.</b> It used to end in
     /// <c>importScripts</c> of the script's own URL, and <b>that can never work</b>: a worker's
     /// <c>importScripts</c> resolves against the registration's script resource map, and the main
-    /// script is already in that map under its own URL — as the wrap. So the wrap imported itself,
+    /// script is already in that map under its own URL, as the wrap. So the wrap imported itself,
     /// every time, until <c>Maximum call stack size exceeded</c>. No request was ever made, which is
     /// why nothing on the host side could see or fix it: not a header rule, not <c>no-store</c>, not
     /// clearing the HTTP cache, not unregistering.</para>
     /// <para>It only ever appeared to work because of adoption. That walk registers a *marked* URL,
-    /// so the wrap sat at <c>sw.js?llbridge=1</c> and imported <c>sw.js</c> — two different URLs, no
+    /// so the wrap sat at <c>sw.js?llbridge=1</c> and imported <c>sw.js</c>: two different URLs, no
     /// self-reference. Every site that registered its own worker plainly, at a URL adoption declines
     /// to mark, was silently broken by the bridge: WhatsApp worked, Messenger never could.</para>
     /// <para><b>So the original is fetched here and inlined.</b> No import, no second URL, nothing
     /// for a script map to resolve back onto the wrap. The cost is that this request is the app's,
-    /// not the browser's, so the profile's cookies are read and sent with it — a worker script
+    /// not the browser's, so the profile's cookies are read and sent with it: a worker script
     /// behind a login is common and losing it would be worse than the bug this replaces.</para>
     /// <para><b>Failure declines the wrap rather than guessing.</b> Returning null leaves the
     /// response unset, so the request goes to the site untouched and it gets its own worker. A
@@ -1382,15 +1382,15 @@ public sealed partial class WebFlyoutWindow
     /// that request apart - so its absence is a real answer rather than a gap to guess around.</para>
     /// <para><b>Not <c>Sec-Fetch-Dest</c>, which was tried on the reasoning that the main script
     /// would be <c>serviceworker</c> and an imported one <c>script</c>.</b> Measured against
-    /// Messenger, Chromium sends it on <b>neither</b> — a worker script request carries
-    /// <c>Service-Worker: script</c> and no Fetch Metadata at all — so a test that fell back to it
+    /// Messenger, Chromium sends it on <b>neither</b> (a worker script request carries
+    /// <c>Service-Worker: script</c> and no Fetch Metadata at all), so a test that fell back to it
     /// was reading a header that is never there.</para>
     /// <para><b>The wrap's own <c>importScripts</c> is never seen here either.</b> Not once, across
     /// repeated installs, with the filter set to
     /// <see cref="CoreWebView2WebResourceRequestSourceKinds.All"/>: an imported script is resolved
     /// through the registration's script resource map rather than as a request the host is offered.
     /// So this test guards against something that cannot currently reach it, and is kept for exactly
-    /// that reason — the cost of being wrong is not a missed bridge but the recursion below, and
+    /// that reason: the cost of being wrong is not a missed bridge but the recursion below, and
     /// nothing about that resolution is promised by an API.</para>
     /// <para><b>What the recursion does, since it is not obvious from the symptom.</b> The wrap ends
     /// in <c>importScripts</c> of the original; serve the wrap to that and it imports itself,
@@ -1546,7 +1546,7 @@ public sealed partial class WebFlyoutWindow
         finally
         {
             // Never skipped: an incomplete deferral leaves the worker's script request hanging, and
-            // with it the whole registration. The args are released only *after* it completes —
+            // with it the whole registration. The args are released only *after* it completes:
             // they are live for as long as the deferral is.
             deferral.Complete();
             ReleaseWebViewObject(e);
@@ -1587,7 +1587,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// <para>A web action is <c>{action, title, type, placeholder}</c>. <c>type: "text"</c> is the
-    /// web platform's inline reply — the same declaration that produces a reply field on Android —
+    /// web platform's inline reply (the same declaration that produces a reply field on Android),
     /// and it maps onto a Windows toast text box attached to its button. The rest are plain
     /// buttons.</para>
     /// <para>Capped at what Chromium itself reports through <c>Notification.maxActions</c>: showing
@@ -1674,7 +1674,7 @@ public sealed partial class WebFlyoutWindow
     /// </summary>
     /// <remarks>
     /// Nothing happens if the browser has gone: the notification the click refers to went with it,
-    /// and the launcher opening is the only sensible remainder — which the caller does anyway.
+    /// and the launcher opening is the only sensible remainder, which the caller does anyway.
     /// </remarks>
     /// <summary>Notes which browser a toast tag belongs to, keeping the map bounded.</summary>
     private void RememberNotificationSource(string tag, CoreWebView2 core)

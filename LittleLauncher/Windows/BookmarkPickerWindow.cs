@@ -21,7 +21,7 @@ namespace LittleLauncher.Windows;
 /// <remarks>
 /// Same reason as <see cref="TextPromptWindow"/> and <see cref="ItemEditorWindow"/>: a
 /// <c>ContentDialog</c> renders inside its host window's content area and cannot overflow the HWND,
-/// and this is opened from the web flyout — which is a few hundred pixels each way and would clip
+/// and this is opened from the web flyout, which is a few hundred pixels each way and would clip
 /// a 320px-tall result list down to nothing. The chooser itself is
 /// <see cref="BookmarkPickerView"/>, shared with the <c>ContentDialog</c> that launcher settings
 /// still uses.
@@ -55,7 +55,7 @@ public sealed class BookmarkPickerWindow : Window
         Title = UiText.Get("bookmarkPicker.title");
         SystemBackdrop = new MicaBackdrop();
 
-        // Owned windows always sit above their owner — required because the flyout sets
+        // Owned windows always sit above their owner: required because the flyout sets
         // IsAlwaysOnTop and would otherwise cover this.
         if (ownerHwnd != IntPtr.Zero)
         {
