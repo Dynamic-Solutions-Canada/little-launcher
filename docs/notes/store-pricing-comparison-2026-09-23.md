@@ -1,17 +1,8 @@
 # Little Launcher Store pricing comparison, September 23, 2026
 
-Partner Center Submission 41 (`1152921505701888454`, published) uses `PriceId: Base`.
-Submission 42 (`1152921505701960975`, committed with `PriceId: Tier1012`) is in
-pre-processing with `targetPublishMode: Manual`. Its x64 and ARM64 packages are
-version 1.40.2.0. The Store has not published this submission.
+Partner Center Submission 41 (`1152921505701888454`, published) uses `PriceId: Base`. Submission 42 (`1152921505701960975`, committed with `PriceId: Tier1012`) is in pre-processing with `targetPublishMode: Manual`. Its x64 and ARM64 packages are version 1.40.2.0. The Store has not published this submission.
 
-The Partner Center **Review price per market** view showed 240 markets in each
-submission. Comparing every displayed market row found 36 changed retail prices.
-The base currency and U.S. retail price remain USD 0.99; Canada remains 1.29.
-The values below are the market-local amounts displayed by Partner Center, without
-currency symbols. They were read after the Tier1012 API commit entered
-pre-processing. Microsoft may adjust converted prices later, so check the final
-values before publication.
+The Partner Center **Review price per market** view showed 240 markets in each submission. Comparing every displayed market row found 36 changed retail prices. The base currency and U.S. retail price remain USD 0.99; Canada remains 1.29. The values below are the market-local amounts displayed by Partner Center, without currency symbols. They were read after the Tier1012 API commit entered pre-processing. Microsoft may adjust converted prices later, so check the final values before publication.
 
 | Market | Published Base | Held Tier1012 |
 |---|---:|---:|
@@ -52,6 +43,4 @@ values before publication.
 | Ukraine (UA) | 35,00 | 25,00 |
 | Vatican City (VA) | 0,89 | 0,99 |
 
-Evidence: [staging run](https://github.com/RyanEwen/LittleLauncher/actions/runs/35877319754),
-[held commit run](https://github.com/RyanEwen/LittleLauncher/actions/runs/35878083671),
-and the [Microsoft maintainer's tier mapping](https://github.com/microsoft/msstore-cli/pull/175#issuecomment-5791491206).
+Evidence: [staging run](https://github.com/RyanEwen/LittleLauncher/actions/runs/35877319754), [held commit run](https://github.com/RyanEwen/LittleLauncher/actions/runs/35878083671), and the [Microsoft maintainer's tier mapping](https://github.com/microsoft/msstore-cli/pull/175#issuecomment-5791491206).

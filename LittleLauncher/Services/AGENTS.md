@@ -10,15 +10,9 @@ Read and follow [sync.md](../../docs/sync.md) before changing the code described
 
 Other services in this folder (`FaviconService`, `AppCatalog`, `BookmarkImport`, …) are described in the root [AGENTS.md](../../AGENTS.md) architecture section.
 
-`FaviconService.cs` and `FaviconService.IconPreview.cs` share website icon discovery. Read
-[icons.md](../../docs/icons.md) before changing them. Preview fetches return bytes only,
-with cancellation, bounded fresh requests and no cache writes or Google fallback. Ordinary
-item favicon callers keep their existing default behavior.
+`FaviconService.cs` and `FaviconService.IconPreview.cs` share website icon discovery. Read [icons.md](../../docs/icons.md) before changing them. Preview fetches return bytes only, with cancellation, bounded fresh requests and no cache writes or Google fallback. Ordinary item favicon callers keep their existing default behavior.
 
-`TaskbarPinStatusService.cs` wraps only the companion's isolated `--pin --check-only` mode for
-launcher settings. Follow [icons.md](../../docs/icons.md). Keep the child unshown, read-only,
-bounded and cancelable; only known exits establish state, and cleanup must finish before a caller
-may replace a pin snapshot. Never query the packaged Settings process identity instead.
+`TaskbarPinStatusService.cs` wraps only the companion's isolated `--pin --check-only` mode for launcher settings. Follow [icons.md](../../docs/icons.md). Keep the child unshown, read-only, bounded and cancelable; only known exits establish state, and cleanup must finish before a caller may replace a pin snapshot. Never query the packaged Settings process identity instead.
 
 `PortableLauncherIcon.cs` is the custom-image boundary shared by global transports. Read [sync.md](../../docs/sync.md) and [icons.md](../../docs/icons.md) before changing it. Capture on detached models, reject malformed/oversized content before the live merge, and materialize only to a hash-derived path in physical AppData.
 

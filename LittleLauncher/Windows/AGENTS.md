@@ -16,24 +16,10 @@ Read and follow [xaml.md](../../docs/xaml.md) before changing the code described
 
 Flyout item rendering, favicon/app-icon fetching, and `InvalidateItems()` are part of the icon pipeline; read [docs/icons.md](../../docs/icons.md) (and `FlyoutConverters.cs` guidance there) when changing how items or icons render.
 
-`WebFlyoutWindow` is the other kind of flyout: a WebView2 on a launcher's URL, routed to by
-`LauncherPanels`. Read this before changing its lifecycle: the browser is deliberately built late
-and torn down early, and several WinUI WebView2 limits are worked around there:
+`WebFlyoutWindow` is the other kind of flyout: a WebView2 on a launcher's URL, routed to by `LauncherPanels`. Read this before changing its lifecycle: the browser is deliberately built late and torn down early, and several WinUI WebView2 limits are worked around there:
 
 Read and follow [web-launchers.md](../../docs/web-launchers.md) before changing the code described above.
 
-The same guide governs `WebFlyoutWindow.FullscreenTitleBar.cs`, including its fullscreen
-header overlay and hover lifecycle.
-It also governs `WebFlyoutWindow.ContentFullscreen.cs`, which detects visible video targets
-and requests page fullscreen from the header.
-`WebFlyoutWindow.IconPreview.cs` follows both [web-launchers.md](../../docs/web-launchers.md)
-and [icons.md](../../docs/icons.md). Preview reads must not start/resume/navigate a browser
-or adopt icons before Confirm.
+The same guide governs `WebFlyoutWindow.FullscreenTitleBar.cs`, including its fullscreen header overlay and hover lifecycle. It also governs `WebFlyoutWindow.ContentFullscreen.cs`, which detects visible video targets and requests page fullscreen from the header. `WebFlyoutWindow.IconPreview.cs` follows both [web-launchers.md](../../docs/web-launchers.md) and [icons.md](../../docs/icons.md). Preview reads must not start/resume/navigate a browser or adopt icons before Confirm.
 
-`LauncherSettingsWindow.TaskbarPin.cs` owns companion pin requests. Its
-`LauncherSettingsWindow.TaskbarPinStatus.cs` partial owns live pin state, effective-detail comparison
-and the normal row subtitle/button. Read [icons.md](../../docs/icons.md) and
-[xaml.md](../../docs/xaml.md) before changing them. Query the old identity through the isolated
-read-only helper on open/activation, not on every name/icon edit. Keep generation/cancellation and
-all subscriptions scoped to the window lifetime, and reap the query before pin replacement.
-Effective pin metadata remains local-only in `Shared/PinSnapshot.cs`.
+`LauncherSettingsWindow.TaskbarPin.cs` owns companion pin requests. Its `LauncherSettingsWindow.TaskbarPinStatus.cs` partial owns live pin state, effective-detail comparison and the normal row subtitle/button. Read [icons.md](../../docs/icons.md) and [xaml.md](../../docs/xaml.md) before changing them. Query the old identity through the isolated read-only helper on open/activation, not on every name/icon edit. Keep generation/cancellation and all subscriptions scoped to the window lifetime, and reap the query before pin replacement. Effective pin metadata remains local-only in `Shared/PinSnapshot.cs`.
