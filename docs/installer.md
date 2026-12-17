@@ -134,7 +134,7 @@ For manual fallback, build both architectures with the kit's `build-msix.ps1 -Pl
 These are inputs of the kit's Store workflow, run manually from `store-publish.yml` (the kit README's "Publishing to the Microsoft Store" section documents each):
 
 - `repair_draft` replaces both architectures in an existing draft (with `no_commit`).
-- `submit_draft` publishes a certified update automatically. With `hold_publication` (off by default, as in every app) it sets the submission to manual publication instead, commits only if Partner Center kept that setting and the draft's own price, then checks it again, and the certified update waits until someone releases it in Partner Center. Re-running after the commit only reads status.
+- `submit_draft` submits the draft, and the update is published as soon as it is certified. The run sets that publishing mode itself and stops before submitting if Partner Center did not keep it, or if the draft's price changed. Re-running after the commit only reads status.
 - `inspect_draft` reports status, pricing model, price tier, publishing mode and packages without changing anything.
 
 They replace this repo's former `store-review.yml` and `.github/scripts/` helpers, which the history below refers to.
