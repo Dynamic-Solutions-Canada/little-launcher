@@ -2,9 +2,8 @@
 # Keep the `uses:` tag equal to the external/winui-app-kit pin; the kit's workflow stops at its first
 # step if they differ. A v* tag runs the gate, uploads both architectures to Partner Center as a draft
 # with the notes from release-notes/, and stops. A manual run on that tag with submit_draft set
-# submits it, and a certified update is published automatically; hold_publication (off by default)
-# instead keeps it waiting until it is released by hand in Partner Center. inspect_draft reports a submission without changing it, and
-# dry_run builds and checks everything without any Store call.
+# submits it, and the update is published as soon as it is certified. inspect_draft reports a
+# submission without changing it, and dry_run builds and checks everything without any Store call.
 name: Publish to Microsoft Store
 
 on:
@@ -41,10 +40,6 @@ on:
         description: 'Exact upload filename in the failed submission being replaced'
         type: string
         default: ''
-      hold_publication:
-        description: 'With submit_draft: hold the release for manual publication in Partner Center'
-        type: boolean
-        default: false
       inspect_draft:
         description: 'Submission ID to report (status, pricing, publishing mode) without changing anything'
         type: string
@@ -60,7 +55,7 @@ concurrency:
 
 jobs:
   publish:
-    uses: Dynamic-Solutions-Canada/winui-app-kit/.github/workflows/store-publish.yml@v4.1.0
+    uses: Dynamic-Solutions-Canada/winui-app-kit/.github/workflows/store-publish.yml@v5.0.0
     with:
       store_product_id: 9P3ZZBDQ6PJF
       # Paid, US $0.99: the tier verified with Partner Center (see docs/installer.md).
@@ -81,9 +76,6 @@ jobs:
       submit_draft: ${{ inputs.submit_draft || '' }}
       replace_failed_draft: ${{ inputs.replace_failed_draft || '' }}
       failed_upload: ${{ inputs.failed_upload || '' }}
-      # The kit applies hold_publication only to submit_draft runs and ignores it on dry runs,
-      # repairs and drafts, so the input's default of true is safe to pass straight through.
-      hold_publication: ${{ github.event_name == 'workflow_dispatch' && inputs.hold_publication }}
       inspect_draft: ${{ inputs.inspect_draft || '' }}
       # Every listing's screenshots come from store-assets: the hero for that locale first, then the
       # captured screenshots with that locale's captions (D-123). Logos are kept.
