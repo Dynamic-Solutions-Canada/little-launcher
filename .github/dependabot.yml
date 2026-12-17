@@ -17,6 +17,12 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+      # The groups above cover only the weekly updates, so security updates need their own (HYG-8).
+      # Majors stay out of it, and get a pull request each.
+      nuget-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       # Shared with winui-app-kit (PLAT-5): an app never moves ahead of the kit's version.
       - dependency-name: Microsoft.WindowsAppSDK
@@ -35,6 +41,10 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
     ignore:
       # A new Electron major needs the Linux browser qualification first; take it as its own change.
       - dependency-name: electron
@@ -51,3 +61,7 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
