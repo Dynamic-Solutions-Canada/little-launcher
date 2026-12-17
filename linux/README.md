@@ -34,7 +34,7 @@ docker exec CONTAINER python3 /work/capture.py /work/desktop.png
 
 A source launch needs distro PySide6 QtWidgets/QtNetwork/QtDBus, dbus-next, and the locked Electron distribution. Use `npm run start:linux` only when desktop interaction is authorized. Native launches create an app-owned autostart entry by default; the user can disable it in System. Development fixtures pass `--no-autostart` and store all data under their private `/work` directory.
 
-Development dependencies: Electron 45.2.1 is locked under `linux/browser/`. OneDrive sign-in also needs the distro `secret-tool` (`libsecret-tools` on Debian, `libsecret` on Fedora) and a desktop Secret Service wallet. The original isolated KDE qualification fixture uses Qt/PySide6 6.8.2 and Plasma 6.3.6; the Fedora 44 fixture uses Qt/PySide6 6.11.2 and Plasma 6.7.5, with matching distro integration plugins and explicitly authorized render-device access. The private Fedora QA drivers also use distro PyWayland and Pillow. None of these are bundled with the app.
+Development dependencies: Electron 45.8.0 is locked under `linux/browser/`. OneDrive sign-in also needs the distro `secret-tool` (`libsecret-tools` on Debian, `libsecret` on Fedora) and a desktop Secret Service wallet. The original isolated KDE qualification fixture uses Qt/PySide6 6.8.2 and Plasma 6.3.6; the Fedora 44 fixture uses Qt/PySide6 6.11.2 and Plasma 6.7.5, with matching distro integration plugins and explicitly authorized render-device access. The private Fedora QA drivers also use distro PyWayland and Pillow. None of these are bundled with the app.
 
 ## Data and integration
 
