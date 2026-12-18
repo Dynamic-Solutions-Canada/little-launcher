@@ -77,5 +77,17 @@
   "syncService.upload.reviewedDone": "启动器及其图标已上传到 OneDrive。请在另一台设备上下载。",
   "syncService.upload.conflict": "OneDrive 已在另一台设备上更改。请使用“上传”来审阅冲突；已保留你的本地编辑。",
   "syncService.upload.done": "启动器和自定义启动器图像已上传到 OneDrive。",
-  "syncService.finishingBeforeQuit": "正在完成当前同步请求，然后退出…"
+  "syncService.finishingBeforeQuit": "正在完成当前同步请求，然后退出…",
+  "syncService.sftp.hostKey.unknown": "Little Launcher 之前从未连接过 {{host}}，需要你确认它是正确的服务器。在你确认之前，与它的同步会暂停。",
+  "syncService.sftp.hostKey.changed": "{{host}} 使用了与之前不同的密钥标识自己，因此与它的同步已停止。服务器重装或更换密钥时会出现这种情况，但这也可能表示有人正在拦截连接。",
+  "syncService.sftp.hostKey.trustTitle": "信任此服务器？",
+  "syncService.sftp.hostKey.trustBody": "{{host}} 使用以下密钥标识自己：\n{{fingerprint}}\n\n如果可以，请核对它是否与服务器本身的密钥指纹一致。Little Launcher 会记住此密钥，一旦它发生变化就会停止同步。",
+  "syncService.sftp.hostKey.trustButton": "信任服务器",
+  "syncService.sftp.hostKey.changedTitle": "接受服务器的新密钥？",
+  "syncService.sftp.hostKey.changedBody": "{{host}} 现在使用不同的密钥标识自己。\n\n之前：{{previous}}\n现在：{{fingerprint}}\n\n只有在你确定服务器已重装或其密钥已更换时才接受。如果不确定，请取消，并向服务器管理者确认。",
+  "syncService.sftp.hostKey.changedButton": "接受新密钥",
+  "syncService.sftp.hostKey.notifyUnknownTitle": "确认你的 SFTP 服务器",
+  "syncService.sftp.hostKey.notifyUnknownBody": "与 {{host}} 的同步正在等待你确认它是正确的服务器。选择此通知即可立即确认。",
+  "syncService.sftp.hostKey.notifyChangedTitle": "与 {{host}} 的同步已停止",
+  "syncService.sftp.hostKey.notifyChangedBody": "{{host}} 使用了不同的密钥标识自己。服务器重装后可能出现这种情况，但这也可能表示有人正在拦截连接。选择此通知进行查看。"
 }

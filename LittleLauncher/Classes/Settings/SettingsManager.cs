@@ -326,6 +326,10 @@ public static class SettingsManager
             }
 
             Adopt(xmlSettings, existingFile: true);
+
+            // The XML era predates host key checking and skips the schema steps, so its SFTP
+            // servers are remembered on first contact here, as the schema 2 step does for JSON.
+            Services.SftpHostKeys.RememberConfiguredServersOnNextConnection(_current);
             SaveSettings();
             try
             {

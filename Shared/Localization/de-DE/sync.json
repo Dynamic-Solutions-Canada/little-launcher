@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "Anmeldung abbrechen",
   "sync.auto.tooltip": "Beim Start, bei Änderungen an Launchern und im gewählten Intervall synchronisieren.",
   "sync.actions.uploadTooltip": "Launcher-Einstellungen auf OneDrive hochladen",
-  "sync.importExport.title": "Importieren und exportieren"
+  "sync.importExport.title": "Importieren und exportieren",
+  "sync.status.hostKeyPaused": "{{host}}: angehalten, bis du den Schlüssel des Servers bestätigst. Wähle Alle testen."
 }

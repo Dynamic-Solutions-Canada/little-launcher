@@ -77,5 +77,17 @@
   "syncService.upload.reviewedDone": "Launchers and their icons uploaded to OneDrive. Download them on the other device.",
   "syncService.upload.conflict": "OneDrive changed on another device. Use Upload to review the conflict; your local edits were kept.",
   "syncService.upload.done": "Launchers and custom launcher images uploaded to OneDrive.",
-  "syncService.finishingBeforeQuit": "Finishing the current sync request before quitting…"
+  "syncService.finishingBeforeQuit": "Finishing the current sync request before quitting…",
+  "syncService.sftp.hostKey.unknown": "Little Launcher hasn’t connected to {{host}} before and needs you to confirm it’s the right server. Sync with it waits until you do.",
+  "syncService.sftp.hostKey.changed": "{{host}} identified itself with a different key than before, so sync with it has stopped. This happens when a server is reinstalled or its keys are replaced, but it can also mean someone is intercepting the connection.",
+  "syncService.sftp.hostKey.trustTitle": "Trust this server?",
+  "syncService.sftp.hostKey.trustBody": "{{host}} identifies itself with this key:\n{{fingerprint}}\n\nIf you can, check that it matches the server’s own key fingerprint. Little Launcher remembers this key and stops syncing if it ever changes.",
+  "syncService.sftp.hostKey.trustButton": "Trust server",
+  "syncService.sftp.hostKey.changedTitle": "Accept the server’s new key?",
+  "syncService.sftp.hostKey.changedBody": "{{host}} now identifies itself with a different key.\n\nBefore: {{previous}}\nNow: {{fingerprint}}\n\nOnly accept it if you know the server was reinstalled or its keys were changed. If you’re not sure, cancel and check with whoever runs the server.",
+  "syncService.sftp.hostKey.changedButton": "Accept new key",
+  "syncService.sftp.hostKey.notifyUnknownTitle": "Confirm your SFTP server",
+  "syncService.sftp.hostKey.notifyUnknownBody": "Sync with {{host}} is waiting until you confirm it’s the right server. Select this to do it now.",
+  "syncService.sftp.hostKey.notifyChangedTitle": "Sync with {{host}} stopped",
+  "syncService.sftp.hostKey.notifyChangedBody": "{{host}} identified itself with a different key. This can happen after the server is reinstalled, but it could also mean someone is intercepting the connection. Select this to review it."
 }
