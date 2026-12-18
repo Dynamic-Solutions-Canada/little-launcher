@@ -845,11 +845,11 @@ public sealed partial class LaunchersPage : Page
 
         if (canPush)
         {
-            (ok, msg) = await SftpSyncService.ShareLauncherAsync(launcher, password);
+            (ok, msg) = await WithHostKeyCheck(launcher, () => SftpSyncService.ShareLauncherAsync(launcher, password));
         }
         if (ok && canPull)
         {
-            (ok, msg) = await SftpSyncService.SyncSharedLauncherAsync(launcher, password);
+            (ok, msg) = await WithHostKeyCheck(launcher, () => SftpSyncService.SyncSharedLauncherAsync(launcher, password));
         }
 
         if (!ok)
@@ -1022,7 +1022,7 @@ public sealed partial class LaunchersPage : Page
             if (password == null) { RebuildLauncherCards(); return; }
         }
 
-        var (ok, msg) = await SftpSyncService.ShareLauncherAsync(launcher, password);
+        var (ok, msg) = await WithHostKeyCheck(launcher, () => SftpSyncService.ShareLauncherAsync(launcher, password));
         if (!ok)
         {
             await ShowErrorDialog(msg);
@@ -1227,7 +1227,14 @@ public sealed partial class LaunchersPage : Page
             }
         }
 
+        SftpHostKeys.ClearRefusal(newLauncher.SharedSftpHost, newLauncher.SharedSftpPort);
+        using var userAction = SftpHostKeys.UserAction();
         var (verified, itemCount, error) = await SftpSyncService.VerifySharedLauncherAsync(newLauncher, password);
+        if (!verified && newLauncher.IsSftpSync
+            && await SftpHostKeyPrompt.OfferTrustAsync(newLauncher.SharedSftpHost, newLauncher.SharedSftpPort))
+        {
+            (verified, itemCount, error) = await SftpSyncService.VerifySharedLauncherAsync(newLauncher, password);
+        }
         if (!verified)
         {
             // The launcher is never added, so its stored password would be orphaned.
@@ -1505,6 +1512,16 @@ public sealed partial class LaunchersPage : Page
     }
 
     private Task ShowErrorDialog(string message) => Classes.MessageDialog.ShowErrorAsync(XamlRoot, message);
+
+    /// <summary>
+    /// Runs a shared launcher's sync action and, when its SFTP server's key stopped it, offers to
+    /// trust the key and runs it again (<see cref="SftpHostKeyPrompt"/>). Other modes run unchanged.
+    /// </summary>
+    private static Task<(bool Success, string Message)> WithHostKeyCheck(
+        Launcher launcher, Func<Task<(bool Success, string Message)>> action) =>
+        launcher.IsSftpSync
+            ? SftpHostKeyPrompt.RunAsync(launcher.SharedSftpHost, launcher.SharedSftpPort, action)
+            : action();
 
     private static T? FindChild<T>(DependencyObject parent, string name) where T : FrameworkElement
     {

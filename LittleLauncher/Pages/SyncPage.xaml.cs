@@ -117,7 +117,15 @@ public partial class SyncPage : Page
         {
             case SyncProviders.Sftp:
                 string host = SettingsManager.Current.SftpHost;
-                return string.IsNullOrWhiteSpace(host) ? UiText.Get("sync.status.noHost") : host;
+                if (string.IsNullOrWhiteSpace(host))
+                {
+                    return UiText.Get("sync.status.noHost");
+                }
+
+                // A key refused by background sync shows here, so a paused server does not look fine.
+                return SftpHostKeys.RefusalFor(host, SettingsManager.Current.SftpPort) is null
+                    ? host
+                    : UiText.Format("sync.status.hostKeyPaused", ("host", host));
 
             case SyncProviders.Folder:
                 string folder = SettingsManager.Current.SyncFolderPath;
@@ -490,7 +498,7 @@ public partial class SyncPage : Page
     private async Task RunTestAsync(string? password)
     {
         ShowStatus(UiText.Get("sync.message.testing"), InfoBarSeverity.Informational);
-        var (success, message) = await LauncherSyncService.TestAsync(password);
+        var (success, message) = await WithHostKeyCheck(() => LauncherSyncService.TestAsync(password));
         ShowStatus(message, success ? InfoBarSeverity.Success : InfoBarSeverity.Error);
         RefreshDestinations();
     }
@@ -498,7 +506,7 @@ public partial class SyncPage : Page
     private async Task RunUploadAsync(string? password)
     {
         ShowStatus(UiText.Get("sync.message.uploading"), InfoBarSeverity.Informational);
-        var (success, message) = await LauncherSyncService.UploadLaunchersAsync(password);
+        var (success, message) = await WithHostKeyCheck(() => LauncherSyncService.UploadLaunchersAsync(password));
         if (success)
         {
             AutoSyncService.ClearPendingLocalItemChanges();
@@ -510,7 +518,7 @@ public partial class SyncPage : Page
     private async Task RunDownloadAsync(string? password)
     {
         ShowStatus(UiText.Get("sync.message.downloading"), InfoBarSeverity.Informational);
-        var (success, message) = await LauncherSyncService.DownloadLaunchersAsync(password, force: true);
+        var (success, message) = await WithHostKeyCheck(() => LauncherSyncService.DownloadLaunchersAsync(password, force: true));
         ShowStatus(message, success ? InfoBarSeverity.Success : InfoBarSeverity.Error);
 
         if (success)
@@ -523,6 +531,13 @@ public partial class SyncPage : Page
     }
 
     // -- Helpers --
+
+    /// <summary>
+    /// Runs a sync action and, when the SFTP server's key stopped it, offers to trust the key and
+    /// runs it again (<see cref="SftpHostKeyPrompt"/>). Other destinations are unaffected.
+    /// </summary>
+    private static Task<(bool Success, string Message)> WithHostKeyCheck(Func<Task<(bool Success, string Message)>> action) =>
+        SftpHostKeyPrompt.RunAsync(SettingsManager.Current.SftpHost, SettingsManager.Current.SftpPort, action);
 
     /// <summary>
     /// Whether any enabled destination needs a credential typed in. Only SFTP ever does: cloud

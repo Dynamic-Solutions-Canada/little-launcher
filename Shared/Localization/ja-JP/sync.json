@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "サインインをキャンセル",
   "sync.auto.tooltip": "起動時、ランチャーの変更時、および選択した間隔で同期します。",
   "sync.actions.uploadTooltip": "ランチャーの設定を OneDrive にアップロード",
-  "sync.importExport.title": "インポートとエクスポート"
+  "sync.importExport.title": "インポートとエクスポート",
+  "sync.status.hostKeyPaused": "{{host}}: サーバーのキーを確認するまで一時停止中です。[すべてテスト] を選んでください。"
 }

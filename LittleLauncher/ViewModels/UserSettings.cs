@@ -379,6 +379,32 @@ public partial class UserSettings : ObservableObject
     [ObservableProperty]
     public partial int SftpAutoSyncInterval { get; set; }
 
+    /// <summary>
+    /// The SSH host key this device trusts for each SFTP server, keyed by <c>host:port</c>
+    /// (<see cref="Services.SftpHostKeys.Endpoint"/>). Covers the SFTP destination and shared
+    /// launchers alike.
+    /// </summary>
+    /// <remarks>
+    /// Per device, beside the other SFTP settings, and never on a launcher: launchers travel
+    /// through sync and shared files, and a trusted key must not come from a copy someone else
+    /// controls. Fingerprints are public, not credentials (SEC-1). Not observable: nothing binds to
+    /// it, and it changes only through <see cref="Services.SftpHostKeys"/>.
+    /// </remarks>
+    public Dictionary<string, Services.SftpHostKey> SftpKnownHosts { get; set; } = [];
+
+    /// <summary>
+    /// SFTP servers (<c>host:port</c>) that were set up before host keys were checked: the first key
+    /// each presents is remembered without asking. Filled once by the settings schema step that
+    /// introduced key checking, and emptied as each server is first reached.
+    /// </summary>
+    public List<string> SftpRememberOnNextConnection { get; set; } = [];
+
+    /// <summary>
+    /// Background SFTP refusals already notified, as <c>host:port fingerprint</c>, so each server
+    /// and key raises one notification until the user trusts a key for that server.
+    /// </summary>
+    public List<string> SftpHostKeyNotices { get; set; } = [];
+
     // ── Initialisation flag ─────────────────────────────────────────
 
     [JsonIgnore]

@@ -44,6 +44,9 @@ internal static class SettingsReset
         nameof(UserSettings.SftpRemotePath),
         nameof(UserSettings.SftpAutoSync),
         nameof(UserSettings.SftpAutoSyncInterval),
+        nameof(UserSettings.SftpKnownHosts),
+        nameof(UserSettings.SftpRememberOnNextConnection),
+        nameof(UserSettings.SftpHostKeyNotices),
 
         // Browser extensions installed onto the web launchers' profiles, and those on the header.
         nameof(UserSettings.BrowserExtensions),

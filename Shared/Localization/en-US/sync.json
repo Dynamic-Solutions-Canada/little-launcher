@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "Cancel sign-in",
   "sync.auto.tooltip": "Sync on startup, when launchers change, and at the selected interval.",
   "sync.actions.uploadTooltip": "Upload launcher settings to OneDrive",
-  "sync.importExport.title": "Import and export"
+  "sync.importExport.title": "Import and export",
+  "sync.status.hostKeyPaused": "{{host}}: paused until you confirm the server’s key. Choose Test all."
 }

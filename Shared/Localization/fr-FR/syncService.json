@@ -77,5 +77,17 @@
   "syncService.upload.reviewedDone": "Lanceurs et icônes envoyés vers OneDrive. Téléchargez-les sur l’autre appareil.",
   "syncService.upload.conflict": "OneDrive a été modifié sur un autre appareil. Utilisez Envoyer pour examiner le conflit ; vos modifications locales ont été conservées.",
   "syncService.upload.done": "Lanceurs et images de lanceur personnalisées envoyés vers OneDrive.",
-  "syncService.finishingBeforeQuit": "Fin de la demande de synchronisation en cours avant de quitter…"
+  "syncService.finishingBeforeQuit": "Fin de la demande de synchronisation en cours avant de quitter…",
+  "syncService.sftp.hostKey.unknown": "Little Launcher ne s’est encore jamais connecté à {{host}} et a besoin que vous confirmiez qu’il s’agit du bon serveur. La synchronisation avec ce serveur attend votre confirmation.",
+  "syncService.sftp.hostKey.changed": "{{host}} s’est identifié avec une clé différente de la précédente : la synchronisation avec ce serveur est arrêtée. Cela arrive quand un serveur est réinstallé ou que ses clés sont remplacées, mais cela peut aussi signifier que quelqu’un intercepte la connexion.",
+  "syncService.sftp.hostKey.trustTitle": "Faire confiance à ce serveur ?",
+  "syncService.sftp.hostKey.trustBody": "{{host}} s’identifie avec cette clé :\n{{fingerprint}}\n\nSi possible, vérifiez qu’elle correspond à l’empreinte de la clé du serveur lui-même. Little Launcher retient cette clé et arrête la synchronisation si elle change un jour.",
+  "syncService.sftp.hostKey.trustButton": "Faire confiance",
+  "syncService.sftp.hostKey.changedTitle": "Accepter la nouvelle clé du serveur ?",
+  "syncService.sftp.hostKey.changedBody": "{{host}} s’identifie désormais avec une clé différente.\n\nAvant : {{previous}}\nMaintenant : {{fingerprint}}\n\nNe l’acceptez que si vous savez que le serveur a été réinstallé ou que ses clés ont été changées. En cas de doute, annulez et vérifiez auprès de la personne qui gère le serveur.",
+  "syncService.sftp.hostKey.changedButton": "Accepter la nouvelle clé",
+  "syncService.sftp.hostKey.notifyUnknownTitle": "Confirmez votre serveur SFTP",
+  "syncService.sftp.hostKey.notifyUnknownBody": "La synchronisation avec {{host}} attend que vous confirmiez qu’il s’agit du bon serveur. Sélectionnez cette notification pour le faire maintenant.",
+  "syncService.sftp.hostKey.notifyChangedTitle": "Synchronisation avec {{host}} arrêtée",
+  "syncService.sftp.hostKey.notifyChangedBody": "{{host}} s’est identifié avec une clé différente. Cela peut arriver après une réinstallation du serveur, mais cela pourrait aussi signifier que quelqu’un intercepte la connexion. Sélectionnez cette notification pour vérifier."
 }

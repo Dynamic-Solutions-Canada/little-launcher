@@ -77,5 +77,17 @@
   "syncService.upload.reviewedDone": "ランチャーとそのアイコンを OneDrive にアップロードしました。もう一方のデバイスでダウンロードしてください。",
   "syncService.upload.conflict": "OneDrive が別のデバイスで変更されました。「アップロード」から競合を確認してください。ローカルの編集内容は保持されています。",
   "syncService.upload.done": "ランチャーとカスタムランチャー画像を OneDrive にアップロードしました。",
-  "syncService.finishingBeforeQuit": "終了する前に、現在の同期要求を完了しています…"
+  "syncService.finishingBeforeQuit": "終了する前に、現在の同期要求を完了しています…",
+  "syncService.sftp.hostKey.unknown": "Little Launcher は {{host}} にまだ接続したことがないため、正しいサーバーであることを確認する必要があります。確認するまで、このサーバーとの同期は待機します。",
+  "syncService.sftp.hostKey.changed": "{{host}} が以前とは異なるキーで識別されたため、このサーバーとの同期を停止しました。サーバーの再インストールやキーの交換で起こりますが、誰かが接続を傍受している可能性もあります。",
+  "syncService.sftp.hostKey.trustTitle": "このサーバーを信頼しますか？",
+  "syncService.sftp.hostKey.trustBody": "{{host}} は次のキーで識別されています:\n{{fingerprint}}\n\n可能であれば、サーバー自体のキーのフィンガープリントと一致するか確認してください。Little Launcher はこのキーを記憶し、変わった場合は同期を停止します。",
+  "syncService.sftp.hostKey.trustButton": "サーバーを信頼",
+  "syncService.sftp.hostKey.changedTitle": "サーバーの新しいキーを受け入れますか？",
+  "syncService.sftp.hostKey.changedBody": "{{host}} は現在、異なるキーで識別されています。\n\n以前: {{previous}}\n現在: {{fingerprint}}\n\nサーバーが再インストールされたか、キーが変更されたことがわかっている場合にのみ受け入れてください。わからない場合はキャンセルし、サーバーの管理者に確認してください。",
+  "syncService.sftp.hostKey.changedButton": "新しいキーを受け入れる",
+  "syncService.sftp.hostKey.notifyUnknownTitle": "SFTP サーバーを確認してください",
+  "syncService.sftp.hostKey.notifyUnknownBody": "{{host}} との同期は、正しいサーバーであることを確認するまで待機しています。この通知を選んで今すぐ確認できます。",
+  "syncService.sftp.hostKey.notifyChangedTitle": "{{host}} との同期を停止しました",
+  "syncService.sftp.hostKey.notifyChangedBody": "{{host}} が異なるキーで識別されました。サーバーの再インストール後に起こることがありますが、誰かが接続を傍受している可能性もあります。この通知を選んで確認してください。"
 }

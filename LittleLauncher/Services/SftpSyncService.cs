@@ -3,6 +3,7 @@ using LittleLauncher.Classes.Settings;
 using LittleLauncher.Models;
 using Renci.SshNet;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace LittleLauncher.Services;
@@ -36,7 +37,7 @@ public static class SftpSyncService
         try
         {
             using var client = CreateSftpClient(password);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
             bool connected = client.IsConnected;
             client.Disconnect();
 
@@ -48,6 +49,10 @@ public static class SftpSyncService
         {
             Logger.Error(ex, "SFTP connection test failed");
             return (false, UiText.Format("syncService.sftp.connectionFailed", ("error", ex.Message)));
+        }
+        finally
+        {
+            SaveRememberedHostKeys();
         }
     }
 
@@ -63,7 +68,7 @@ public static class SftpSyncService
             SettingsManager.SaveSettings();
 
             using var client = CreateSftpClient(password);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
 
             string remoteDir = GetRemoteDirectory(client);
             string remotePath = $"{remoteDir}/{LauncherPayload.FileName}";
@@ -82,6 +87,10 @@ public static class SftpSyncService
         {
             Logger.Error(ex, "Failed to upload launchers via SFTP");
             return (false, UiText.Format("syncService.uploadFailed", ("error", ex.Message)));
+        }
+        finally
+        {
+            SaveRememberedHostKeys();
         }
     }
 
@@ -102,7 +111,7 @@ public static class SftpSyncService
         try
         {
             using var client = CreateSftpClient(password);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
 
             string remoteDir = GetRemoteDirectory(client);
             string remotePath = $"{remoteDir}/{LauncherPayload.FileName}";
@@ -140,6 +149,10 @@ public static class SftpSyncService
             Logger.Error(ex, "Failed to download launchers via SFTP");
             return (false, UiText.Format("syncService.downloadFailed", ("error", ex.Message)));
         }
+        finally
+        {
+            SaveRememberedHostKeys();
+        }
     }
 
     /// <summary>
@@ -161,7 +174,7 @@ public static class SftpSyncService
         try
         {
             using var client = CreateSftpClient(null);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
 
             string remotePath = $"{GetRemoteDirectory(client)}/{LauncherPayload.FileName}";
             DateTimeOffset? modified = await Task.Run<DateTimeOffset?>(() =>
@@ -455,7 +468,7 @@ public static class SftpSyncService
         try
         {
             using var client = CreateSharedSftpClient(launcher, password);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
 
             string remotePath = ResolveRemotePath(client, launcher.SharedPath);
             string? remoteDir = RemoteDirOf(remotePath);
@@ -477,6 +490,10 @@ public static class SftpSyncService
             Logger.Error(ex, $"Failed to share launcher '{launcher.Name}'");
             return (false, UiText.Format("sharing.syncFailed", ("error", ex.Message)));
         }
+        finally
+        {
+            SaveRememberedHostKeys();
+        }
     }
 
     private static async Task<(bool Success, string Message)> SyncSharedLauncherSftpAsync(
@@ -485,7 +502,7 @@ public static class SftpSyncService
         try
         {
             using var client = CreateSharedSftpClient(launcher, password);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
 
             string remotePath = ResolveRemotePath(client, launcher.SharedPath);
             if (!await Task.Run(() => client.Exists(remotePath)))
@@ -514,6 +531,10 @@ public static class SftpSyncService
             Logger.Error(ex, $"Failed to sync shared launcher '{launcher.Name}'");
             return (false, UiText.Format("sharing.syncFailed", ("error", ex.Message)));
         }
+        finally
+        {
+            SaveRememberedHostKeys();
+        }
     }
 
     private static async Task<(bool Success, int ItemCount, string Error)> VerifySharedLauncherSftpAsync(
@@ -522,7 +543,7 @@ public static class SftpSyncService
         try
         {
             using var client = CreateSharedSftpClient(launcher, password);
-            await Task.Run(() => client.Connect());
+            await ConnectAsync(client);
 
             string remotePath = ResolveRemotePath(client, launcher.SharedPath);
             if (!await Task.Run(() => client.Exists(remotePath)))
@@ -547,6 +568,10 @@ public static class SftpSyncService
         catch (Exception ex)
         {
             return (false, 0, ex.Message);
+        }
+        finally
+        {
+            SaveRememberedHostKeys();
         }
     }
 
@@ -589,16 +614,132 @@ public static class SftpSyncService
             var keyAuth = new PrivateKeyAuthenticationMethod(username, keyFile);
             var connectionInfo = new ConnectionInfo(settings.SftpHost, settings.SftpPort, username, keyAuth);
             Logger.Info($"Using SSH key: {keyPath}");
-            return new SftpClient(connectionInfo);
+            return CreateCheckedClient(connectionInfo);
         }
 
         // Fall back to password authentication
         if (!string.IsNullOrEmpty(password))
         {
-            return new SftpClient(settings.SftpHost, settings.SftpPort, username, password);
+            return CreateCheckedClient(new PasswordConnectionInfo(settings.SftpHost, settings.SftpPort, username, password));
         }
 
         throw new InvalidOperationException(UiText.Get("syncService.sftp.noKey"));
+    }
+
+    // ── Host key checking ───────────────────────────────────────────
+
+    /// <summary>What a client's server presented during its last connection attempt.</summary>
+    private sealed class HostKeyCheck
+    {
+        public SftpHostKey? Presented;
+        public SftpHostKeyVerdict Verdict;
+    }
+
+    /// <summary>The host key check attached to each client this service creates.</summary>
+    private static readonly ConditionalWeakTable<SftpClient, HostKeyCheck> HostKeyChecks = new();
+
+    /// <summary>
+    /// The only way this service creates an SFTP client: every client checks the server's host key
+    /// (<see cref="SftpHostKeys"/>) before any password or key is sent, and asks for the
+    /// remembered key type first, so a server offering several keys keeps presenting the same one.
+    /// </summary>
+    /// <param name="connectionInfo">The server, user and authentication to connect with.</param>
+    private static SftpClient CreateCheckedClient(ConnectionInfo connectionInfo)
+    {
+        string host = connectionInfo.Host;
+        int port = connectionInfo.Port;
+
+        string? preferred = SftpHostKeys.PreferredAlgorithm(SettingsManager.Current, host, port);
+        if (preferred is not null && connectionInfo.HostKeyAlgorithms.Remove(preferred, out var factory))
+        {
+            connectionInfo.HostKeyAlgorithms.Insert(0, preferred, factory);
+        }
+
+        var client = new SftpClient(connectionInfo);
+        var check = new HostKeyCheck();
+        HostKeyChecks.Add(client, check);
+
+        // Runs on SSH.NET's thread during the key exchange, before authentication. It only reads
+        // the settings; anything to remember is written by ConnectAsync after Connect returns.
+        client.HostKeyReceived += (_, e) =>
+        {
+            var presented = new SftpHostKey(e.HostKeyName, "SHA256:" + e.FingerPrintSHA256);
+            check.Presented = presented;
+            check.Verdict = SftpHostKeys.Evaluate(SettingsManager.Current, host, port, presented);
+            e.CanTrust = check.Verdict is SftpHostKeyVerdict.Trusted or SftpHostKeyVerdict.RememberSilently;
+        };
+
+        return client;
+    }
+
+    /// <summary>
+    /// True when a key was remembered silently, or a background refusal notified, and
+    /// settings.json does not have it yet.
+    /// </summary>
+    private static volatile bool _hostKeysUnsaved;
+
+    /// <summary>
+    /// Writes keys remembered silently during the action that just finished. Called at the end of
+    /// every user or sync action, after any download guard has run; not by
+    /// <see cref="GetRemoteModifiedAsync"/>, which runs before the download decision. Until it runs
+    /// the server stays listed on disk, so a restart in between simply remembers it again.
+    /// </summary>
+    private static void SaveRememberedHostKeys()
+    {
+        if (_hostKeysUnsaved)
+        {
+            _hostKeysUnsaved = false;
+            SettingsManager.SaveSettings();
+        }
+    }
+
+    /// <summary>
+    /// Connects a client from <see cref="CreateCheckedClient"/>. A server set up before key checking
+    /// has its first key remembered here; an unknown or changed key stops the connection with an
+    /// <see cref="SftpHostKeyException"/>, whose message explains it, and is recorded so the page the
+    /// user acted from can offer to trust it.
+    /// </summary>
+    private static async Task ConnectAsync(SftpClient client)
+    {
+        var check = HostKeyChecks.GetOrCreateValue(client);
+        string host = client.ConnectionInfo.Host;
+        int port = client.ConnectionInfo.Port;
+
+        try
+        {
+            await Task.Run(() => client.Connect());
+        }
+        catch (Exception ex) when (check.Presented is not null
+            && check.Verdict is SftpHostKeyVerdict.Unknown or SftpHostKeyVerdict.Changed)
+        {
+            var remembered = check.Verdict == SftpHostKeyVerdict.Changed
+                ? SftpHostKeys.Remembered(SettingsManager.Current, host, port)
+                : null;
+            var refusal = new SftpHostKeyRefusal(host, port, check.Presented, remembered);
+            SftpHostKeys.RecordRefusal(refusal);
+
+            // Background sync has nobody to ask, so the app notifies, once per server and key.
+            // Saved with the other remembered keys when the action finishes.
+            if (SftpHostKeys.ReportBackgroundRefusal(SettingsManager.Current, refusal))
+            {
+                _hostKeysUnsaved = true;
+            }
+
+            // Public key fingerprints only; no password or key material reaches the log.
+            Logger.Warn(ex, check.Verdict == SftpHostKeyVerdict.Changed
+                ? $"SFTP host key for {host}:{port} changed from {remembered?.Algorithm} {remembered?.Fingerprint} to {check.Presented.Algorithm} {check.Presented.Fingerprint}; not connecting"
+                : $"SFTP host key for {host}:{port} not yet trusted ({check.Presented.Algorithm} {check.Presented.Fingerprint}); not connecting");
+            throw new SftpHostKeyException(refusal);
+        }
+
+        if (check.Verdict == SftpHostKeyVerdict.RememberSilently && check.Presented is not null)
+        {
+            // Saved when the action finishes (SaveRememberedHostKeys), not here: saving settings.json
+            // before a download would make its guard treat local settings as newer and skip it.
+            SftpHostKeys.Remember(SettingsManager.Current, host, port, check.Presented);
+            _hostKeysUnsaved = true;
+            Logger.Info($"Remembered the SFTP host key for {host}:{port} ({check.Presented.Algorithm} {check.Presented.Fingerprint}), set up before key checking");
+        }
     }
 
     /// <summary>
@@ -705,12 +846,12 @@ public static class SftpSyncService
                 : new PrivateKeyFile(keyPath, password);
             var keyAuth = new PrivateKeyAuthenticationMethod(username, keyFile);
             var connInfo = new ConnectionInfo(launcher.SharedSftpHost, launcher.SharedSftpPort, username, keyAuth);
-            return new SftpClient(connInfo);
+            return CreateCheckedClient(connInfo);
         }
 
         if (!string.IsNullOrEmpty(password))
         {
-            return new SftpClient(launcher.SharedSftpHost, launcher.SharedSftpPort, username, password);
+            return CreateCheckedClient(new PasswordConnectionInfo(launcher.SharedSftpHost, launcher.SharedSftpPort, username, password));
         }
 
         throw new InvalidOperationException(

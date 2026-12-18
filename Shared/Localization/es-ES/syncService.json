@@ -77,5 +77,17 @@
   "syncService.upload.reviewedDone": "Lanzadores y sus iconos subidos a OneDrive. Descárgalos en el otro dispositivo.",
   "syncService.upload.conflict": "OneDrive cambió en otro dispositivo. Usa Subir para revisar el conflicto; se conservaron tus cambios locales.",
   "syncService.upload.done": "Lanzadores e imágenes personalizadas de los lanzadores subidos a OneDrive.",
-  "syncService.finishingBeforeQuit": "Terminando la solicitud de sincronización actual antes de salir…"
+  "syncService.finishingBeforeQuit": "Terminando la solicitud de sincronización actual antes de salir…",
+  "syncService.sftp.hostKey.unknown": "Little Launcher no se ha conectado antes a {{host}} y necesita que confirmes que es el servidor correcto. La sincronización con él espera hasta que lo hagas.",
+  "syncService.sftp.hostKey.changed": "{{host}} se identificó con una clave distinta de la anterior, así que se ha detenido la sincronización con él. Esto ocurre cuando se reinstala un servidor o se sustituyen sus claves, pero también puede significar que alguien está interceptando la conexión.",
+  "syncService.sftp.hostKey.trustTitle": "¿Confiar en este servidor?",
+  "syncService.sftp.hostKey.trustBody": "{{host}} se identifica con esta clave:\n{{fingerprint}}\n\nSi puedes, comprueba que coincide con la huella de la clave del propio servidor. Little Launcher recuerda esta clave y deja de sincronizar si alguna vez cambia.",
+  "syncService.sftp.hostKey.trustButton": "Confiar en el servidor",
+  "syncService.sftp.hostKey.changedTitle": "¿Aceptar la nueva clave del servidor?",
+  "syncService.sftp.hostKey.changedBody": "{{host}} se identifica ahora con una clave distinta.\n\nAntes: {{previous}}\nAhora: {{fingerprint}}\n\nAcéptala solo si sabes que se reinstaló el servidor o se cambiaron sus claves. Si no estás seguro, cancela y consúltalo con quien administra el servidor.",
+  "syncService.sftp.hostKey.changedButton": "Aceptar la nueva clave",
+  "syncService.sftp.hostKey.notifyUnknownTitle": "Confirma tu servidor SFTP",
+  "syncService.sftp.hostKey.notifyUnknownBody": "La sincronización con {{host}} espera hasta que confirmes que es el servidor correcto. Selecciona este aviso para hacerlo ahora.",
+  "syncService.sftp.hostKey.notifyChangedTitle": "Se detuvo la sincronización con {{host}}",
+  "syncService.sftp.hostKey.notifyChangedBody": "{{host}} se identificó con una clave distinta. Puede ocurrir después de reinstalar el servidor, pero también podría significar que alguien está interceptando la conexión. Selecciona este aviso para revisarlo."
 }

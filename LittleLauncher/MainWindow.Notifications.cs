@@ -51,6 +51,7 @@ public sealed partial class MainWindow
             var manager = Microsoft.Windows.AppNotifications.AppNotificationManager.Default;
             manager.NotificationInvoked += OnNotificationInvoked;
             manager.Register();
+            SftpHostKeys.BackgroundRefusal += ShowSftpHostKeyToast;
         }
         catch (Exception ex)
         {
@@ -66,9 +67,10 @@ public sealed partial class MainWindow
     /// back to that flyout, which is the only place the click means anything:
     /// <see cref="WebFlyoutWindow.HandleNotificationActivation"/> also tells the page it was
     /// clicked, so its <c>onclick</c> handler runs as it would in a browser.
-    /// <para>Everything else lands on the Home page, deliberately unrouted: the app's own notices
-    /// are also showing there as a banner, so the click arrives at the same action the toast was
-    /// offering with no extra plumbing to keep in sync.</para>
+    /// <para>The app's own notices land on the Home page, deliberately unrouted: they are also
+    /// showing there as a banner, so the click arrives at the same action the toast was offering
+    /// with no extra plumbing to keep in sync. The exception is an SFTP key notice, which has no
+    /// banner and opens the page where the server is confirmed.</para>
     /// </remarks>
     private void OnNotificationInvoked(
         Microsoft.Windows.AppNotifications.AppNotificationManager sender,
@@ -88,6 +90,12 @@ public sealed partial class MainWindow
             }
 
             SettingsWindow.ShowInstance(this);
+
+            // An SFTP key notice opens where the server can be confirmed.
+            if (arguments.TryGetValue(SftpNoticeArgument, out string? page))
+            {
+                SettingsWindow.GetCurrent()?.NavigateTo(page == "launchers" ? typeof(Pages.LaunchersPage) : typeof(Pages.SyncPage));
+            }
         });
     }
 
@@ -120,6 +128,54 @@ public sealed partial class MainWindow
         {
             Logger.Warn(ex, "Upgrade notice toast failed");
         }
+    }
+
+    /// <summary>The toast argument that marks an SFTP key notice; its value names the page to open.</summary>
+    private const string SftpNoticeArgument = "sftpHostKey";
+
+    /// <summary>
+    /// Tells the user that background sync stopped on an SFTP server's key: a new server waiting
+    /// for confirmation, or a changed key. <see cref="SftpHostKeys.ReportBackgroundRefusal"/>
+    /// raises it once per server and key, so it never repeats on every sync tick.
+    /// </summary>
+    /// <remarks>
+    /// <para>The click opens where the server is confirmed: the Sync page for the SFTP destination
+    /// (Test all asks), the Launchers page for a server only shared launchers use (their Sync
+    /// asks). Tagged per server, so a later notice for the same server replaces this one.</para>
+    /// <para>May be raised on a background thread, so it moves to the UI thread first.</para>
+    /// </remarks>
+    private void ShowSftpHostKeyToast(SftpHostKeyRefusal refusal)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            try
+            {
+                var settings = SettingsManager.Current;
+                bool destination = SftpHostKeys.Endpoint(settings.SftpHost, settings.SftpPort)
+                    == SftpHostKeys.Endpoint(refusal.Host, refusal.Port);
+                string title = refusal.KeyChanged
+                    ? UiText.Format("syncService.sftp.hostKey.notifyChangedTitle", ("host", refusal.Host))
+                    : UiText.Get("syncService.sftp.hostKey.notifyUnknownTitle");
+                string body = refusal.KeyChanged
+                    ? UiText.Format("syncService.sftp.hostKey.notifyChangedBody", ("host", refusal.Host))
+                    : UiText.Format("syncService.sftp.hostKey.notifyUnknownBody", ("host", refusal.Host));
+
+                var builder = new Microsoft.Windows.AppNotifications.Builder.AppNotificationBuilder()
+                    .AddText(title)
+                    .AddText(body)
+                    .AddArgument(SftpNoticeArgument, destination ? "sync" : "launchers");
+
+                // A tag is at most 64 characters, so the server is hashed rather than written out.
+                string server = SftpHostKeys.Endpoint(refusal.Host, refusal.Port);
+                builder.SetTag("sftp-" + Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(server)))[..16]);
+                builder.SetGroup(AppNoticeGroup);
+                Microsoft.Windows.AppNotifications.AppNotificationManager.Default.Show(builder.BuildNotification());
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn(ex, "SFTP host key notice failed");
+            }
+        });
     }
 
     /// <summary>The startup check's result, cached so the Home page does not check again.</summary>

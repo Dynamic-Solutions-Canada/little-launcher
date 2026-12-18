@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "Cancelar login",
   "sync.auto.tooltip": "Sincronizar ao iniciar, quando os inicializadores forem alterados e no intervalo selecionado.",
   "sync.actions.uploadTooltip": "Enviar as configurações dos inicializadores para o OneDrive",
-  "sync.importExport.title": "Importar e exportar"
+  "sync.importExport.title": "Importar e exportar",
+  "sync.status.hostKeyPaused": "{{host}}: em pausa até você confirmar a chave do servidor. Escolha Testar todos."
 }

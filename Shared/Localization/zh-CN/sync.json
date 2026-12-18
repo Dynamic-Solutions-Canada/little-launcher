@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "取消登录",
   "sync.auto.tooltip": "在启动时、启动器发生更改时以及按所选间隔同步。",
   "sync.actions.uploadTooltip": "将启动器设置上传到 OneDrive",
-  "sync.importExport.title": "导入和导出"
+  "sync.importExport.title": "导入和导出",
+  "sync.status.hostKeyPaused": "{{host}}：已暂停，需确认服务器密钥。请选择“全部测试”。"
 }

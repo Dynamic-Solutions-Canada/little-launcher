@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "Cancelar inicio de sesión",
   "sync.auto.tooltip": "Sincronizar al iniciar, cuando cambian los lanzadores y con el intervalo seleccionado.",
   "sync.actions.uploadTooltip": "Subir la configuración de los lanzadores a OneDrive",
-  "sync.importExport.title": "Importar y exportar"
+  "sync.importExport.title": "Importar y exportar",
+  "sync.status.hostKeyPaused": "{{host}}: en pausa hasta que confirmes la clave del servidor. Elige Probar todos."
 }

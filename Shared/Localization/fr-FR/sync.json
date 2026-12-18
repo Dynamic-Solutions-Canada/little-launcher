@@ -86,5 +86,6 @@
   "sync.cancelSignIn": "Annuler la connexion",
   "sync.auto.tooltip": "Synchroniser au démarrage, à chaque modification des lanceurs et à l’intervalle choisi.",
   "sync.actions.uploadTooltip": "Envoyer les paramètres des lanceurs vers OneDrive",
-  "sync.importExport.title": "Importer et exporter"
+  "sync.importExport.title": "Importer et exporter",
+  "sync.status.hostKeyPaused": "{{host}} : en pause jusqu’à ce que vous confirmiez la clé du serveur. Choisissez Tout tester."
 }

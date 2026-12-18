@@ -37,13 +37,17 @@ try
             var result = new WinUIAppKit.Settings.JsonSettingsStore<LittleLauncher.ViewModels.UserSettings>(path, SettingsSchema.Migrations).Load();
             Check(result.Outcome == WinUIAppKit.Settings.SettingsLoadOutcome.Migrated && result.FileSchemaVersion == 0);
             Check(File.ReadAllText(path + ".v0.bak") == json);
-            Check(SettingsFixtures.Canonical(result.Settings) == SettingsFixtures.Canonical(SettingsFixtures.ReadAsVersion0(json)));
+            // Exactly as schema 0 read it, plus the later steps: SFTP servers already set up are
+            // listed to be remembered on first contact (schema 2), as the XML import lists them.
+            var expected = SettingsFixtures.ReadAsVersion0(json);
+            SftpHostKeys.RememberConfiguredServersOnNextConnection(expected);
+            Check(SettingsFixtures.Canonical(result.Settings) == SettingsFixtures.Canonical(expected));
 
-            // The upgraded file is schema 1, version first, and loads back unchanged.
+            // The upgraded file is the current schema, version first, and loads back unchanged.
             using (var saved = JsonDocument.Parse(File.ReadAllText(path)))
             {
                 var first = saved.RootElement.EnumerateObject().First();
-                Check(first.Name == "SchemaVersion" && first.Value.GetInt32() == 1);
+                Check(first.Name == "SchemaVersion" && first.Value.GetInt32() == SettingsSchema.Migrations.Count);
                 Check(saved.RootElement.TryGetProperty("Startup", out _));
             }
 
@@ -166,6 +170,185 @@ try
             var translated = WinUIAppKit.Localization.UiText.Catalog(identity);
             Check(translated.Count == englishCatalog.Count && englishCatalog.Keys.All(translated.ContainsKey));
         }
+        return Task.CompletedTask;
+    });
+    await Test("SFTP servers set up before key checking are remembered on first contact, new ones are asked about", () =>
+    {
+        // A schema 1 file from the release before key checking: the SFTP destination on a custom
+        // port, a launcher shared over SFTP (port left out, so 22), and one shared as a file.
+        string path = Path.Combine(root, "settings-sftp-upgrade", "settings.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, """
+            {"SchemaVersion": 1, "SftpHost": " NAS.Example ", "SftpPort": 2222, "Launchers": [
+              {"Id": "shared", "Name": "Shared", "SharedSyncMode": 1, "SharedSftpHost": "share.example"},
+              {"Id": "file", "Name": "File", "SharedSyncMode": 0, "SharedSftpHost": "unused.example"}]}
+            """);
+        var upgraded = new WinUIAppKit.Settings.JsonSettingsStore<LittleLauncher.ViewModels.UserSettings>(path, SettingsSchema.Migrations).Load();
+        var settings = upgraded.Settings;
+        Check(upgraded.Outcome == WinUIAppKit.Settings.SettingsLoadOutcome.Migrated);
+        Check(settings.SftpRememberOnNextConnection.SequenceEqual(["nas.example:2222", "share.example:22"]));
+        Check(settings.SftpKnownHosts.Count == 0);
+
+        // First contact with an existing server: trusted and remembered without a question.
+        var key = new SftpHostKey("ssh-ed25519", "SHA256:existingKeyAAAA");
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 2222, key) == SftpHostKeyVerdict.RememberSilently);
+        SftpHostKeys.Remember(settings, "nas.example", 2222, key);
+        Check(settings.SftpRememberOnNextConnection.SequenceEqual(["share.example:22"]));
+        Check(SftpHostKeys.Evaluate(settings, "NAS.example", 2222, key) == SftpHostKeyVerdict.Trusted);
+
+        // The same server on another port, or one added after the update, is new: the user decides.
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, key) == SftpHostKeyVerdict.Unknown);
+        var fresh = new LittleLauncher.ViewModels.UserSettings { SftpHost = "new.example" };
+        fresh.CompleteInitialization();
+        Check(SftpHostKeys.Evaluate(fresh, "new.example", 22, key) == SftpHostKeyVerdict.Unknown);
+
+        // The XML import lists the same servers as the schema step does.
+        var legacy = new LittleLauncher.ViewModels.UserSettings { SftpHost = "NAS.Example", SftpPort = 2222 };
+        legacy.Launchers.Add(new Launcher { Id = "shared", SharedSyncMode = SharedSyncModes.Sftp, SharedSftpHost = "share.example" });
+        legacy.Launchers.Add(new Launcher { Id = "file", SharedSyncMode = SharedSyncModes.File, SharedSftpHost = "unused.example" });
+        SftpHostKeys.RememberConfiguredServersOnNextConnection(legacy);
+        Check(legacy.SftpRememberOnNextConnection.SequenceEqual(["nas.example:2222", "share.example:22"]));
+        return Task.CompletedTask;
+    });
+    await Test("a matching SFTP key is trusted and a changed one stops sync until accepted on purpose", () =>
+    {
+        var settings = new LittleLauncher.ViewModels.UserSettings();
+        var original = new SftpHostKey("ssh-ed25519", "SHA256:originalKeyAAAA");
+        var replaced = new SftpHostKey("ssh-ed25519", "SHA256:replacedKeyBBBB");
+        SftpHostKeys.Remember(settings, "nas.example", 22, original);
+
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, original) == SftpHostKeyVerdict.Trusted);
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, replaced) == SftpHostKeyVerdict.Changed);
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, replaced with { Algorithm = "rsa-sha2-512" }) == SftpHostKeyVerdict.Changed);
+        Check(SftpHostKeys.PreferredAlgorithm(settings, "nas.example", 22) == "ssh-ed25519");
+
+        // One RSA key negotiated as rsa-sha2-256 instead of rsa-sha2-512 is the same key, not a change.
+        var rsa = new SftpHostKey("rsa-sha2-512", "SHA256:rsaKeyCCCC");
+        SftpHostKeys.Remember(settings, "rsa.example", 22, rsa);
+        Check(SftpHostKeys.Evaluate(settings, "rsa.example", 22, rsa with { Algorithm = "rsa-sha2-256" }) == SftpHostKeyVerdict.Trusted);
+
+        // A remembered key wins over the upgrade list, so a changed key is never remembered silently.
+        settings.SftpRememberOnNextConnection.Add("nas.example:22");
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, replaced) == SftpHostKeyVerdict.Changed);
+
+        // The refusal the page offers, with plain-language text that differs for a new server.
+        var changed = new SftpHostKeyRefusal("nas.example", 22, replaced, original);
+        SftpHostKeys.RecordRefusal(changed);
+        Check(SftpHostKeys.RefusalFor("NAS.example", 22) == changed && changed.KeyChanged);
+        var unknown = new SftpHostKeyRefusal("new.example", 22, replaced, null);
+        Check(new SftpHostKeyException(changed).Message == SftpHostKeys.Describe(changed));
+        Check(SftpHostKeys.Describe(changed).Contains("nas.example") && SftpHostKeys.Describe(unknown).Contains("new.example"));
+        Check(SftpHostKeys.Describe(changed) != SftpHostKeys.Describe(changed with { Remembered = null }));
+        Check(!SftpHostKeys.Describe(unknown).StartsWith("syncService."));
+
+        // Accepting the new key on purpose replaces the old one and clears the refusal.
+        SftpHostKeys.Remember(settings, "nas.example", 22, replaced);
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, replaced) == SftpHostKeyVerdict.Trusted);
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, original) == SftpHostKeyVerdict.Changed);
+        Check(SftpHostKeys.RefusalFor("nas.example", 22) is null && settings.SftpRememberOnNextConnection.Count == 0);
+        SftpHostKeys.RecordRefusal(unknown);
+        SftpHostKeys.ClearRefusal("new.example", 22);
+        Check(SftpHostKeys.RefusalFor("new.example", 22) is null);
+        return Task.CompletedTask;
+    });
+    await Test("a silently remembered SFTP key is checked after a restart, and old files never break settings", () =>
+    {
+        // An existing setup's first key, remembered and saved, then the app restarts.
+        string path = Path.Combine(root, "settings-sftp-restart", "settings.json");
+        var store = new WinUIAppKit.Settings.JsonSettingsStore<LittleLauncher.ViewModels.UserSettings>(path, SettingsSchema.Migrations);
+        var settings = new LittleLauncher.ViewModels.UserSettings { SftpHost = "nas.example" };
+        settings.SftpRememberOnNextConnection.Add("nas.example:22");
+        var first = new SftpHostKey("ssh-ed25519", "SHA256:firstContactAAAA");
+        Check(SftpHostKeys.Evaluate(settings, "nas.example", 22, first) == SftpHostKeyVerdict.RememberSilently);
+        SftpHostKeys.Remember(settings, "nas.example", 22, first);
+        store.Save(settings);
+
+        var restarted = store.Load().Settings;
+        Check(restarted.SftpRememberOnNextConnection.Count == 0);
+        Check(SftpHostKeys.Evaluate(restarted, "nas.example", 22, first) == SftpHostKeyVerdict.Trusted);
+        Check(SftpHostKeys.Evaluate(restarted, "nas.example", 22, first with { Fingerprint = "SHA256:otherKeyBBBB" }) == SftpHostKeyVerdict.Changed);
+
+        // The schema step never throws on values the model itself accepts, such as nulls (a throwing
+        // step resets settings to defaults), and reads the older shared-launcher form that set SFTP
+        // mode from SharedSftpRemotePath.
+        string odd = Path.Combine(root, "settings-sftp-odd", "settings.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(odd)!);
+        File.WriteAllText(odd, """
+            {"SchemaVersion": 1, "SftpHost": null, "AppTheme": 2, "Launchers": [
+              {"Id": "old", "Name": "Old", "SharedSftpRemotePath": "/srv/share.json", "SharedSftpHost": "legacy.example", "SharedSftpPort": 2200},
+              {"Id": "odd", "Name": "Odd", "SharedSyncMode": 1, "SharedSftpHost": null}]}
+            """);
+        var oddResult = new WinUIAppKit.Settings.JsonSettingsStore<LittleLauncher.ViewModels.UserSettings>(odd, SettingsSchema.Migrations).Load();
+        Check(oddResult.Outcome == WinUIAppKit.Settings.SettingsLoadOutcome.Migrated && oddResult.Settings.AppTheme == 2);
+        Check(oddResult.Settings.SftpRememberOnNextConnection.SequenceEqual(["legacy.example:2200"]));
+        return Task.CompletedTask;
+    });
+    await Test("background sync notifies once per SFTP server and key, never during a user action", async () =>
+    {
+        var notified = new List<SftpHostKeyRefusal>();
+        void Count(SftpHostKeyRefusal refusal) => notified.Add(refusal);
+        SftpHostKeys.BackgroundRefusal += Count;
+        try
+        {
+            var settings = new LittleLauncher.ViewModels.UserSettings();
+            var first = new SftpHostKeyRefusal("NAS.example", 22, new SftpHostKey("ssh-ed25519", "SHA256:presentedAAAA"), null);
+
+            // Every sync tick refuses again; only the first one notifies, and the notice is kept.
+            Check(SftpHostKeys.ReportBackgroundRefusal(settings, first));
+            Check(!SftpHostKeys.ReportBackgroundRefusal(settings, first));
+            Check(!SftpHostKeys.ReportBackgroundRefusal(settings, first with { Host = "nas.example" }));
+            Check(notified.Count == 1 && settings.SftpHostKeyNotices.SequenceEqual(["nas.example:22 SHA256:presentedAAAA"]));
+
+            // After a restart (saved and loaded) it stays quiet for the same key.
+            string path = Path.Combine(root, "settings-sftp-notices", "settings.json");
+            var store = new WinUIAppKit.Settings.JsonSettingsStore<LittleLauncher.ViewModels.UserSettings>(path, SettingsSchema.Migrations);
+            store.Save(settings);
+            var restarted = store.Load().Settings;
+            Check(!SftpHostKeys.ReportBackgroundRefusal(restarted, first) && notified.Count == 1);
+
+            // A different key, or another server, is news.
+            var other = first with { Presented = new SftpHostKey("ssh-ed25519", "SHA256:anotherBBBB") };
+            Check(SftpHostKeys.ReportBackgroundRefusal(restarted, other));
+            Check(SftpHostKeys.ReportBackgroundRefusal(restarted, first with { Port = 2222 }));
+            Check(notified.Count == 3);
+
+            // An action the user started asks instead, even across awaits, and leaves no notice behind.
+            var fresh = new LittleLauncher.ViewModels.UserSettings();
+            using (SftpHostKeys.UserAction())
+            {
+                await Task.Yield();
+                Check(!SftpHostKeys.ReportBackgroundRefusal(fresh, first));
+            }
+
+            Check(fresh.SftpHostKeyNotices.Count == 0 && notified.Count == 3);
+            Check(SftpHostKeys.ReportBackgroundRefusal(fresh, first) && notified.Count == 4);
+
+            // Once the user trusts a key for the server, a later refusal for it notifies again.
+            SftpHostKeys.Remember(restarted, "nas.example", 22, other.Presented);
+            Check(restarted.SftpHostKeyNotices.SequenceEqual(["nas.example:2222 SHA256:presentedAAAA"]));
+            var changed = new SftpHostKeyRefusal("nas.example", 22, first.Presented, other.Presented);
+            Check(SftpHostKeys.ReportBackgroundRefusal(restarted, changed) && notified.Last() == changed && notified.Count == 5);
+        }
+        finally
+        {
+            SftpHostKeys.BackgroundRefusal -= Count;
+        }
+    });
+    await Test("trusted SFTP keys stay in this device's settings and never travel with launchers", () =>
+    {
+        string path = Path.Combine(root, "settings-known-hosts", "settings.json");
+        var store = new WinUIAppKit.Settings.JsonSettingsStore<LittleLauncher.ViewModels.UserSettings>(path, SettingsSchema.Migrations);
+        var settings = new LittleLauncher.ViewModels.UserSettings();
+        settings.Launchers.Add(new Launcher { Id = "shared", Name = "Shared", SharedSyncMode = SharedSyncModes.Sftp, SharedSftpHost = "nas.example" });
+        SftpHostKeys.Remember(settings, "nas.example", 22, new SftpHostKey("ssh-ed25519", "SHA256:deviceOnlyKeyAAAA"));
+        store.Save(settings);
+
+        var loaded = store.Load().Settings;
+        Check(loaded.SftpKnownHosts["nas.example:22"] == new SftpHostKey("ssh-ed25519", "SHA256:deviceOnlyKeyAAAA"));
+
+        using var payload = LauncherPayload.Serialize(loaded.Launchers);
+        string synced = System.Text.Encoding.UTF8.GetString(payload.ToArray());
+        Check(!synced.Contains("deviceOnlyKey") && !synced.Contains("SftpKnownHosts"));
         return Task.CompletedTask;
     });
     await Test("no sync destination is switched on until one is set up", () =>

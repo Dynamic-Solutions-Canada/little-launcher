@@ -13,6 +13,7 @@
     <Compile Include="../../LittleLauncher/Models/BrowserExtension.cs" Link="BrowserExtension.cs" />
     <Compile Include="../../LittleLauncher/Services/LauncherPayload.cs" Link="LauncherPayload.cs" />
     <Compile Include="../../LittleLauncher/Services/PortableLauncherIcon.cs" Link="PortableLauncherIcon.cs" />
+    <Compile Include="../../LittleLauncher/Services/SftpHostKeys.cs" Link="SftpHostKeys.cs" />
     <!-- The settings store and its schema steps, exactly as the app compiles them. -->
     <Compile Include="../../LittleLauncher/Classes/Settings/SettingsSchema.cs" Link="SettingsSchema.cs" />
     <Compile Include="../../LittleLauncher/Classes/Settings/SettingsReset.cs" Link="SettingsReset.cs" />
