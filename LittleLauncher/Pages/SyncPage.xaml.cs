@@ -56,7 +56,7 @@ public partial class SyncPage : Page
         WebDavToggle.IsOn = SettingsManager.Current.IsSyncProviderEnabled(SyncProviders.WebDav);
         FolderToggle.IsOn = SettingsManager.Current.IsSyncProviderEnabled(SyncProviders.Folder);
 
-        SftpStatus.Text = StatusFor(SyncProviders.Sftp);
+        RefreshSftpStatus();
         OneDriveStatus.Text = StatusFor(SyncProviders.OneDrive);
         GoogleStatus.Text = StatusFor(SyncProviders.GoogleDrive);
         WebDavStatus.Text = StatusFor(SyncProviders.WebDav);
@@ -68,6 +68,13 @@ public partial class SyncPage : Page
 
         _initializing = wasInitializing;
     }
+
+    /// <summary>
+    /// Redraws only the SFTP status line, after an action that may have paused the server on its
+    /// key or let the user trust it. Not <see cref="RefreshDestinations"/>, which also empties the
+    /// WebDAV password box and would lose a password typed but not yet connected with.
+    /// </summary>
+    private void RefreshSftpStatus() => SftpStatus.Text = StatusFor(SyncProviders.Sftp);
 
     private void Destination_Toggled(object sender, RoutedEventArgs e)
     {
@@ -513,6 +520,8 @@ public partial class SyncPage : Page
         }
 
         ShowStatus(message, success ? InfoBarSeverity.Success : InfoBarSeverity.Error);
+
+        RefreshSftpStatus();
     }
 
     private async Task RunDownloadAsync(string? password)
@@ -520,6 +529,7 @@ public partial class SyncPage : Page
         ShowStatus(UiText.Get("sync.message.downloading"), InfoBarSeverity.Informational);
         var (success, message) = await WithHostKeyCheck(() => LauncherSyncService.DownloadLaunchersAsync(password, force: true));
         ShowStatus(message, success ? InfoBarSeverity.Success : InfoBarSeverity.Error);
+        RefreshSftpStatus();
 
         if (success)
         {

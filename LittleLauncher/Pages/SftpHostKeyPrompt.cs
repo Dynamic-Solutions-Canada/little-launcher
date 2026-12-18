@@ -85,6 +85,10 @@ internal static class SftpHostKeyPrompt
         return true;
     }
 
-    /// <summary>A key as people compare it with <c>ssh-keygen -l</c>: its type, then its fingerprint.</summary>
-    private static string Describe(SftpHostKey key) => $"{key.Algorithm} {key.Fingerprint}";
+    /// <summary>
+    /// A key as people compare it with <c>ssh-keygen -l</c>: its type, then its fingerprint. The
+    /// fingerprint has its own line, because sharing one made the dialog wrap in the middle of it
+    /// (at a <c>+</c> or <c>/</c>), which makes two keys hard to compare.
+    /// </summary>
+    private static string Describe(SftpHostKey key) => $"{key.Algorithm}\n{key.Fingerprint}";
 }
