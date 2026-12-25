@@ -1,13 +1,12 @@
 """Native AppImage update worker lifetime and explicit install/restart intent."""
 import os
 import platform
-import subprocess
 import threading
 from PySide6.QtCore import QObject,QThread,QTimer,Signal
 from PySide6.QtWidgets import QMessageBox
 from . import i18n
 from .desktop import application_version
-from .updates import UpdateError,check_release,current_appimage,download_release,sync_directory
+from .updates import UpdateError,check_release,current_appimage,download_release,start_again,sync_directory
 
 
 class UpdateJob(QThread):
@@ -97,7 +96,7 @@ class UpdateController(QObject):
         backup=None
         try:
             backup=self.staged.install()
-            subprocess.Popen([str(self.image),'--background','--data-dir',str(self.controller.directory)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+            start_again(self.image,self.controller.directory)
             return 0
         except (UpdateError,OSError) as error:
             if backup:

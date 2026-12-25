@@ -121,7 +121,8 @@ class ItemEditingSession(QObject):
 
     def remove_item(self, path):
         expected = deepcopy(self.original)
-        if QMessageBox.question(self.parent_widget, i18n.t('items.removePrompt.title'), i18n.t('items.removePrompt.message')) != QMessageBox.Yes:
+        if QMessageBox.question(self.parent_widget, i18n.t('items.removePrompt.title'), i18n.t('items.removePrompt.message'),
+                                QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
         candidate = deepcopy(expected)
         collection, index, _ = self.resolve(candidate, path)

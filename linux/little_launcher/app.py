@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from . import i18n
 from .browser import BrowserHost
 from .controller import LauncherController
+from .app_style import AppStyle
 from .desktop import DesktopIntegration, ICON, NativeThemeMonitor, native_tray_coordinates, set_autostart, register_appimage, prepare_desktop_environment
 from .document import DocumentError, launcher_hidden, web_address
 from .flyout import ShortcutFlyout
@@ -21,6 +22,7 @@ from .settings import SettingsWindow
 from .tray import TrayBus
 from .web_preferences import valid_preference
 from .positions import PlacementBridge
+from .updates import start_again
 from .anchor_picker import AnchorPicker
 from PySide6.QtWidgets import QDialog
 
@@ -35,6 +37,11 @@ class LauncherApplication:
         i18n.configure(lambda: self.controller.preferences.data.get('Language'), lambda: QLocale.system().uiLanguages())
         self.qt_translator = self._install_qt_translations()
         self.integration = DesktopIntegration()
+        try:
+            self.integration.set_wanted(self.controller.preferences.data.get('TrayPositioning', True))
+        except OSError:
+            pass  # Launchers open as regular windows, and Settings says why.
+        self.app.aboutToQuit.connect(self.integration.close)
         self.settings = SettingsWindow(self.controller, self.integration)
         self.browser = BrowserHost(directory)
         self.settings.page_icon_for = self.browser.page_icon
@@ -56,6 +63,10 @@ class LauncherApplication:
         self.settings.updates.install_requested.connect(self.request_quit)
         self.settings.updates.busy_changed.connect(self.update_busy_changed)
         self.browser.quit_cancelled.connect(self.settings.updates.cancel_restart)
+        self.restarting = False
+        self.browser.permission_needed.connect(self.settings.sandbox.ask)
+        self.browser.quit_cancelled.connect(lambda: setattr(self, 'restarting', False))
+        self.settings.sandbox.restart_requested.connect(self.restart)
         self.tray = TrayBus()
         self.tray.events.activated.connect(lambda identifier, x, y: self.open_launcher(identifier, x, y, native=native_tray_coordinates()))
         self.tray.events.menu_action.connect(self.menu_action)
@@ -74,6 +85,8 @@ class LauncherApplication:
         self.browser.notice.connect(lambda message: QMessageBox.information(self.settings, i18n.t('web.noticeTitle'), message))
         self.browser.failed.connect(lambda message: QMessageBox.warning(self.settings, i18n.t('web.errorTitle'), message))
         self.browser.quit_ready.connect(self.app.quit)
+        self.browser.launcher_icon_changed.connect(self.refresh)
+        self.browser.launcher_icon_changed.connect(self.settings.refresh)
         self.controller.changed.connect(self.refresh)
         self.controller.local_changed.connect(self.refresh)
         self.app.aboutToQuit.connect(self.tray.close)
@@ -82,6 +95,7 @@ class LauncherApplication:
     def refresh(self):
         if hasattr(self.integration, 'sync_launchers'):
             self.integration.sync_launchers(self.controller.launchers)
+        self.browser.stored_icons.prune(self.controller.launchers)
         icons = []
         active = [item for item in self.controller.launchers if self.controller.enabled(item['Id'])]
         for launcher in active:
@@ -236,6 +250,11 @@ class LauncherApplication:
             self.app.installTranslator(translator)
         return translator
 
+    def restart(self):
+        """Quit as usual, which may still ask about active pages, and start again."""
+        self.restarting = True
+        self.request_quit()
+
     def request_quit(self):
         if self.extensions_dialog and self.extensions_dialog.job:
             self.extensions_dialog.quit_pending=True
@@ -281,6 +300,7 @@ def main():
     app.setApplicationName('little-launcher')
     app.setWindowIcon(QIcon(str(ICON)))
     app.setQuitOnLastWindowClosed(False)
+    AppStyle(app)
     # Startup errors are shown before the saved choice can be read, so use the desktop languages.
     i18n.configure(lambda: None, lambda: QLocale.system().uiLanguages())
     lock = QLockFile(str(directory / 'instance.lock'))
@@ -327,4 +347,6 @@ def main():
     exit_code=app.exec()
     server.close()
     lock.unlock()
+    if owner.restarting and owner.browser.permission.image():
+        start_again(owner.browser.permission.image(), directory)
     return owner.settings.updates.finish_restart(exit_code)

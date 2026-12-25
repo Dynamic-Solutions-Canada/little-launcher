@@ -1,14 +1,10 @@
 {
   "linuxDesktop.title": "Desktopintegration",
   "linuxDesktop.placement.title": "Launcher neben ihren Symbolen im Infobereich öffnen",
-  "linuxDesktop.placement.description": "Launcher-Fenster neben dem angeklickten Symbol halten, statt sie in der Bildschirmmitte zu öffnen.",
-  "linuxDesktop.enable": "Positionierung im Infobereich aktivieren",
-  "linuxDesktop.update": "Positionierung im Infobereich aktualisieren",
+  "linuxDesktop.placement.description": "Launcher-Fenster neben dem angeklickten Symbol halten, statt sie in der Bildschirmmitte zu öffnen. Dafür wird ein kleines KWin-Skript verwendet, das nur geladen ist, solange Little Launcher läuft.",
   "linuxDesktop.status.onPreview": "Für diese Vorschau aktiv",
   "linuxDesktop.status.off": "Aus · Launcher öffnen sich als normale Fenster",
   "linuxDesktop.status.unavailable": "Auf diesem Desktop nicht verfügbar. Launcher öffnen sich als normale Fenster.",
-  "linuxDesktop.enableTooltip": "Fensterpositionierung für dein Benutzerkonto aktivieren. Es sind keine Administratorrechte nötig.",
-  "linuxDesktop.kdeOnly": "Die Positionierung im Infobereich ist derzeit unter KDE Plasma verfügbar.",
   "linuxDesktop.autostartFailed": "Der Start bei Anmeldung wurde nicht geändert",
   "linuxDesktop.controlSocketUnavailable": "Der private Steuerungssocket der Anwendung ist nicht verfügbar.",
   "linuxDesktop.autostartTitle": "Start bei Anmeldung",
@@ -25,6 +21,5 @@
   "linuxDesktop.pathControlCharacters": "Der Anwendungspfad enthält nicht unterstützte Steuerzeichen.",
   "linuxDesktop.qdbusMissing": "KDE-D-Bus-Werkzeuge sind nicht installiert.",
   "linuxDesktop.gnomeUnavailable": "Verankerte GNOME-Integration ist noch nicht verfügbar. Der Modus mit normalen Fenstern bleibt verfügbar.",
-  "linuxDesktop.kwriteconfigMissing": "KDE-Konfigurationswerkzeuge sind nicht installiert.",
   "linuxDesktop.integrationNotLoaded": "Die Desktopintegration konnte nicht geladen werden. Der Modus mit normalen Fenstern ist weiterhin aktiv."
 }

@@ -80,12 +80,12 @@
   "sync.review.keepCloud": "OneDrive からダウンロード",
   "sync.destination.enableNamed": "{{destination}} を有効にする",
   "sync.destination.expandNamed": "{{destination}} を展開",
-  "sync.destinations.linuxDescription": "この Linux プレビューでは OneDrive を利用できます。ほかの同期先は下に表示されていますが、まだ利用できません。",
+  "sync.destinations.linuxDescription": "Linux では、ランチャーは OneDrive で同期されます。ほかの同期先は Windows アプリで利用でき、Linux ではまだ利用できません。",
   "sync.destinations.notImplemented": "この同期先は Linux ではまだ実装されていません。",
   "sync.oneDrive.linuxSignInHint": "個人用 Microsoft アカウントでサインインしてください。職場や学校のアカウント向けのフォルダーの同期先は、Linux ではまだ利用できません。",
   "sync.cancelSignIn": "サインインをキャンセル",
   "sync.auto.tooltip": "起動時、ランチャーの変更時、および選択した間隔で同期します。",
   "sync.actions.uploadTooltip": "ランチャーの設定を OneDrive にアップロード",
-  "sync.importExport.title": "インポートとエクスポート",
-  "sync.status.hostKeyPaused": "{{host}}: サーバーのキーを確認するまで一時停止中です。[すべてテスト] を選んでください。"
+  "sync.status.hostKeyPaused": "{{host}}: サーバーのキーを確認するまで一時停止中です。[すべてテスト] を選んでください。",
+  "sync.status.notAvailableOnLinux": "Linux ではまだ利用できません"
 }

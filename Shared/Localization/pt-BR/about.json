@@ -1,11 +1,5 @@
 {
-  "about.title": "Sobre",
   "about.description": "Um inicializador personalizável de aplicativos e sites que fica na barra de tarefas do Windows.",
-  "about.builtWith": "Desenvolvido com",
-  "about.sourceCode.title": "Código-fonte",
-  "about.sourceCode.description": "Ver o projeto no GitHub",
-  "about.sourceCode.link": "Repositório no GitHub",
-  "about.update.title": "Atualizações",
   "about.update.checkButton": "Verificar atualizações",
   "about.update.checkingStatus": "Verificando se há atualizações…",
   "about.update.availableTitle": "Atualização disponível",

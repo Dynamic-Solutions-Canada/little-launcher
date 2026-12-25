@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "ランチャー {{count}} 個。",
   "home.summary.launchers.other": "ランチャー {{count}} 個。",
   "home.summary.hiddenOnLinux.one": "{{count}} 個は別の OS 用のため、Linux では無効です。",
-  "home.summary.hiddenOnLinux.other": "{{count}} 個は別の OS 用のため、Linux では無効です。"
+  "home.summary.hiddenOnLinux.other": "{{count}} 個は別の OS 用のため、Linux では無効です。",
+  "home.syncCard.linuxDescription": "OneDrive でランチャーを同期します"
 }

@@ -94,6 +94,7 @@ class LocalPreferences:
                 or not isinstance(self.data.get('OneDriveSync', {}), dict)
                 or not isinstance(self.data.get('WebPositions', {}), dict)
                 or type(self.data.get('CheckForUpdatesAutomatically',True)) is not bool
+                or type(self.data.get('TrayPositioning', True)) is not bool
                 or not isinstance(self.data.get('DisabledLauncherIds', []), list)
                 or any(not isinstance(item, str) for item in self.data.get('DisabledLauncherIds', []))
                 or not isinstance(self.data.get('HiddenLauncherNotices', []), list)

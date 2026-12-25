@@ -1,8 +1,9 @@
 """Native About-page update controls follow Windows check/status/action layout."""
 from . import i18n
+from .toggle_switch import ToggleSwitch
 from .item_toolbar import ActionFlowLayout
 from PySide6.QtCore import QSignalBlocker
-from PySide6.QtWidgets import QCheckBox,QLabel,QProgressBar,QPushButton,QVBoxLayout,QWidget
+from PySide6.QtWidgets import QLabel,QProgressBar,QPushButton,QVBoxLayout,QWidget
 
 class UpdateControls(QWidget):
     def __init__(self,updates,parent=None):
@@ -14,7 +15,7 @@ class UpdateControls(QWidget):
         self.install=QPushButton(i18n.t('linuxUpdates.install'));self.install.clicked.connect(updates.request_install);row.addWidget(self.install)
         self.cancel=QPushButton(i18n.t('common.cancel'));self.cancel.clicked.connect(updates.cancel);row.addWidget(self.cancel);layout.addWidget(buttons)
         self.progress=QProgressBar();self.progress.setRange(0,100);layout.addWidget(self.progress)
-        self.automatic=QCheckBox(i18n.t('linuxUpdates.automatic'));self.automatic.setChecked(updates.automatic());self.automatic.toggled.connect(updates.set_automatic);layout.addWidget(self.automatic)
+        self.automatic=ToggleSwitch(i18n.t('linuxUpdates.automatic'));self.automatic.setChecked(updates.automatic());self.automatic.toggled.connect(updates.set_automatic);layout.addWidget(self.automatic)
         self.notice=QLabel(i18n.t('linuxUpdates.notice'))
         self.notice.setWordWrap(True);layout.addWidget(self.notice)
         updates.changed.connect(self.refresh);self.refresh()

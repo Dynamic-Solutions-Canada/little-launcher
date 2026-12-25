@@ -1,14 +1,10 @@
 {
   "linuxDesktop.title": "Desktop integration",
   "linuxDesktop.placement.title": "Open launchers beside their tray icons",
-  "linuxDesktop.placement.description": "Keep launcher windows next to the icon you click, rather than opening in the middle of the screen.",
-  "linuxDesktop.enable": "Enable tray positioning",
-  "linuxDesktop.update": "Update tray positioning",
+  "linuxDesktop.placement.description": "Keep launcher windows next to the icon you click, rather than opening in the middle of the screen. It uses a small KWin script that is loaded only while Little Launcher runs.",
   "linuxDesktop.status.onPreview": "On for this preview",
   "linuxDesktop.status.off": "Off · launchers open as regular windows",
   "linuxDesktop.status.unavailable": "Not available on this desktop. Launchers open as regular windows.",
-  "linuxDesktop.enableTooltip": "Enable window positioning for your user account. No administrator access is needed.",
-  "linuxDesktop.kdeOnly": "Tray positioning is currently available on KDE Plasma.",
   "linuxDesktop.autostartFailed": "Login startup was not changed",
   "linuxDesktop.controlSocketUnavailable": "The private application control socket is unavailable.",
   "linuxDesktop.autostartTitle": "Login startup",
@@ -25,6 +21,5 @@
   "linuxDesktop.pathControlCharacters": "The application path contains unsupported control characters.",
   "linuxDesktop.qdbusMissing": "KDE D-Bus tooling is not installed.",
   "linuxDesktop.gnomeUnavailable": "Anchored GNOME integration is not available yet. Regular-window mode remains available.",
-  "linuxDesktop.kwriteconfigMissing": "KDE configuration tooling is not installed.",
   "linuxDesktop.integrationNotLoaded": "Desktop integration could not be loaded. Regular-window mode is still active."
 }

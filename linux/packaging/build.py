@@ -40,6 +40,9 @@ def stage(appdir,engine,version):
         shutil.copytree(SOURCE/name,app/name,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     # Interface catalogs shared with Windows; i18n.py looks for them beside the package.
     shutil.copytree(ROOT/'Shared/Localization',app/'localization',ignore=shutil.ignore_patterns('*.cs'))
+    # Wording and the app catalogue from the submodules; i18n.py and promo_catalog.py look for them here.
+    shutil.copytree(ROOT/'external/winui-app-kit/WinUIAppKit/Localization/Catalogs',app/'kit-localization')
+    shutil.copytree(ROOT/'external/promo/Assets/PromotedApps',app/'promoted-apps')
     browser=app/'browser';browser.mkdir()
     for path in (SOURCE/'browser').iterdir():
         if path.suffix in ('.cjs','.js','.css','.html') or path.name=='package.json':shutil.copy2(path,browser/path.name)
@@ -69,7 +72,8 @@ def stage(appdir,engine,version):
     qt=site/'PySide6/Qt'
     for name in ['qml','libexec','bin']:
         shutil.rmtree(qt/name,ignore_errors=True)
-    plugins={'platforms','platformthemes','styles','imageformats','iconengines','tls','wayland-graphics-integration-client','wayland-shell-integration','platforminputcontexts','xcbglintegrations','networkinformation'}
+    # GNOME leaves title bars to the app, so without the decoration plugin its windows have none.
+    plugins={'platforms','platformthemes','styles','imageformats','iconengines','tls','wayland-graphics-integration-client','wayland-shell-integration','wayland-decoration-client','platforminputcontexts','xcbglintegrations','networkinformation'}
     (qt/'plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so').unlink(missing_ok=True)
     (qt/'plugins/imageformats/libqpdf.so').unlink(missing_ok=True)
     for path in (qt/'plugins/platforms').glob('*.so'):

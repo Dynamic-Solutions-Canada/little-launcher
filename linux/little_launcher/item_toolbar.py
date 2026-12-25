@@ -2,12 +2,12 @@
 from math import ceil
 
 from PySide6.QtCore import QRect, QSize, Qt, Signal
-from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QHBoxLayout, QLayout, QPushButton, QStyle, QToolButton, QWidget,
+    QHBoxLayout, QLayout, QPushButton, QToolButton, QWidget,
 )
 
 from . import i18n
+from .symbols import show_symbol
 
 
 class ActionFlowLayout(QLayout):
@@ -84,12 +84,12 @@ class ItemEditToolbar(QWidget):
             actions = QWidget(self)
             flow = ActionFlowLayout(actions)
             layout.addWidget(actions, 1)
-        for key, theme, icon, kind in [('items.addItem', 'list-add', QStyle.SP_FileIcon, 0),
-                                       ('items.addGroup', 'folder-new', QStyle.SP_DirIcon, 3),
-                                       ('items.addColumn', 'view-split-left-right', QStyle.SP_FileDialogListView, 4)]:
+        for key, symbol, kind in [('items.addItem', 'add', 0),
+                                  ('items.addGroup', 'add-group', 3),
+                                  ('items.addColumn', 'add-column', 4)]:
             text = i18n.t(key)
             button = QToolButton(self) if compact else QPushButton(text, self)
-            button.setIcon(QIcon.fromTheme(theme, self.style().standardIcon(icon)))
+            show_symbol(button, symbol)
             button.setToolTip(text)
             button.setAccessibleName(text)
             button.clicked.connect(lambda checked=False, value=kind: session.add_item(value))
@@ -97,7 +97,7 @@ class ItemEditToolbar(QWidget):
             if layout:
                 flow.addWidget(button)
         settings = QToolButton(self)
-        settings.setIcon(QIcon.fromTheme('configure', self.style().standardIcon(QStyle.SP_FileDialogDetailedView)))
+        show_symbol(settings, 'settings')
         settings.setToolTip(i18n.t('items.launcherSettings'))
         settings.setAccessibleName(i18n.t('items.launcherSettings'))
         settings.clicked.connect(self.settings_requested)
@@ -107,7 +107,7 @@ class ItemEditToolbar(QWidget):
             layout.addWidget(settings, 0, Qt.AlignTop)
         else:
             done = QToolButton(self)
-            done.setIcon(self.style().standardIcon(QStyle.SP_DialogApplyButton))
+            show_symbol(done, 'check')
             done.setToolTip(i18n.t('common.done'))
             done.setAccessibleName(i18n.t('common.done'))
             done.clicked.connect(self.done_requested)

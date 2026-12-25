@@ -7,7 +7,7 @@ Paths in this reference are relative to the LittleLauncher project unless stated
 
 `Shared/AppLanguages.cs` (repository root) owns the supported interface languages, as winui-app-kit's `SupportedLanguages`; the kit's `UiText` loads the embedded shared catalogs, resolves Match device and provides `Get`, `Format` and `Plural`. The companion reads the same catalogs through the kit's dependency-free `TextLookup`. `Localization/Str.cs` is the `{l:Str Key=...}` XAML markup extension. The language picker lives on `Pages/SystemPage`, and `SettingsWindow.ReopenAfterLanguageChange` rebuilds Settings in the new language. Linux mirrors this in `linux/little_launcher/i18n.py`. See [localization.md](localization.md).
 
-`Models/WebLauncherPresets.cs` owns messaging service creation templates. The Add Launcher menu creates independent, editable web launchers from them and opens their sign-in pages.
+`Models/WebLauncherPresets.cs` owns messaging and mail service creation templates (Linux: `linux/little_launcher/web_presets.py`). The Add Launcher menu creates independent, editable web launchers from them without opening them.
 
 `Windows/WebFlyoutWindow.VideoFit.cs` owns optional fitting of contained fullscreen to a video's intrinsic aspect ratio, including monitor bounds, pending-fit cancellation and temporary sizing.
 
@@ -86,13 +86,30 @@ Linux `browser/i18n.cjs` owns interface text for the Electron main process: it r
 | Component | Responsibility |
 | --- | --- |
 | `linux/little_launcher/shortcut_import.py` | Validated browser-bookmark bulk append through the guarded full-document controller |
+| `linux/little_launcher/page_icons.py` | Device-local site icons for web launchers without a chosen icon |
+| `linux/little_launcher/web_presets.py` | Messaging and mail presets for the Add launcher menu, matching `Models/WebLauncherPresets.cs` |
 | `linux/little_launcher/site_icon.py` | Explicit bounded credential-free public favicon preview; Qt reply lifetime |
+| `linux/little_launcher/settings_navigation.py` | `SettingsNavigation`: the page list, opened by stable key, with the footer pages at the bottom |
+| `linux/little_launcher/sandbox_permission.py` | `SandboxPermission`: whether Ubuntu blocks the web launchers' browser sandbox, and the AppArmor rule that allows it |
+| `linux/little_launcher/sandbox_prompt.py` | `SandboxPrompt`: the questions for adding or removing that rule |
+| `linux/little_launcher/settings_page.py` | `SettingsPage` and `card`: the page and card shape every Settings page shares |
+| `linux/little_launcher/about_page.py` | `AboutPage`: app identity, updates and links |
+| `linux/little_launcher/other_apps_page.py` | `OtherAppsPage`: one card per app from the shared catalogue |
+| `linux/little_launcher/app_colors.py` | `AppColors`: a light or dark palette where Qt does not apply the desktop's or the chosen theme |
+| `linux/little_launcher/app_style.py` | `AppStyle`: the application style sheet that draws buttons, fields, lists and menus as on Windows, from the desktop's palette |
+| `linux/little_launcher/symbols.py` | `show_symbol`: the app's own icons, drawn in the text colour from `linux/resources/symbols/` |
+| `linux/little_launcher/toggle_switch.py` | `ToggleSwitch`: a check box drawn as a switch |
+| `linux/little_launcher/elided_combo.py` | `ElidedComboBox`: a dropdown that shortens long choices with an ellipsis |
+| `linux/little_launcher/dialog_focus.py` | `fields_before_buttons` and `claim_default`: keyboard order, and which button Enter presses |
+| `linux/little_launcher/promo_catalog.py` | Catalogue validation, link choice, and the bundled and saved copies (no Qt) |
+| `linux/little_launcher/promo_feed.py` | `PromotedAppsFeed`: refreshes the catalogue when its page opens and keeps the last good copy |
+| `linux/little_launcher/public_request.py` | `public_request`: a request for a public file without cookies or saved sign-in |
 | `linux/little_launcher/updates.py` | Stable GitHub release/asset policy, verified staging, atomic AppImage replacement and recovery backup |
 | `linux/little_launcher/update_controller.py` | UpdateJob/UpdateController worker lifetime, local check preference and normal-quit restart intent |
 | `linux/little_launcher/update_page.py` | Native About UpdateControls with wrapping actions |
 | `linux/packaging/` | Sole Linux format: private-runtime x64 AppImage, baseline Debian12, locked type-2 runtime and relocated bootstrap |
 
-Settings About owns UpdateControls; System retains default-on user login startup. AppImage desktop entries point to the stable file; temporary previews never install startup. `app.py` releases the single-instance server/lock before invoking update installation/restart. See [installer.md](installer.md#native-linux-appimage-delivery) and [linux.md](linux.md).
+Settings About owns UpdateControls; the Settings page retains default-on user login startup. AppImage desktop entries point to the stable file; temporary previews never install startup. `app.py` releases the single-instance server/lock before invoking update installation/restart. See [installer.md](installer.md#native-linux-appimage-delivery) and [linux.md](linux.md).
 
 ## Linux browser extensions and site permissions
 

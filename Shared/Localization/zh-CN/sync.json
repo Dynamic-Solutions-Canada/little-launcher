@@ -80,12 +80,12 @@
   "sync.review.keepCloud": "下载 OneDrive 副本",
   "sync.destination.enableNamed": "启用 {{destination}}",
   "sync.destination.expandNamed": "展开 {{destination}}",
-  "sync.destinations.linuxDescription": "此 Linux 预览版支持 OneDrive。下方显示的其他目标位置暂不可用。",
+  "sync.destinations.linuxDescription": "在 Linux 上，启动器通过 OneDrive 同步。其他目标位置可在 Windows 应用中使用，Linux 上暂不可用。",
   "sync.destinations.notImplemented": "此目标位置尚未在 Linux 上实现。",
   "sync.oneDrive.linuxSignInHint": "使用个人 Microsoft 账户登录。适用于工作和学校账户的文件夹目标位置暂不支持 Linux。",
   "sync.cancelSignIn": "取消登录",
   "sync.auto.tooltip": "在启动时、启动器发生更改时以及按所选间隔同步。",
   "sync.actions.uploadTooltip": "将启动器设置上传到 OneDrive",
-  "sync.importExport.title": "导入和导出",
-  "sync.status.hostKeyPaused": "{{host}}：已暂停，需确认服务器密钥。请选择“全部测试”。"
+  "sync.status.hostKeyPaused": "{{host}}：已暂停，需确认服务器密钥。请选择“全部测试”。",
+  "sync.status.notAvailableOnLinux": "Linux 上暂不可用"
 }

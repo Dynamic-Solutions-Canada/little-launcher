@@ -1,6 +1,6 @@
 # Native Linux application
 
-Read [the Linux architecture guide](../docs/linux.md) before changing this directory. Keep the portable JSON model independent of Qt. Native forms use Qt Widgets, standard layouts, and the desktop's palette, font, style, and dialog button order. Preserve Windows dimensions and section order where practical. Do not emulate Fluent controls with CSS.
+Read [the Linux architecture guide](../docs/linux.md) before changing this directory. Keep the portable JSON model independent of Qt. Native forms use Qt Widgets, standard layouts, and the desktop's palette, font, and dialog button order. Preserve Windows dimensions and section order where practical; [the parity review](../docs/linux-ui-parity.md) lists what matches and what differs on purpose. Controls look like the Windows version, without outlines except its faint edge in the light theme, in colours mixed from the desktop's palette (UI-16). `app_style.py` draws them; use `ToggleSwitch`, `ElidedComboBox`, `show_symbol` and the classes in `launcher_card.py` rather than styling a widget on its own.
 
 Persistence and sync always use the full document. Shortcut launchers have whole-launcher Platform ownership; foreign launchers remain listed but disabled. Do not filter or classify individual items. Preserve their full original collections and dormant legacy metadata. Unknown properties must survive edits. Browser content runs in the current Electron engine with sandboxing and no Node access. Only trusted local chrome may use preload IPC. Never mount the host display, session bus, or personal browser profiles in the private KDE fixture.
 
@@ -37,7 +37,17 @@ For `extension_packages.py`, `extensions_page.py`, `browser/extension_*`, `permi
 
 The service-worker notification compatibility preload is an app-owned standard-Web-API implementation, scoped by native worker identity, session, origin and existing notification permission. Its isolated transport exposes notification operations only; ordinary page views retain no app IPC/Node preload. Do not expand this exception to launcher/settings/files or replace site workers.
 
+New Settings pages use `SettingsPage` and `card` from `settings_page.py` and are added in `SettingsWindow._build_pages`, in the Windows order. Navigate with `go_to(key)`, never a row number. Requests for public files start from `public_request`; keep replies in a table handled by slots, because PySide can crash when a closure connected to a reply is destroyed with it.
+
+Theme changes go through `app_colors.py`: Qt alone misses a dark GNOME desktop and ignores the app's own theme choice on KDE. A form whose buttons are created before its fields calls `fields_before_buttons` when shown, and a question about something that cannot be undone defaults to No or Cancel.
+
+For `promo_catalog.py`, `promo_feed.py` and `other_apps_page.py`, the catalogue belongs to the apps-promo submodule: never edit it here, and read [the other apps page](../docs/linux.md#our-other-apps-page). Accept only https links and only a complete, valid download; anything else keeps the last good copy.
+
 For `selfhst.py`, also read [icons.md](../docs/icons.md). Keep fixed public endpoints, bounded catalog/PNG validation, native desktop styling, reference-safe cache names, cancellation and latest-selection guards. Selected images and glyph previews use the portable icon boundary; never sync another device's file path as the only asset.
+
+KWin places flyouts through `desktop/kwin/main.js`, on by default and loaded only while the app runs (TRAY-14): read [tray positioning](../docs/linux.md#tray-positioning-on-kde) before changing it or `DesktopIntegration`. Never write it into the desktop's own settings.
+
+For `sandbox_permission.py` and `sandbox_prompt.py`, read [web launchers on Ubuntu](../docs/linux.md#web-launchers-on-ubuntu). Never start the browser without its sandbox, and never let the rule cover programs the user starts from a shortcut.
 
 For `item_resize.py`, also read [drag-drop.md](../docs/drag-drop.md). Keep preview rendering detached from saved source, retain mouse capture across reflows, cancel on Escape/capture loss and commit only through the full-source stale/ownership guards. Wayland outer-window reanchoring must not feed back into pointer deltas.
 

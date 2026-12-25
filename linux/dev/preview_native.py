@@ -37,7 +37,7 @@ controller.edit(lambda document: document['Launchers'].extend([deepcopy(launcher
     'Id': 'preview-web', 'Name': 'Example web', 'Kind': 1, 'WebUrl': 'https://example.com',
     'Items': [], 'WebBookmarks': []}]))
 settings = SettingsWindow(controller, DesktopIntegration())
-settings.navigation.setCurrentRow(1)
+settings.go_to('launchers')
 settings.show()
 editor = None
 if '--editor' in sys.argv:

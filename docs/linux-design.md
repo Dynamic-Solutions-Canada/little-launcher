@@ -1,3 +1,5 @@
+> Current look: controls follow the Windows version, in the desktop's colours and font ([How controls look](linux.md#how-controls-look)). This supersedes the original direction below to match the desktop's own corner shapes, borders and controls.
+>
 > Current shortcut policy: [whole-launcher OS ownership](adr/0004-whole-launcher-platform-ownership.md) supersedes the original per-item visibility requirements below. Web launchers remain shared.
 
 # Linux Little Launcher design
@@ -44,7 +46,7 @@ The installed Zorin extension routes primary double clicks to activation and sin
 
 A GNOME extension is a candidate integration, not a selected or proven solution for anchored Electron web windows. Single-click delivery and web-window anchoring are separate capabilities. KDE activation and placement must be tested on KDE.
 
-The existing Windows application creates new web launchers on a shared local browser profile and supports private profiles. The approved Linux default is isolation per launcher, with an explicit shared local profile option. No existing Windows profile or session is to be migrated by this design work.
+The existing Windows application creates new web launchers on a shared local browser profile and supports private profiles. Linux does the same for new launchers since December 2026; until then a new one was isolated, and existing launchers keep what they have. No existing Windows profile or session is to be migrated by this design work.
 
 Application shortcut items currently have no persistent item identifier in `LauncherItem`. The local-replacement proposal was dropped in favor of separate OS-specific entries, avoiding a replacement reconciliation feature. The current sync merge explicitly enumerates launcher properties; cross-platform compatibility requires round-trip checks rather than assuming additional metadata will survive existing clients.
 

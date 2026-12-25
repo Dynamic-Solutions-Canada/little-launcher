@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "{{count}} launcher.",
   "home.summary.launchers.other": "{{count}} launchers.",
   "home.summary.hiddenOnLinux.one": "{{count}} disabled on Linux because it belongs to another operating system.",
-  "home.summary.hiddenOnLinux.other": "{{count}} disabled on Linux because they belong to another operating system."
+  "home.summary.hiddenOnLinux.other": "{{count}} disabled on Linux because they belong to another operating system.",
+  "home.syncCard.linuxDescription": "Keep your launchers in sync through OneDrive"
 }

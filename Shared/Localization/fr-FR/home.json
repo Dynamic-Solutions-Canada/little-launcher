@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "{{count}} lanceur.",
   "home.summary.launchers.other": "{{count}} lanceurs.",
   "home.summary.hiddenOnLinux.one": "{{count}} désactivé sous Linux, car il appartient à un autre système d’exploitation.",
-  "home.summary.hiddenOnLinux.other": "{{count}} désactivés sous Linux, car ils appartiennent à un autre système d’exploitation."
+  "home.summary.hiddenOnLinux.other": "{{count}} désactivés sous Linux, car ils appartiennent à un autre système d’exploitation.",
+  "home.syncCard.linuxDescription": "Gardez vos lanceurs synchronisés avec OneDrive"
 }

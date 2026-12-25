@@ -49,7 +49,7 @@ class NativeUpdateTests(unittest.TestCase):
             root=Path(temporary);path=root/'Launcher.AppImage';old=image(b'old');new=image(b'new');path.write_bytes(old);path.chmod(0o755)
             with patch('little_launcher.update_controller.current_appimage',return_value=None):updates=UpdateController(LauncherController(root))
             updates.image=path;updates.staged=download_release(release(new),path,opener=lambda url:io.BytesIO(new));updates.install_queued=True
-            with patch('little_launcher.update_controller.subprocess.Popen',side_effect=OSError('fixture exec failure')),patch('little_launcher.update_controller.QMessageBox.critical'):
+            with patch('little_launcher.updates.subprocess.Popen',side_effect=OSError('fixture exec failure')),patch('little_launcher.update_controller.QMessageBox.critical'):
                 self.assertEqual(updates.finish_restart(),1)
             self.assertEqual(path.read_bytes(),old)
     def test_startup_and_app_registration_use_stable_image_path_and_preserve_disable(self):
@@ -84,6 +84,7 @@ class NativeUpdateTests(unittest.TestCase):
             enabled=False
             def refresh(self):pass
             def supports_launcher(self,identifier):return False
+            def supported(self): return False
         with tempfile.TemporaryDirectory() as temporary:
             controller=LauncherController(Path(temporary));controller.preferences.set('StartAtLogin',False)
             window=SettingsWindow(controller,Integration())

@@ -26,6 +26,8 @@ class IconResizeGrip(QWidget):
         self.start_count = self.view.metrics.per_row
         self.target = self.start_count
         self.step = self.view.metrics.cell_width * max(1, len(self.view.metrics.columns))
+        if self.view.grows_both_ways:
+            self.step /= 2  # Each edge moves by half of what is added, so it stays under the pointer.
         self.setFocus(Qt.MouseFocusReason)
         self.grabMouse()
         event.accept()

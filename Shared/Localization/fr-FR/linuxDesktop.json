@@ -1,14 +1,10 @@
 {
   "linuxDesktop.title": "Intégration au bureau",
   "linuxDesktop.placement.title": "Ouvrir les lanceurs à côté de leur icône dans la zone de notification",
-  "linuxDesktop.placement.description": "Garder les fenêtres des lanceurs à côté de l’icône sur laquelle vous cliquez, plutôt que de les ouvrir au milieu de l’écran.",
-  "linuxDesktop.enable": "Activer le positionnement près de la zone de notification",
-  "linuxDesktop.update": "Mettre à jour le positionnement près de la zone de notification",
+  "linuxDesktop.placement.description": "Garder les fenêtres des lanceurs à côté de l’icône sur laquelle vous cliquez, plutôt que de les ouvrir au milieu de l’écran. Un petit script KWin s’en charge ; il n’est chargé que pendant l’exécution de Little Launcher.",
   "linuxDesktop.status.onPreview": "Activé pour cet aperçu",
   "linuxDesktop.status.off": "Désactivé · les lanceurs s’ouvrent comme des fenêtres standard",
   "linuxDesktop.status.unavailable": "Non disponible sur ce bureau. Les lanceurs s’ouvrent comme des fenêtres standard.",
-  "linuxDesktop.enableTooltip": "Activer le positionnement des fenêtres pour votre compte utilisateur. Aucun accès administrateur n’est nécessaire.",
-  "linuxDesktop.kdeOnly": "Le positionnement près de la zone de notification est actuellement disponible sous KDE Plasma.",
   "linuxDesktop.autostartFailed": "Le démarrage à l’ouverture de session n’a pas été modifié",
   "linuxDesktop.controlSocketUnavailable": "Le socket de contrôle privé de l’application n’est pas disponible.",
   "linuxDesktop.autostartTitle": "Démarrage à l’ouverture de session",
@@ -25,6 +21,5 @@
   "linuxDesktop.pathControlCharacters": "Le chemin de l’application contient des caractères de contrôle non pris en charge.",
   "linuxDesktop.qdbusMissing": "Les outils D-Bus de KDE ne sont pas installés.",
   "linuxDesktop.gnomeUnavailable": "L’intégration ancrée pour GNOME n’est pas encore disponible. Le mode fenêtre standard reste disponible.",
-  "linuxDesktop.kwriteconfigMissing": "Les outils de configuration de KDE ne sont pas installés.",
   "linuxDesktop.integrationNotLoaded": "Impossible de charger l’intégration au bureau. Le mode fenêtre standard reste actif."
 }

@@ -2,7 +2,7 @@
 const {BrowserWindow, WebContentsView, Menu, screen, dialog, clipboard, shell} = require('electron');
 const path = require('node:path');
 const {PageLifecycle} = require('./lifecycle.cjs');
-const {validUrl,allowedPageRedirect} = require('./urls.cjs');
+const {validUrl,allowedPageRedirect,sameSite} = require('./urls.cjs');
 const {BookmarkIcons} = require('./bookmark_icons.cjs');
 const {browserUserAgent} = require('./browser_identity.cjs');
 const {windowIcon} = require('./window_icon.cjs');
@@ -392,7 +392,7 @@ class WebLauncher {
       // Page-declared icons can be on the site's CDN. Only expose bounded raster
       // bytes to the native chooser, never page content, cookies or raw metadata.
       const page = contents.getURL(), home = this.presentation.homeUrl;
-      if (!validUrl(page) || !validUrl(home) || new URL(page).origin !== new URL(home).origin) return;
+      if (!sameSite(home, page)) return;
       const candidates = urls.filter(url => {
         if (!validUrl(url) || url.length > 8192) return false;
         const parsed = new URL(url);

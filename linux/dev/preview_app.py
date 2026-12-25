@@ -31,7 +31,7 @@ owner.controller.edit(lambda document: document['Launchers'].extend([
 ]))
 print(str(directory), flush=True)
 if '--settings' in sys.argv:
-    owner.settings.navigation.setCurrentRow(1)
+    owner.settings.go_to('launchers')
     owner.show_settings()
 else:
     owner.open_launcher('preview-web', 1100, 770)

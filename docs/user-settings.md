@@ -253,7 +253,7 @@ Linux implements existing portable `WebAnchor=10`, `WebFullScreenInWindow` and `
 
 ## Linux AppImage update and startup preferences
 
-`linux.json` stores typed Boolean `CheckForUpdatesAutomatically` (default true) and `StartAtLogin` (default true), outside all portable sync/export. Automatic checks begin after15s and repeat every six hours for real eligible AppImages only; download/install remain explicit. Save failure restores the visible checkbox. Startup failures restore both the app-owned XDG entry and prior control state. Stable Exec targets the AppImage file with `--background`; previews disable real startup changes and self-update eligibility. Ordinary exit discards staged update bytes; installation retains all settings/session/profile paths. See [installer.md](installer.md#native-linux-appimage-delivery).
+`linux.json` stores typed Boolean `CheckForUpdatesAutomatically` (default true), `StartAtLogin` (default true) and `TrayPositioning` (default true, KDE only, see [linux.md](linux.md#tray-positioning-on-kde)), outside all portable sync/export. Automatic checks begin after15s and repeat every six hours for real eligible AppImages only; download/install remain explicit. Save failure restores the visible checkbox. Startup failures restore both the app-owned XDG entry and prior control state. Stable Exec targets the AppImage file with `--background`; previews disable real startup changes and self-update eligibility. Ordinary exit discards staged update bytes; installation retains all settings/session/profile paths. See [installer.md](installer.md#native-linux-appimage-delivery).
 
 ## Linux local permission and extension data
 

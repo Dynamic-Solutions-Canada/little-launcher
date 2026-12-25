@@ -80,12 +80,12 @@
   "sync.review.keepCloud": "Download OneDrive",
   "sync.destination.enableNamed": "Enable {{destination}}",
   "sync.destination.expandNamed": "Expand {{destination}}",
-  "sync.destinations.linuxDescription": "OneDrive is available in this Linux preview. Other destinations are shown below and are not available yet.",
+  "sync.destinations.linuxDescription": "On Linux, launchers sync through OneDrive. The other destinations work in the Windows app and are not available on Linux yet.",
   "sync.destinations.notImplemented": "This destination is not implemented on Linux yet.",
   "sync.oneDrive.linuxSignInHint": "Sign in with a personal Microsoft account. The folder destination for work and school accounts is not available on Linux yet.",
   "sync.cancelSignIn": "Cancel sign-in",
   "sync.auto.tooltip": "Sync on startup, when launchers change, and at the selected interval.",
   "sync.actions.uploadTooltip": "Upload launcher settings to OneDrive",
-  "sync.importExport.title": "Import and export",
-  "sync.status.hostKeyPaused": "{{host}}: paused until you confirm the server’s key. Choose Test all."
+  "sync.status.hostKeyPaused": "{{host}}: paused until you confirm the server’s key. Choose Test all.",
+  "sync.status.notAvailableOnLinux": "Not available on Linux yet"
 }

@@ -20,7 +20,8 @@ class Integration:
  enabled=False
  def refresh(self):pass
  def supports_launcher(self,identifier):return False
-window=SettingsWindow(controller,Integration());window.navigation.setCurrentRow(4);window.resize(900,700)
+ def supported(self): return False
+window=SettingsWindow(controller,Integration());window.go_to('about');window.resize(900,700)
 result={}
 def verify():
  try:

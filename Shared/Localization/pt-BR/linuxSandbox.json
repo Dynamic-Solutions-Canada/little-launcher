@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "Permitir inicializadores web",
+  "linuxSandbox.description": "Este sistema bloqueia a área isolada do navegador de que os inicializadores web precisam. Uma regra de segurança só para o Little Launcher a permite. Adicionar ou remover a regra exige uma senha de administrador.",
+  "linuxSandbox.askTitle": "Permitir inicializadores web?",
+  "linuxSandbox.askMessage": "Este sistema bloqueia a área que mantém as páginas web isoladas, por isso os inicializadores web ainda não podem ser abertos.\n\nO Little Launcher pode adicionar uma regra de segurança que a permite somente para este aplicativo. Uma senha de administrador será solicitada e, em seguida, o Little Launcher será reiniciado. Você pode remover a regra nas Configurações.",
+  "linuxSandbox.notNow": "Agora não",
+  "linuxSandbox.addFailed": "Não foi possível adicionar a regra de segurança. Um administrador precisa permitir os inicializadores web neste sistema.",
+  "linuxSandbox.restartTitle": "Reiniciar o Little Launcher?",
+  "linuxSandbox.restartMessage": "Os inicializadores web serão permitidos neste sistema quando o Little Launcher for reiniciado.",
+  "linuxSandbox.restart": "Reiniciar",
+  "linuxSandbox.removeTitle": "Remover a regra de segurança?",
+  "linuxSandbox.removeMessage": "Os inicializadores web deixarão de funcionar na próxima vez que o Little Launcher for iniciado.",
+  "linuxSandbox.removeFailed": "Não foi possível remover a regra de segurança."
+}

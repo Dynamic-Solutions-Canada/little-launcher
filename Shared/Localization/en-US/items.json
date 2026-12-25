@@ -1,6 +1,5 @@
 {
   "items.editItems": "Edit items",
-  "items.editorTitle": "{{launcher}} · Edit items",
   "items.regularWindowTitle": "{{launcher}} · Regular window",
   "items.openFailed": "Could not open shortcut",
   "items.appSettings": "App settings",

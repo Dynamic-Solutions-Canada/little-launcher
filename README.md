@@ -54,7 +54,7 @@ The [full feature list](docs/features.md) covers every option.
 
 ### Linux
 
-Download the **x64 AppImage** from the [Releases page](https://github.com/Dynamic-Solutions-Canada/little-launcher/releases/latest), make it executable, and run it. It targets **Debian 12 / Ubuntu 24.04 LTS or newer**. It is built for KDE Plasma, and works on GNOME with a tray extension.
+Download the **x64 AppImage** from the [Releases page](https://github.com/Dynamic-Solutions-Canada/little-launcher/releases/latest), make it executable, and run it. It targets **Debian 12 / Ubuntu 24.04 LTS or newer**. It is built for KDE Plasma, and works on GNOME with a tray extension. On Ubuntu and systems based on it, the first web launcher you open asks for an administrator password once, because Ubuntu blocks the browser sandbox for apps it doesn't know.
 
 ```bash
 chmod +x LittleLauncher-VERSION-linux-x64.AppImage

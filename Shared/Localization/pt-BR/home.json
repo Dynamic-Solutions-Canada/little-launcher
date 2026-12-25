@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "{{count}} inicializador.",
   "home.summary.launchers.other": "{{count}} inicializadores.",
   "home.summary.hiddenOnLinux.one": "{{count}} desabilitado no Linux porque pertence a outro sistema operacional.",
-  "home.summary.hiddenOnLinux.other": "{{count}} desabilitados no Linux porque pertencem a outro sistema operacional."
+  "home.summary.hiddenOnLinux.other": "{{count}} desabilitados no Linux porque pertencem a outro sistema operacional.",
+  "home.syncCard.linuxDescription": "Mantenha seus inicializadores sincronizados pelo OneDrive"
 }

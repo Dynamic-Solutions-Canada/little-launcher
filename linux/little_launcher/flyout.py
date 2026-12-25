@@ -2,15 +2,17 @@
 from copy import deepcopy
 
 from PySide6.QtCore import QEvent, Qt, Signal
-from PySide6.QtGui import QAction, QIcon
+from PySide6.QtGui import QPainter
 from PySide6.QtWidgets import (
     QApplication, QDialog, QFrame, QMenu, QMessageBox, QToolButton,
-    QScrollArea, QSizePolicy, QStyle, QStyleOption, QStylePainter, QVBoxLayout,
+    QScrollArea, QSizePolicy, QVBoxLayout,
 )
 
 from . import i18n
 from .desktop import launch_item
 from .item_editing import ItemEditingSession
+from .launcher_card import FLOATING_RADIUS, paint_surface, surface_colors
+from .symbols import show_symbol
 from .item_toolbar import ItemEditToolbar
 from .items_view import LauncherItemsView
 from .icons import LauncherIcons
@@ -48,10 +50,8 @@ class FloatingEditToolbar(QDialog):
         self.move(x, max(area.top(), min(y, area.bottom() - self.height() + 1)))
 
     def paintEvent(self, event):
-        option = QStyleOption()
-        option.initFrom(self)
-        painter = QStylePainter(self)
-        painter.drawPrimitive(QStyle.PE_PanelMenu, option)
+        colors = surface_colors()
+        paint_surface(QPainter(self), self.rect(), FLOATING_RADIUS, colors.window, colors.line)
 
 
 class ShortcutFlyout(QDialog):
@@ -91,7 +91,7 @@ class ShortcutFlyout(QDialog):
         self.scroll.viewport().setAutoFillBackground(False)
         layout.addWidget(self.scroll)
         self.edit_button = QToolButton(self)
-        self.edit_button.setIcon(QIcon.fromTheme('document-edit', self.style().standardIcon(QStyle.SP_FileDialogDetailedView)))
+        show_symbol(self.edit_button, 'edit')
         self.edit_button.setToolTip(i18n.t('items.editItems'))
         self.edit_button.setAccessibleName(i18n.t('items.editItems'))
         self.edit_button.setAutoRaise(True)
@@ -266,13 +266,9 @@ class ShortcutFlyout(QDialog):
         if not self.anchored:
             super().paintEvent(event)
             return
-        option = QStyleOption()
-        option.initFrom(self)
-        painter = QStylePainter(self)
-        painter.drawPrimitive(QStyle.PE_PanelMenu, option)
-        if self.editing:
-            painter.setPen(self.palette().highlight().color())
-            painter.drawRect(self.rect().adjusted(0, 0, -1, -1))
+        colors = surface_colors()
+        paint_surface(QPainter(self), self.rect(), FLOATING_RADIUS, colors.window,
+                      colors.accent if self.editing else colors.line)
 
     def _launch(self, item):
         if item.get('IsWebsite') and item.get('OpenInAppWindow'):

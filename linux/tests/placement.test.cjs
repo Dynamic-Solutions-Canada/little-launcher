@@ -11,7 +11,7 @@ function place(point, area, screen = {x: 0, y: 0, width: 1920, height: 1080}, sc
   const workspace = {windowAdded: {connect(fn) {added.push(fn);}}, windowActivated: signal,
     windowRemoved: signal, currentDesktop: {}, screens: [{geometry: screen, devicePixelRatio: scale}], screenAt: () => ({}), windowList: () => [],
     clientArea: kind => kind === 1 ? area : screen};
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../desktop/kwin/contents/code/main.js'), 'utf8'),
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../desktop/kwin/main.js'), 'utf8'),
     {workspace, KWin: {PlacementArea: 1, ScreenArea: 2}});
   const window = {caption: `LittleLauncherFlyout:test:${point.x}:${point.y}${native ? ':native' : ''}${anchor ? ':at' + anchor : ''}${saved ? ':last:'+saved.join(':') : ''}`,
     resourceClass: 'io.github.RyanEwen.LittleLauncher', frameGeometry: {x: 0, y: 0, width: 300, height: 200},
@@ -52,9 +52,9 @@ test('native-coordinate flyout titles retain focus-dismissal, pin and owned-dial
     let closed = 0;
     const window = {resourceClass, caption: 'LittleLauncherFlyout:test:3132:2541' + suffix,
       closeWindow() {closed++;}};
-    const workspace = {windowAdded: {connect() {}}, windowActivated: {connect(fn) {activated.push(fn);}},
+    const workspace = {windowAdded: {connect() {}}, windowRemoved: {connect() {}}, windowActivated: {connect(fn) {activated.push(fn);}},
       windowList: () => [window]};
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../desktop/kwin/contents/code/main.js'), 'utf8'), {workspace});
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../desktop/kwin/main.js'), 'utf8'), {workspace});
     for (const callback of activated) callback({resourceClass: 'foreign', caption: 'Foreign'});
     assert.equal(closed, closes, suffix);
   }
@@ -76,4 +76,29 @@ test('device-local saved positions override tray placement and clamp to the curr
   const area={x:0,y:0,width:1920,height:1032};
   assert.deepEqual(place({x:1800,y:1040},area,undefined,1,false,0,[220,180]),{x:220,y:180,width:300,height:200});
   assert.deepEqual(place({x:1800,y:1040},area,undefined,1,false,0,[5000,-5000]),{x:1612,y:8,width:300,height:200});
+});
+
+
+test('a window opened from a tray flyout stays above it until the flyout closes',()=>{
+  const handlers={added:[],activated:[],removed:[]},connect=list=>({connect(fn){list.push(fn);},disconnect(){}}),order=[];
+  const signal={connect(){},disconnect(){}},host='io.github.RyanEwen.LittleLauncher';
+  const flyout={resourceClass:host+'.Web',caption:'LittleLauncherFlyout:test:10:10:owned',closeWindow(){},interactiveMoveResizeFinished:signal};
+  const settings={resourceClass:host,caption:'Launcher settings',keepAbove:false};
+  const popup={resourceClass:host,caption:'',popupWindow:true,keepAbove:false};
+  const foreign={resourceClass:'foreign',caption:'Foreign',keepAbove:false};
+  let windows=[flyout,settings,popup,foreign];
+  const workspace={activeWindow:flyout,windowAdded:connect(handlers.added),windowActivated:connect(handlers.activated),
+    windowRemoved:connect(handlers.removed),windowList:()=>windows,screenAt:()=>null,raiseWindow:window=>order.push(window)};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../desktop/kwin/main.js'),'utf8'),{workspace});
+  const fire=(name,window)=>handlers[name].forEach(fn=>fn(window));
+  fire('added',popup);assert.equal(workspace.activeWindow,flyout);
+  fire('added',settings);assert.equal(workspace.activeWindow,settings);
+  fire('activated',settings);assert.equal(settings.keepAbove,true);
+  fire('activated',flyout);assert.deepEqual(order,[settings]);
+  const portal={resourceClass:'portal',caption:'Open',transientFor:settings,keepAbove:false};
+  fire('activated',portal);assert.equal(settings.keepAbove,true);
+  fire('activated',foreign);assert.deepEqual([foreign.keepAbove,settings.keepAbove],[false,false]);
+  fire('activated',flyout);assert.equal(settings.keepAbove,true);assert.deepEqual(order,[settings,settings]);
+  windows=[settings,popup,foreign];fire('removed',flyout);assert.equal(settings.keepAbove,false);
+  fire('activated',settings);assert.equal(settings.keepAbove,false);
 });

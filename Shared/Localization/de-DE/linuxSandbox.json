@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "Web-Launcher zulassen",
+  "linuxSandbox.description": "Dieses System blockiert die Browser-Sandbox, die Web-Launcher benötigen. Eine Sicherheitsregel nur für Little Launcher lässt sie zu. Zum Hinzufügen oder Entfernen ist ein Administratorpasswort nötig.",
+  "linuxSandbox.askTitle": "Web-Launcher zulassen?",
+  "linuxSandbox.askMessage": "Dieses System blockiert die Browser-Sandbox, die Webseiten voneinander isoliert. Deshalb lassen sich Web-Launcher noch nicht öffnen.\n\nLittle Launcher kann eine Sicherheitsregel hinzufügen, die sie nur für diese App zulässt. Du wirst nach einem Administratorpasswort gefragt, danach startet Little Launcher neu. Du kannst die Regel in den Einstellungen entfernen.",
+  "linuxSandbox.notNow": "Nicht jetzt",
+  "linuxSandbox.addFailed": "Die Sicherheitsregel konnte nicht hinzugefügt werden. Ein Administrator muss Web-Launcher auf diesem System zulassen.",
+  "linuxSandbox.restartTitle": "Little Launcher neu starten?",
+  "linuxSandbox.restartMessage": "Web-Launcher sind auf diesem System zugelassen, sobald Little Launcher neu gestartet ist.",
+  "linuxSandbox.restart": "Neu starten",
+  "linuxSandbox.removeTitle": "Sicherheitsregel entfernen?",
+  "linuxSandbox.removeMessage": "Web-Launcher funktionieren nicht mehr, wenn Little Launcher das nächste Mal startet.",
+  "linuxSandbox.removeFailed": "Die Sicherheitsregel konnte nicht entfernt werden."
+}

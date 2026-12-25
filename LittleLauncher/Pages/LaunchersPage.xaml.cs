@@ -13,7 +13,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using static LittleLauncher.Classes.NativeMethods;
 using Launcher = LittleLauncher.Models.Launcher;
 
 namespace LittleLauncher.Pages;
@@ -475,7 +474,7 @@ public sealed partial class LaunchersPage : Page
 
     // ── Event handlers ──────────────────────────────────────────────
 
-    /// <summary>Adds the messaging templates beside the existing custom creation choices.</summary>
+    /// <summary>Adds the messaging and mail templates beside the existing custom creation choices.</summary>
     private void BuildWebPresetMenu()
     {
         int index = AddLauncherMenu.Items.IndexOf(SharedLauncherSeparator);
@@ -485,7 +484,7 @@ public sealed partial class LaunchersPage : Page
             var item = new MenuFlyoutItem
             {
                 Text = preset.Name,
-                Icon = new FontIcon { Glyph = "\uE8F2" },
+                Icon = new FontIcon { Glyph = preset.Glyph },
                 Tag = preset,
             };
             ToolTipService.SetToolTip(item, UiText.Get("launchers.addMenu.messagingPresetHint"));
@@ -494,7 +493,7 @@ public sealed partial class LaunchersPage : Page
         }
     }
 
-    /// <summary>Creates a complete preset and opens its page after the Add menu dismisses.</summary>
+    /// <summary>Adds a complete preset. Nothing opens: its card and tray icon show it is there.</summary>
     private void AddWebPreset_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuFlyoutItem { Tag: WebLauncherPreset preset })
@@ -507,16 +506,6 @@ public sealed partial class LaunchersPage : Page
 
         // Site icons arrive through the same bookmark/page favicon pipeline as a custom launcher.
         _ = WebFlyoutWindow.FetchBookmarkIconAsync(launcher, launcher.WebBookmarks[0]);
-        DispatcherQueue.TryEnqueue(() =>
-        {
-            if (MainWindow.Current is not { } owner)
-            {
-                return;
-            }
-
-            GetCursorPos(out var point);
-            LauncherPanels.Toggle(owner, point.X, point.Y, launcher.Id);
-        });
     }
 
     /// <summary>Persists a new launcher and refreshes its tray icon and settings card together.</summary>

@@ -69,7 +69,8 @@ Run it *before* deleting the folder: it lives in that folder, and it does not re
 | Settings, icons and browser profiles (with their sign-ins) | `~/.config/little-launcher/` |
 | Login startup entry | `~/.config/autostart/little-launcher.desktop` |
 | Application menu entries and icon | `~/.local/share/applications/io.github.RyanEwen.LittleLauncher.desktop`, `~/.local/share/applications/io.github.RyanEwen.LittleLauncher.Web.desktop`, `~/.local/share/icons/hicolor/256x256/apps/io.github.RyanEwen.LittleLauncher.png` |
-| KDE window-placement helper, if installed from System | `~/.local/share/kwin/scripts/little-launcher/` |
+| KDE window-placement script, only left behind when the app did not close normally | `~/.local/share/io.github.RyanEwen.LittleLauncher/` |
+| Security rule for web launchers, on Ubuntu when it was allowed. Removing it needs an administrator; the app's Settings can do it before the AppImage is deleted | `/etc/apparmor.d/little-launcher-<user ID>` |
 | OneDrive sign-in | The wallet entry labelled "Little Launcher OneDrive"; remove it in the wallet manager or with `secret-tool clear application io.github.RyanEwen.LittleLauncher` |
 
 These are the default locations; `XDG_CONFIG_HOME` and `XDG_DATA_HOME` move them when set.
@@ -176,7 +177,7 @@ chmod +x LittleLauncher-<version>-linux-x64.AppImage
 
 The container receives source and engine read-only and assembles without network. The official type-2 runtime is size/hash locked in `runtime-lock.json`; changes require a reviewed lock update. Zstd payload extraction and relocated imports are checked. The private AppDir is a qualification intermediate, not another delivery format. No RPM/DEB builder is offered. ARM64 remains a future build target.
 
-First production launch registers app-owned user menu entries/icon and enables login startup by default. System can turn startup off; that choice survives updates. Entries point at the stable AppImage file, never its temporary mount. Keep the image in its intended writable location. Preview setup stays disabled and never enables real startup. KWin helper installation remains an explicit System action.
+First production launch registers app-owned user menu entries/icon and enables login startup by default. Settings can turn startup off; that choice survives updates. Entries point at the stable AppImage file, never its temporary mount. Keep the image in its intended writable location. Preview setup stays disabled and never enables real startup. On KDE the app loads its KWin script while it runs, unless the user turned that off in Settings; nothing is installed into the desktop's settings.
 
 About offers Check for Updates, Download, and Install and Restart. Automatic checks default on (after startup, then every six hours); downloads and installation require explicit actions. Only newer stable releases from the fixed GitHub repository, matching the exact platform asset name, declared size and SHA-256 digest, are accepted. Downloads are bounded and staged beside a writable, owned, nonsymlink AppImage. Installation waits for normal sync/browser shutdown, releases the instance lock, revalidates the payload and destination, retains `.AppImage.previous`, atomically replaces the image, then restarts with the same data directory. A declined protected-page quit cancels restart intent. Ordinary exit discards a staged download. Immediate execution failure restores the previous image; later startup crashes are not automatically detected. Source and read-only launches can check but cannot self-update. Check preference, startup, browser sessions and positions remain device-local.
 

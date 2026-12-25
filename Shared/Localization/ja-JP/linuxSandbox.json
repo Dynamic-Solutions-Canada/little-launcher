@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "Web ランチャーを許可",
+  "linuxSandbox.description": "このシステムは、Web ランチャーに必要なブラウザーのサンドボックスをブロックしています。Little Launcher 専用のセキュリティ規則で許可できます。追加と削除には管理者パスワードが必要です。",
+  "linuxSandbox.askTitle": "Web ランチャーを許可しますか？",
+  "linuxSandbox.askMessage": "このシステムは、Web ページを分離するブラウザーのサンドボックスをブロックしているため、Web ランチャーをまだ開けません。\n\nLittle Launcher は、このアプリだけに許可するセキュリティ規則を追加できます。管理者パスワードの入力後、Little Launcher が再起動します。規則は設定で削除できます。",
+  "linuxSandbox.notNow": "後で",
+  "linuxSandbox.addFailed": "セキュリティ規則を追加できませんでした。このシステムで Web ランチャーを使うには、管理者の許可が必要です。",
+  "linuxSandbox.restartTitle": "Little Launcher を再起動しますか？",
+  "linuxSandbox.restartMessage": "Little Launcher を再起動すると、このシステムで Web ランチャーを使えるようになります。",
+  "linuxSandbox.restart": "再起動",
+  "linuxSandbox.removeTitle": "セキュリティ規則を削除しますか？",
+  "linuxSandbox.removeMessage": "次回 Little Launcher を起動すると、Web ランチャーは動作しなくなります。",
+  "linuxSandbox.removeFailed": "セキュリティ規則を削除できませんでした。"
+}

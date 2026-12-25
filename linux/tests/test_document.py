@@ -13,6 +13,12 @@ from little_launcher.storage import ConcurrentEditError, DocumentStore
 
 
 class CrossPlatformDocumentTests(unittest.TestCase):
+    def test_new_launchers_share_sign_ins_and_existing_ones_keep_theirs(self):
+        from little_launcher.document import new_launcher
+        self.assertIs(new_launcher('Web', True)['WebSharedProfile'], True)
+        old = {'Launchers': [{'Id': 'a', 'Name': 'A', 'Kind': 1}]}
+        self.assertNotIn('WebSharedProfile', validate_document(old)['Launchers'][0])
+
     def test_hidden_items_and_unknown_metadata_survive_linux_edits(self):
         original = {"Launchers": [{"Id": "same", "Name": "Apps", "FutureLauncher": 7, "Items": [
             {"Name": "Windows", "Path": "C:\\Apps\\editor.exe", "FutureItem": {"opaque": True}},

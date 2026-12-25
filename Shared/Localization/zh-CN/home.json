@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "{{count}} 个启动器。",
   "home.summary.launchers.other": "{{count}} 个启动器。",
   "home.summary.hiddenOnLinux.one": "{{count}} 个在 Linux 上已禁用，因为它属于其他操作系统。",
-  "home.summary.hiddenOnLinux.other": "{{count}} 个在 Linux 上已禁用，因为它们属于其他操作系统。"
+  "home.summary.hiddenOnLinux.other": "{{count}} 个在 Linux 上已禁用，因为它们属于其他操作系统。",
+  "home.syncCard.linuxDescription": "通过 OneDrive 保持启动器同步"
 }

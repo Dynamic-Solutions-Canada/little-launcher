@@ -28,7 +28,7 @@ class TemporaryPreviewIntegration(DesktopIntegration):
         """Permit only this preview instance and its current launcher IDs, including downloads."""
         if not self.identifiers or any(not re.fullmatch(r'[a-zA-Z0-9-]+', value) for value in self.identifiers):
             raise OSError('No valid preview launcher identities were found.')
-        source = (ROOT / 'desktop/kwin/contents/code/main.js').read_text()
+        source = (ROOT / 'desktop/kwin/main.js').read_text()
         source = source.replace("'io.github.RyanEwen.LittleLauncher.Web'", repr(self.browser_id))
         source = source.replace("'io.github.RyanEwen.LittleLauncher'", repr(self.application_id))
         source = source.replace("'org.littlelauncher.Placement'", repr(SERVICE + '.Preview.p' + self.preview_id), 1)

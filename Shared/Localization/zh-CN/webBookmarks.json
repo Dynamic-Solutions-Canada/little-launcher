@@ -26,7 +26,6 @@
   "webBookmarks.prompt.addFolder": "添加文件夹",
   "webBookmarks.prompt.addBookmark": "添加书签",
   "webBookmarks.prompt.editBookmark": "编辑书签",
-  "webBookmarks.prompt.section": "书签",
   "webBookmarks.prompt.renameBookmark": "重命名书签",
   "webBookmarks.prompt.editAddress": "编辑地址",
   "webBookmarks.alreadyInBar": "该页面已在书签栏中。",

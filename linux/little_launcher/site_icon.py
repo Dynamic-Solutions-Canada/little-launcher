@@ -5,6 +5,7 @@ from PySide6.QtGui import QImageReader
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 from . import i18n
 from .document import DocumentError
+from .public_request import public_request
 
 MAX_BYTES=256*1024
 
@@ -24,16 +25,29 @@ def favicon_url(address):
         raise DocumentError(i18n.t('icons.website.invalidAddress')) from None
 
 
-def normalized_png(raw):
+def decoded_image(raw):
+    """Decode a bounded raster icon, taking the largest picture an ICO file holds. None when it is not usable."""
     if not isinstance(raw,bytes) or not raw or len(raw)>MAX_BYTES:return None
     source=QBuffer();source.setData(QByteArray(raw));source.open(QIODevice.ReadOnly)
     reader=QImageReader(source)
     if bytes(reader.format()).lower() not in (b'png',b'ico',b'jpeg',b'webp'):return None
-    size=reader.size()
-    if not size.isValid() or size.width()>1024 or size.height()>1024:return None
-    image=reader.read()
-    if image.isNull():return None
+    best=None
+    for _ in range(max(1,min(reader.imageCount(),32))):
+        size=reader.size()
+        if not size.isValid() or size.width()>1024 or size.height()>1024:return None
+        image=reader.read()
+        if image.isNull():break
+        if best is None or image.width()>best.width():best=image
+        if not reader.jumpToNextImage():break
+    return best
+
+
+def normalized_png(raw,texts=None):
+    """The icon as a PNG of at most 64 pixels, or None. ``texts`` are stored in the file as PNG text."""
+    image=decoded_image(raw)
+    if image is None:return None
     image=image.scaled(64,64,Qt.KeepAspectRatio,Qt.SmoothTransformation)
+    for key,value in (texts or {}).items():image.setText(key,value)
     output=QBuffer();output.open(QIODevice.WriteOnly)
     return bytes(output.data()) if image.save(output,'PNG') else None
 
@@ -53,10 +67,7 @@ class SiteIconPreview(QObject):
         self.cancel();self.generation+=1
         try:url=favicon_url(address)
         except DocumentError as error:self.failed.emit(str(error));return
-        request=QNetworkRequest(url)
-        request.setAttribute(QNetworkRequest.RedirectPolicyAttribute,QNetworkRequest.ManualRedirectPolicy)
-        for attribute in (QNetworkRequest.CookieLoadControlAttribute,QNetworkRequest.CookieSaveControlAttribute,QNetworkRequest.AuthenticationReuseAttribute):
-            request.setAttribute(attribute,QNetworkRequest.Manual)
+        request=public_request(url)
         request.setRawHeader(b'Accept',b'image/png,image/x-icon,image/vnd.microsoft.icon,image/jpeg,image/webp')
         reply=self.manager.get(request);self.reply=reply;self.raw=bytearray()
         reply.readyRead.connect(self.read_ready)

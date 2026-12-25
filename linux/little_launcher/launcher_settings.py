@@ -2,19 +2,23 @@
 from copy import deepcopy
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QRect, QSize, QSignalBlocker, Qt, QTimer, Signal
-from PySide6.QtGui import QFont, QIcon, QPainter, QPalette
+from PySide6.QtCore import QEvent, QPointF, QSize, QSignalBlocker, Qt, QTimer, Signal
+from PySide6.QtGui import QFont, QPainter, QPalette
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
-    QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QStyle,
-    QStyleOption, QStyleOptionToolButton, QToolButton, QVBoxLayout, QWidget,
+    QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
+    QMessageBox, QPushButton, QScrollArea, QSizePolicy, QSpinBox,
+    QToolButton, QVBoxLayout, QWidget,
 )
 
 from . import i18n
 from .document import DocumentError, normalize_web_address, shows_bookmark_bar, web_address
 from .icons import LauncherIcons
 from .icon_glyphs import PRESETS
-from .launcher_card import LauncherCard
+from .launcher_card import CARD_RADIUS, LauncherCard, paint_action, paint_chevron, surface_colors
+from .elided_combo import ElidedComboBox
+from .symbols import show_symbol
+from .toggle_switch import ToggleSwitch
+from .dialog_focus import fields_before_buttons
 from .bookmark_picker import BookmarkPicker
 from .icon_picker import IconPicker
 from .anchor_picker import AnchorPicker
@@ -33,8 +37,12 @@ def text_label(text, pixels=14, muted=False):
 
 
 class SettingsRow(QWidget):
-    """Label/subtitle at left, natural-height control at right; long addresses are stacked."""
-    def __init__(self, title, subtitle, control, stacked=False, parent=None):
+    """Label and subtitle at left, natural-height control at right.
+
+    ``stacked`` puts the control under the text instead, for long addresses and button groups.
+    ``icon`` is an optional 20-pixel symbol before the text. An empty subtitle takes no space.
+    """
+    def __init__(self, title, subtitle, control, stacked=False, parent=None, icon=None):
         super().__init__(parent)
         self.title = title
         self.control = control
@@ -46,12 +54,26 @@ class SettingsRow(QWidget):
         labels.setMinimumWidth(0)
         label_layout = QVBoxLayout(labels)
         label_layout.setContentsMargins(0, 0, 0, 0)
-        label_layout.setSpacing(2 if stacked else 0)
+        label_layout.setSpacing(2)
+        # Stretches keep the two lines together when the control beside them is taller.
+        label_layout.addStretch()
         label_layout.addWidget(text_label(title))
         self.subtitle = text_label(subtitle, 12, True)
         self.subtitle.setMinimumWidth(0)
-        self.subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        # Change only the horizontal policy: a new policy object would lose height-for-width, and
+        # the wrapped text would be given a wrong height.
+        policy = self.subtitle.sizePolicy()
+        policy.setHorizontalPolicy(QSizePolicy.Ignored)
+        self.subtitle.setSizePolicy(policy)
+        self.subtitle.setVisible(bool(subtitle))
         label_layout.addWidget(self.subtitle)
+        label_layout.addStretch()
+        if icon is not None:
+            picture = QLabel()
+            picture.setFixedSize(20, 20)
+            show_symbol(picture, icon)
+            layout.addWidget(picture)
+            layout.addSpacing(4)
         if stacked:
             layout.addWidget(labels)
             layout.addWidget(control)
@@ -63,7 +85,7 @@ class SettingsRow(QWidget):
 
 
 class SectionHeader(QToolButton):
-    """Native expander hit target with left title and right disclosure arrow."""
+    """Expander hit target with left title and right disclosure arrow."""
     def __init__(self, title, parent=None):
         super().__init__(parent)
         self.setText(title)
@@ -74,37 +96,31 @@ class SectionHeader(QToolButton):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
     def paintEvent(self, event):
-        option = QStyleOptionToolButton()
-        self.initStyleOption(option)
-        option.text = ''
-        option.state &= ~QStyle.State_On
-        option.icon = QIcon()
         painter = QPainter(self)
-        self.style().drawComplexControl(QStyle.CC_ToolButton, option, painter, self)
+        paint_action(self, painter, CARD_RADIUS)
         font = QFont(self.font())
         font.setPixelSize(14)
         painter.setFont(font)
-        painter.setPen(self.palette().buttonText().color())
+        color = surface_colors().text
+        painter.setPen(color)
         painter.drawText(self.rect().adjusted(16, 0, -44, 0), Qt.AlignLeft | Qt.AlignVCenter, self.text())
-        arrow = QStyleOption()
-        arrow.initFrom(self)
-        arrow.rect = QRect(self.width() - 28, (self.height() - 12) // 2, 12, 12)
-        self.style().drawPrimitive(QStyle.PE_IndicatorArrowDown if self.isChecked() else QStyle.PE_IndicatorArrowRight,
-                                   arrow, painter, self)
+        paint_chevron(painter, QPointF(self.width() - 22, self.height() / 2), color,
+                      'up' if self.isChecked() else 'down')
 
 
 class LauncherDialog(QDialog):
     """A 560px launcher-specific form; item/bookmark dialogs keep their separate contracts."""
     profile_action_requested = Signal(str)
 
-    def __init__(self, launcher, parent=None, controller=None, position_supported=False, page_icon=None):
+    def __init__(self, launcher, parent=None, controller=None, position_supported=False, page_icon=None, setup=False):
+        """``setup`` is for a launcher that was just added: the last button names the step that follows."""
         super().__init__(parent)
+        self.setup = setup
         self.position_supported = position_supported
         self.page_icon = page_icon
         self.page_icon_address = web_address(launcher)
         self.original = deepcopy(launcher)
         self.setWindowTitle(i18n.t('launcherSettings.title'))
-        self.setWindowIcon(LauncherIcons.resolve(launcher))
         self.resize(560, 560)
         self.setMinimumWidth(400)
         self.section_widgets = {}
@@ -114,17 +130,23 @@ class LauncherDialog(QDialog):
         outer.setSpacing(0)
         self.form_scroll = QScrollArea()
         self.form_scroll.setFrameShape(QFrame.NoFrame)
+        self.form_scroll.setFocusPolicy(Qt.NoFocus)
         self.form_scroll.setWidgetResizable(True)
         self.form_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         body = QWidget()
-        self.sections = QVBoxLayout(body)
-        self.sections.setContentsMargins(0, 0, 0, 0)
+        # Spare height goes below the sections. Aligning their layout to the top does not do that: Qt ignores it
+        # for a widget's own layout, and an open section stretches.
+        column = QVBoxLayout(body)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        self.sections = QVBoxLayout()
         self.sections.setSpacing(12)
-        self.sections.setAlignment(Qt.AlignTop)
+        column.addLayout(self.sections)
+        column.addStretch(1)
         self.form_scroll.setWidget(body)
         outer.addWidget(self.form_scroll, 1)
         outer.addSpacing(16)
-        footer = QHBoxLayout()
+        footer = self.footer = QHBoxLayout()
         footer.addStretch()
         self.done_button = QPushButton(i18n.t('common.done'))
         self.done_button.setAutoDefault(False)
@@ -141,7 +163,7 @@ class LauncherDialog(QDialog):
         self.name.setFixedWidth(160)
         self.name.installEventFilter(self)
         self.row(general, i18n.t('common.name'), i18n.t('launcherSettings.name.description'), self.name)
-        self.kind = QComboBox()
+        self.kind = ElidedComboBox()
         self.kind.addItem(i18n.t('launcherSettings.type.shortcuts'), 0)
         self.kind.addItem(i18n.t('launcherSettings.type.web'), 1)
         kind = launcher.get('Kind', 0)
@@ -171,9 +193,12 @@ class LauncherDialog(QDialog):
         icon_controls = QWidget()
         icon_layout = QHBoxLayout(icon_controls)
         icon_layout.setContentsMargins(0, 0, 0, 0)
-        choose_icon = QPushButton(i18n.t('launcherSettings.icon.choose'))
+        # The icon itself is the label, as on Windows; assistive technology and the tooltip get words.
+        choose_icon = QPushButton('…')
+        choose_icon.setAccessibleName(i18n.t('launcherSettings.icon.choose'))
+        choose_icon.setToolTip(i18n.t('launcherSettings.icon.choose'))
         self.choose_icon = choose_icon
-        choose_icon.setIconSize(QSize(28, 28))
+        choose_icon.setIconSize(QSize(20, 20))
         choose_icon.clicked.connect(self._pick_icon)
         icon_layout.addWidget(choose_icon)
         self.row(appearance, i18n.t('common.icon'), i18n.t('launcherSettings.icon.description'), icon_controls)
@@ -185,7 +210,7 @@ class LauncherDialog(QDialog):
         self.custom_row.subtitle.setToolTip(self.custom_icon.text())
         self.show_tray = self.toggle(not launcher.get('NIconHide', False))
         self.row(appearance, i18n.t('launcherSettings.showInTray.title'), i18n.t('launcherSettings.showInTray.description'), self.show_tray)
-        self.view = QComboBox()
+        self.view = ElidedComboBox()
         for label, value in [('launcherSettings.viewMode.icons', 0), ('launcherSettings.viewMode.smallIcons', 2), ('launcherSettings.viewMode.list', 1)]:
             self.view.addItem(i18n.t(label), value)
         view = launcher.get('ViewMode', 0)
@@ -194,7 +219,7 @@ class LauncherDialog(QDialog):
         self.view.setCurrentIndex(self.view.findData(view))
         self.view.setFixedWidth(160)
         self.view_row = self.row(appearance, i18n.t('launcherSettings.viewMode.title'), i18n.t('launcherSettings.viewMode.description'), self.view)
-        self.columns = QComboBox()
+        self.columns = ElidedComboBox()
         for value in range(1, 13):
             self.columns.addItem(str(value), value)
         self.columns.setCurrentIndex(max(0, self.columns.findData(launcher.get('IconModeIconsPerRow', 3))))
@@ -230,14 +255,14 @@ class LauncherDialog(QDialog):
         size_layout.addWidget(self.height_box)
         self.row(size, i18n.t('launcherSettings.flyoutSize.title'), i18n.t('launcherSettings.flyoutSize.description'), size_control)
 
-        self.zoom = QComboBox()
+        self.zoom = ElidedComboBox()
         zoom = launcher.get('WebZoomPercent') or 100
         for value in sorted(set([50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, zoom])):
             self.zoom.addItem(i18n.t('launcherSettings.zoom.percent', percent=value), value)
         self.zoom.setCurrentIndex(self.zoom.findData(zoom))
         self.zoom.setFixedWidth(160)
         self.row(size, i18n.t('launcherSettings.zoom.title'), i18n.t('launcherSettings.zoom.description'), self.zoom)
-        self.anchor = QComboBox()
+        self.anchor = ElidedComboBox()
         for label, value in AnchorPicker.choices():
             if value != 10 or position_supported:
                 self.anchor.addItem(label, value)
@@ -245,7 +270,7 @@ class LauncherDialog(QDialog):
         if self.anchor.findData(anchor) < 0:
             self.anchor.addItem(i18n.t('launcherSettings.opensAt.preserved'), anchor)
         self.anchor.setCurrentIndex(self.anchor.findData(anchor))
-        self.anchor.setMinimumWidth(120);self.anchor.setMaximumWidth(200)
+        self.anchor.setMinimumWidth(160);self.anchor.setMaximumWidth(220)
         self.anchor.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Fixed)
         anchor_control=QWidget();anchor_layout=QHBoxLayout(anchor_control);anchor_layout.setContentsMargins(0,0,0,0);anchor_layout.addWidget(self.anchor,1)
         self.anchor_picker_button=QPushButton(i18n.t('launcherSettings.opensAt.choose'));self.anchor_picker_button.clicked.connect(self._pick_anchor);anchor_layout.addWidget(self.anchor_picker_button)
@@ -254,14 +279,14 @@ class LauncherDialog(QDialog):
         self.row(size, i18n.t('launcherSettings.rememberSize.title'), i18n.t('launcherSettings.rememberSize.description'), self.remember_size)
 
         behavior = self.section('Behavior', 'launcherSettings.section.behavior')
-        self.policy = QComboBox()
+        self.policy = ElidedComboBox()
         for label, value in [('launcherSettings.hiddenPolicy.unloadWhenIdle', 0), ('launcherSettings.hiddenPolicy.suspend', 1), ('launcherSettings.hiddenPolicy.keepRunning', 2)]:
             self.policy.addItem(i18n.t(label), value)
         policy = launcher.get('WebHiddenPolicy', 0)
         if self.policy.findData(policy) < 0:
             self.policy.addItem(i18n.t('launcherSettings.hiddenPolicy.preserved'), policy)
         self.policy.setCurrentIndex(self.policy.findData(policy))
-        self.policy.setFixedWidth(200)
+        self.policy.setMinimumWidth(200);self.policy.setMaximumWidth(260)
         self.row(behavior, i18n.t('launcherSettings.hiddenPolicy.title'), i18n.t('launcherSettings.hiddenPolicy.description'), self.policy, key='When Hidden')
         self.idle = QSpinBox()
         self.idle.setRange(1, 720)
@@ -294,11 +319,11 @@ class LauncherDialog(QDialog):
         self.fullscreen_window.toggled.connect(self.fullscreen_video.setEnabled)
 
         privacy = self.section('Privacy and sign-ins', 'launcherSettings.section.privacyAndSignIns')
-        self.profile = QComboBox()
+        self.profile = ElidedComboBox()
         self.profile.addItem(i18n.t('launcherSettings.signIns.shared'), True)
         self.profile.addItem(i18n.t('launcherSettings.signIns.private'), False)
         self.profile.setCurrentIndex(self.profile.findData(launcher.get('WebSharedProfile', False)))
-        self.profile.setFixedWidth(200)
+        self.profile.setMinimumWidth(200);self.profile.setMaximumWidth(260)
         self.row(privacy, i18n.t('launcherSettings.signIns.title'), i18n.t('launcherSettings.signIns.description'), self.profile)
 
         clear = self.clear_data_button = QPushButton(i18n.t('launcherSettings.browsingData.clear'))
@@ -326,10 +351,17 @@ class LauncherDialog(QDialog):
                 control.currentIndexChanged.connect(self._commit_live)
             for control in self.findChildren(QSpinBox):
                 control.valueChanged.connect(self._commit_live)
-            for control in self.findChildren(QCheckBox):
+            for control in self.findChildren(ToggleSwitch):
                 control.toggled.connect(self._commit_live)
             self.name.editingFinished.connect(self._commit_live)
             self.url.editingFinished.connect(self._commit_live)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not event.spontaneous():
+            if self.setup and self.web:
+                self.url.setFocus()  # The one thing a new web launcher needs.
+            fields_before_buttons(self, self.footer, self.done_button)
 
     def _commit_live(self, *_):
         """Apply one completed control edit with the full-source preimage, as Windows does."""
@@ -348,16 +380,13 @@ class LauncherDialog(QDialog):
             return False
         self.original = deepcopy(value)
         self._last_form = deepcopy(value)
-        self.setWindowIcon(LauncherIcons.resolve(value))
         self._refresh_profile_actions()
         return True
 
     @staticmethod
     def toggle(checked):
-        control = QCheckBox()
+        control = ToggleSwitch()
         control.setChecked(checked)
-        control.setFixedWidth(40)
-        control.setLayoutDirection(Qt.RightToLeft)
         return control
 
     def section(self, key, title):
@@ -416,6 +445,8 @@ class LauncherDialog(QDialog):
 
     def refresh_visibility(self):
         self.web = self.kind.currentData() == 1
+        # A web launcher has no items, so nothing follows its settings.
+        self.done_button.setText(i18n.t('launcherSettings.nextAddItems' if self.setup and not self.web else 'common.done'))
         self.address_row.setVisible(self.web)
         for row in (self.view_row, self.title_row):
             row.setVisible(not self.web)

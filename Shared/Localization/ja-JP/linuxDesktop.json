@@ -1,14 +1,10 @@
 {
   "linuxDesktop.title": "デスクトップとの統合",
   "linuxDesktop.placement.title": "ランチャーをトレイアイコンの横に開く",
-  "linuxDesktop.placement.description": "ランチャーのウィンドウを画面の中央ではなく、クリックしたアイコンの横に表示します。",
-  "linuxDesktop.enable": "トレイ基準の配置を有効にする",
-  "linuxDesktop.update": "トレイ基準の配置を更新",
+  "linuxDesktop.placement.description": "ランチャーのウィンドウを画面の中央ではなく、クリックしたアイコンの横に表示します。Little Launcher の実行中だけ読み込まれる小さな KWin スクリプトを使用します。",
   "linuxDesktop.status.onPreview": "このプレビューでオン",
   "linuxDesktop.status.off": "オフ · ランチャーは通常のウィンドウとして開きます",
   "linuxDesktop.status.unavailable": "このデスクトップでは利用できません。ランチャーは通常のウィンドウとして開きます。",
-  "linuxDesktop.enableTooltip": "ユーザーアカウントでウィンドウの配置を有効にします。管理者権限は不要です。",
-  "linuxDesktop.kdeOnly": "トレイ基準の配置は、現在 KDE Plasma で利用できます。",
   "linuxDesktop.autostartFailed": "ログイン時の起動設定は変更されませんでした",
   "linuxDesktop.controlSocketUnavailable": "アプリケーションのプライベート制御ソケットを利用できません。",
   "linuxDesktop.autostartTitle": "ログイン時の起動",
@@ -25,6 +21,5 @@
   "linuxDesktop.pathControlCharacters": "アプリケーションのパスに、サポートされていない制御文字が含まれています。",
   "linuxDesktop.qdbusMissing": "KDE の D-Bus ツールがインストールされていません。",
   "linuxDesktop.gnomeUnavailable": "GNOME でのトレイ基準の配置はまだ利用できません。通常のウィンドウモードは引き続き利用できます。",
-  "linuxDesktop.kwriteconfigMissing": "KDE の設定ツールがインストールされていません。",
   "linuxDesktop.integrationNotLoaded": "デスクトップとの統合を読み込めませんでした。通常のウィンドウモードは引き続き有効です。"
 }

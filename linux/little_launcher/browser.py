@@ -1,7 +1,6 @@
 """Private inherited-pipe control of the isolated Electron browser process."""
 import hashlib
 import base64
-from urllib.parse import urlsplit
 import json
 import os
 from pathlib import Path
@@ -13,6 +12,8 @@ from . import i18n
 from .desktop import ROOT, native_theme
 from .document import DocumentError, normalize_web_address, shows_bookmark_bar, web_address
 from .icons import LauncherIcons
+from .page_icons import PageIcons, same_site
+from .sandbox_permission import SandboxPermission
 from .web_sessions import WebSessions
 
 
@@ -30,12 +31,15 @@ class BrowserHost(QObject):
     quit_ready = Signal()
     quit_cancelled = Signal()
     failed = Signal(str)
+    permission_needed = Signal()
     notice = Signal(str)
+    launcher_icon_changed = Signal()
 
     def __init__(self, directory, parent=None):
         super().__init__(parent)
         self.directory = directory
         self.sessions = WebSessions(directory)
+        self.permission = SandboxPermission(self)
         self.position_for = lambda identifier: None
         self.position_supported = lambda identifier: False
         self.session_warning_shown = False
@@ -50,6 +54,7 @@ class BrowserHost(QObject):
         self.quitting = False
         self.launchers = {}
         self.page_icons = {}
+        self.stored_icons = LauncherIcons.page_icons = PageIcons(directory)
         self.activity = {}
 
     def _start(self):
@@ -58,6 +63,13 @@ class BrowserHost(QObject):
         if not Path(engine).is_file():
             self.failed.emit(i18n.t('linuxBrowser.engineMissing'))
             self.pending.clear()
+            return
+        if self.permission.blocked():
+            # Loading a page ahead of time is no reason to interrupt; anything the user did is.
+            asked = any(message.get('type') != 'configure' for message in self.pending)
+            self.pending.clear()
+            if asked:
+                self.permission_needed.emit()
             return
         self.process.setProgram(engine)
         arguments = [str(ROOT / 'browser/main.cjs'), '--launcher-data=' + str(self.directory / 'browser'),
@@ -169,9 +181,9 @@ class BrowserHost(QObject):
         if not cached or not launcher:
             return None
         try:
-            if (urlsplit(cached[0]).scheme, urlsplit(cached[0]).netloc) != (urlsplit(normalize_web_address(web_address(launcher))).scheme, urlsplit(normalize_web_address(web_address(launcher))).netloc):
+            if not same_site(normalize_web_address(web_address(launcher)), cached[0]):
                 return None
-        except ValueError:
+        except DocumentError:
             return None
         return cached[1]
 
@@ -199,14 +211,16 @@ class BrowserHost(QObject):
             if not launcher or not isinstance(address, str) or not isinstance(encoded, str) or len(encoded) > 350000:
                 return
             try:
-                origin = urlsplit(normalize_web_address(web_address(launcher)))
-                actual = urlsplit(address)
-                if actual.scheme != origin.scheme or actual.netloc != origin.netloc:
+                if not same_site(normalize_web_address(web_address(launcher)), address):
                     return
                 from .site_icon import normalized_png
-                png = normalized_png(base64.b64decode(encoded, validate=True))
+                raw = base64.b64decode(encoded, validate=True)
+                png = normalized_png(raw)
                 if png:
                     self.page_icons[identifier] = (address, png)
+                    # A website shortcut's own window is not a launcher, so it keeps no icon.
+                    if not identifier.startswith('shortcut-') and self.stored_icons.adopt(launcher, raw):
+                        self.launcher_icon_changed.emit()
             except (ValueError, DocumentError):
                 return
         elif kind == 'extensions-state':

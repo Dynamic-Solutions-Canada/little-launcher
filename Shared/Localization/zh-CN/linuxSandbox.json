@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "允许网页启动器",
+  "linuxSandbox.description": "此系统阻止了网页启动器所需的浏览器沙盒。仅针对 Little Launcher 的安全规则可以允许它。添加或移除该规则需要管理员密码。",
+  "linuxSandbox.askTitle": "允许网页启动器？",
+  "linuxSandbox.askMessage": "此系统阻止了用于隔离网页的浏览器沙盒，因此网页启动器暂时无法打开。\n\nLittle Launcher 可以添加一条安全规则，仅允许此应用使用沙盒。系统会要求输入管理员密码，随后 Little Launcher 会重新启动。你可以在“设置”中移除该规则。",
+  "linuxSandbox.notNow": "暂不",
+  "linuxSandbox.addFailed": "无法添加安全规则。需要管理员允许此系统使用网页启动器。",
+  "linuxSandbox.restartTitle": "重新启动 Little Launcher？",
+  "linuxSandbox.restartMessage": "Little Launcher 重新启动后，此系统即可使用网页启动器。",
+  "linuxSandbox.restart": "重新启动",
+  "linuxSandbox.removeTitle": "移除安全规则？",
+  "linuxSandbox.removeMessage": "下次启动 Little Launcher 时，网页启动器将停止工作。",
+  "linuxSandbox.removeFailed": "无法移除安全规则。"
+}

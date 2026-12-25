@@ -8,6 +8,7 @@ from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionToolButton, QToo
 from . import i18n
 from .desktop import item_icon
 
+from .symbols import show_symbol
 from .item_drag import ItemDrag, MIME_TYPE
 
 
@@ -39,7 +40,7 @@ class ItemButton(QToolButton):
         self.setToolTip(self.item.get('Name', ''))
         self.pencil = QToolButton(self)
         self.pencil.setAutoRaise(True)
-        self.pencil.setIcon(QIcon.fromTheme('document-edit', self.style().standardIcon(QStyle.SP_FileDialogDetailedView)))
+        show_symbol(self.pencil, 'edit')
         self.pencil.setIconSize(QSize(12, 12))
         compact = self.mode == 2 and self.kind == 'item'
         self.pencil.setFixedSize(16 if compact else 20, 16 if compact else 20)
@@ -98,7 +99,7 @@ class ItemButton(QToolButton):
             alignment = Qt.AlignVCenter | (Qt.AlignLeft if self.mode == 1 else Qt.AlignHCenter)
             painter.drawText(rectangle, alignment, painter.fontMetrics().elidedText(text, Qt.ElideRight, rectangle.width()))
         else:
-            painter.setPen(self.palette().buttonText().color())
+            painter.setPen(self.palette().windowText().color())
             size = 20 if self.mode in (1, 2) else 32
             icon_x = 10 if self.mode == 1 else (self.width() - size) // 2
             icon_y = (self.height() - size) // 2 if self.mode in (1, 2) else 8

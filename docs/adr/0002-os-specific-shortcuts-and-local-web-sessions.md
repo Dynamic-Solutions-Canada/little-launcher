@@ -1,4 +1,4 @@
-> The item-level shortcut decision below is superseded by [whole-launcher ownership](0004-whole-launcher-platform-ownership.md). Local browser-session isolation remains current.
+> The item-level shortcut decision below is superseded by [whole-launcher ownership](0004-whole-launcher-platform-ownership.md). Browser sessions stay on this device, but since December 2026 new web launchers share one profile by default, as on Windows; a private one is a choice per launcher.
 
 # Keep OS-specific shortcuts together and website sessions local
 

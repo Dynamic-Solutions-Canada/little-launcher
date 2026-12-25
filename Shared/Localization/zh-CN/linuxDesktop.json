@@ -1,14 +1,10 @@
 {
   "linuxDesktop.title": "桌面集成",
   "linuxDesktop.placement.title": "在托盘图标旁打开启动器",
-  "linuxDesktop.placement.description": "让启动器窗口显示在你单击的图标旁边，而不是在屏幕中央打开。",
-  "linuxDesktop.enable": "启用托盘定位",
-  "linuxDesktop.update": "更新托盘定位",
+  "linuxDesktop.placement.description": "让启动器窗口显示在你单击的图标旁边，而不是在屏幕中央打开。此功能使用一个小型 KWin 脚本，仅在 Little Launcher 运行时加载。",
   "linuxDesktop.status.onPreview": "已为此预览版开启",
   "linuxDesktop.status.off": "关 · 启动器以常规窗口打开",
   "linuxDesktop.status.unavailable": "此桌面不支持。启动器将以常规窗口打开。",
-  "linuxDesktop.enableTooltip": "为你的用户账户启用窗口定位。无需管理员权限。",
-  "linuxDesktop.kdeOnly": "托盘定位目前仅适用于 KDE Plasma。",
   "linuxDesktop.autostartFailed": "登录时启动设置未更改",
   "linuxDesktop.controlSocketUnavailable": "专用应用程序控制套接字不可用。",
   "linuxDesktop.autostartTitle": "登录时启动",
@@ -25,6 +21,5 @@
   "linuxDesktop.pathControlCharacters": "应用程序路径包含不受支持的控制字符。",
   "linuxDesktop.qdbusMissing": "未安装 KDE D-Bus 工具。",
   "linuxDesktop.gnomeUnavailable": "暂不支持锚定的 GNOME 集成。常规窗口模式仍可使用。",
-  "linuxDesktop.kwriteconfigMissing": "未安装 KDE 配置工具。",
   "linuxDesktop.integrationNotLoaded": "无法加载桌面集成。常规窗口模式仍处于活动状态。"
 }

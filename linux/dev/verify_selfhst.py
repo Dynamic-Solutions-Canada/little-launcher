@@ -17,9 +17,9 @@ class Integration:
  enabled=False;available=True
  def enable(self):pass
  def refresh(self):pass
- supported=True
+ def supported(self):return False
  reason=""
-window=SettingsWindow(controller,Integration());window.navigation.setCurrentRow(1);window.show()
+window=SettingsWindow(controller,Integration());window.go_to('launchers');window.show()
 for _ in range(20):app.processEvents();time.sleep(.01)
 from PySide6.QtWidgets import QToolButton
 assert not window.findChild(QToolButton,'launcher-settings-windows-fixture').isEnabled()

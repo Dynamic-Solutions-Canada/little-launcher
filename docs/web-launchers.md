@@ -5,11 +5,11 @@
 
 A launcher whose `Kind` is `LauncherKinds.Web` opens `WebFlyoutWindow` instead of `FlyoutWindow`: a tray-anchored WebView2 on `Launcher.WebUrl`, or on a bar of bookmarks (see below). The motivating case is a Home Assistant dashboard: camera cards and an agenda, one tray click away, and costing nothing while it is not being looked at.
 
-## Messaging creation presets
+## Messaging and mail creation presets
 
-The Add Launcher menu lists WhatsApp, Google Messages, Messenger, Discord, and Teams directly. Selecting one creates and saves an ordinary web launcher and opens the official service page without a settings dialog. `Models/WebLauncherPresets.cs` owns their names, addresses, sizes, and factory. Each instance gets a fresh ID and independent bookmark objects; duplicate names receive a numeric suffix. Presets are only creation defaults and never overwrite later edits.
+The Add Launcher menu lists WhatsApp, Google Messages, Messenger, Discord, Teams, Gmail, and Outlook directly, on Windows and Linux. Selecting one adds an ordinary, complete web launcher and opens nothing: neither the settings dialog nor the page, which would appear unasked over what the user is doing. `Models/WebLauncherPresets.cs` owns their names, addresses, sizes, and factory. Each instance gets a fresh ID and independent bookmark objects; duplicate names receive a numeric suffix. Presets are only creation defaults and never overwrite later edits. `linux/little_launcher/web_presets.py` holds the same list; a Linux test fails when the two differ. Outlook opens `outlook.cloud.microsoft`, whose sign-in is the one the personal address uses too; `outlook.live.com` and `outlook.com` show a signed-out visitor a marketing page instead.
 
-Messaging presets use the existing shared-profile default and `KeepRunning` hidden policy, so closing the panel does not suspend message delivery. The menu tooltip explains background activity and sign-in. Notification, microphone, and camera permissions still use the normal prompts. The service's favicon follows the existing bookmark/page icon pipeline. Normal web creation and shortcut creation share `LaunchersPage.RegisterLauncher` for save, sync, and tray registration. Preset dimensions are DIPs and opening still clamps to the monitor work area.
+Presets use the existing shared-profile default and `KeepRunning` hidden policy, so closing the panel does not suspend message delivery. The menu tooltip explains background activity and sign-in. Notification, microphone, and camera permissions still use the normal prompts. The service's favicon follows the existing bookmark/page icon pipeline. Normal web creation and shortcut creation share `LaunchersPage.RegisterLauncher` for save, sync, and tray registration. Preset dimensions are DIPs and opening still clamps to the monitor work area.
 
 ## Routing and launcher-kind dispatch
 

@@ -112,10 +112,14 @@ def launcher_hidden(launcher: JsonObject, operating_system: str = 'linux') -> bo
 
 
 def new_launcher(name: str, web: bool = False) -> JsonObject:
-    """Create Linux defaults without changing defaults of imported Windows launchers."""
+    """Create a launcher with the choices a new one starts with, without touching launchers that exist.
+
+    New launchers share one browser profile, as on Windows, so signing in once covers them all. That is stored here,
+    not a default when the value is missing: launchers made before must stay on the profile that has their sign-ins.
+    """
     return {
         "Id": str(uuid4()), "Name": name.strip() or "Launcher", "Kind": int(web),
-        "Items": [], "WebBookmarks": [], "WebSharedProfile": False, "Platform": "linux",
+        "Items": [], "WebBookmarks": [], "WebSharedProfile": True, "Platform": "linux",
         "WebShowBookmarkBar": bool(web),
     }
 

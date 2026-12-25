@@ -149,14 +149,34 @@ def native_tray_coordinates():
 
 
 class DesktopIntegration:
-    """Install only the app-owned KWin helper after an explicit setup-button action."""
+    """Place flyouts beside their tray icons on KDE, where only the compositor may position a window.
+
+    A small KWin script does it, for this app's own windows. It is loaded while the app runs and the user wants
+    it, and nothing of it stays in the desktop's settings. ``enabled`` says whether KWin has it now.
+    """
 
     SCRIPT_ID = 'little-launcher'
+    RELEASE_ID = 'little-launcher-release'
 
     def __init__(self):
         self.qdbus = self._find_qdbus()
         self.enabled = False
+        self.wanted = False
         self.refresh()
+
+    @staticmethod
+    def supported():
+        """Whether this desktop can do it. A preview on somebody's desktop never loads the app's own script."""
+        return ('KDE' in os.environ.get('XDG_CURRENT_DESKTOP', '').upper().split(':')
+                and not os.environ.get('LITTLE_LAUNCHER_PREVIEW_ID'))
+
+    @staticmethod
+    def _data():
+        return Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share'))
+
+    def _script_file(self):
+        """KWin reads a file, and it cannot be one inside the AppImage's temporary mount."""
+        return self._data() / 'io.github.RyanEwen.LittleLauncher' / 'kwin-flyouts.js'
 
     @staticmethod
     def _find_qdbus():
@@ -179,38 +199,115 @@ class DesktopIntegration:
         return subprocess.run([self.qdbus, *arguments], check=True, capture_output=True,
                               text=True, timeout=5).stdout.strip()
 
-    def refresh(self):
+    def _scripting(self, method, *arguments):
+        return self._call('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.' + method, *arguments)
+
+    def _is_loaded(self):
         try:
-            self.enabled = self._call('org.kde.KWin', '/Scripting',
-                                      'org.kde.kwin.Scripting.isScriptLoaded', self.SCRIPT_ID) == 'true'
+            return self._scripting('isScriptLoaded', self.SCRIPT_ID) == 'true'
         except (OSError, subprocess.SubprocessError):
-            self.enabled = False
+            return False
+
+    def refresh(self):
+        """Read the current state, and load the script again after KWin restarted and forgot it."""
+        self.enabled = self._is_loaded()
+        if self.wanted and not self.enabled:
+            try:
+                self.enable()
+            except (OSError, subprocess.SubprocessError):
+                pass  # Launchers open as regular windows, and Settings says so.
 
     def supports_launcher(self, identifier):
         """Report this integration's current per-launcher placement capability."""
         return self.enabled
 
+    def set_wanted(self, wanted):
+        """Follow the user's choice. Raises OSError when KWin does not take the script."""
+        self.wanted = wanted and self.supported()
+        if self.wanted:
+            self.enable()
+        elif self.supported():
+            placed = self.enabled
+            self.disable()
+            if placed:
+                self._release_windows()
+
     def enable(self):
-        """Persist and load the packaged helper; regular-window mode survives setup failure."""
+        """Load this version's script, replacing one left by an earlier version or an unclean exit."""
         if 'KDE' not in os.environ.get('XDG_CURRENT_DESKTOP', ''):
             raise OSError(i18n.t('linuxDesktop.gnomeUnavailable'))
-        directory = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')) / 'kwin/scripts' / self.SCRIPT_ID
-        for relative in ['metadata.json', 'contents/code/main.js']:
-            atomic_write(directory / relative, (ROOT / 'desktop/kwin' / relative).read_bytes())
-        self.refresh()
-        if self.enabled:
-            self._call('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.unloadScript', self.SCRIPT_ID)
-        writer = shutil.which('kwriteconfig6')
-        if not writer:
-            raise OSError(i18n.t('linuxDesktop.kwriteconfigMissing'))
-        subprocess.run([writer, '--file', 'kwinrc', '--group', 'Plugins', '--key',
-                        self.SCRIPT_ID + 'Enabled', 'true'], check=True, timeout=5)
-        self._call('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.loadScript',
-                   str(directory / 'contents/code/main.js'), self.SCRIPT_ID)
-        self._call('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting.start')
-        self.refresh()
+        self._remove_installed_script()
+        self._end_release()
+        atomic_write(self._script_file(), (ROOT / 'desktop/kwin/main.js').read_bytes())
+        try:
+            if self._is_loaded():
+                self._scripting('unloadScript', self.SCRIPT_ID)
+            self._scripting('loadScript', str(self._script_file()), self.SCRIPT_ID)
+            self._scripting('start')
+        except subprocess.SubprocessError as error:
+            raise OSError(i18n.t('linuxDesktop.integrationNotLoaded')) from error
+        self.enabled = self._is_loaded()
         if not self.enabled:
             raise OSError(i18n.t('linuxDesktop.integrationNotLoaded'))
+
+    def disable(self):
+        """Take the script out of KWin and remove its file."""
+        self._remove_installed_script()
+        try:
+            if self._is_loaded():
+                self._scripting('unloadScript', self.SCRIPT_ID)
+            self._script_file().unlink(missing_ok=True)
+        except (OSError, subprocess.SubprocessError):
+            pass  # KWin forgets it at the next sign-in.
+        self.enabled = self._is_loaded()
+
+    def _release_file(self):
+        return self._script_file().with_name('kwin-release.js')
+
+    def _release_windows(self):
+        """Let KWin treat this app's open windows as ordinary ones again; unloading the script does not.
+
+        KWin reads the file a moment later, so it stays until positioning is turned on again or the app ends.
+        """
+        try:
+            atomic_write(self._release_file(), (ROOT / 'desktop/kwin/release.js').read_bytes())
+            self._scripting('loadScript', str(self._release_file()), self.RELEASE_ID)
+            self._scripting('start')
+        except (OSError, subprocess.SubprocessError):
+            pass  # A window that was kept above stays so until it is closed.
+
+    def _end_release(self):
+        """Clean up after ``_release_windows``, when it ran."""
+        if not self._release_file().is_file():
+            return
+        try:
+            self._scripting('unloadScript', self.RELEASE_ID)
+            self._release_file().unlink(missing_ok=True)
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    def close(self):
+        """The app ends, so its scripts go too."""
+        if self.wanted:
+            self.disable()
+        self._end_release()
+
+    def _remove_installed_script(self):
+        """Versions up to 1.46 installed the script into the desktop's settings, where it outlived the app."""
+        directory = self._data() / 'kwin/scripts' / self.SCRIPT_ID
+        if not directory.is_dir():
+            return
+        writer = shutil.which('kwriteconfig6')
+        try:
+            if writer:
+                subprocess.run([writer, '--file', 'kwinrc', '--group', 'Plugins', '--key',
+                                self.SCRIPT_ID + 'Enabled', '--delete'], check=True, timeout=5)
+            for relative in ('contents/code/main.js', 'metadata.json'):
+                (directory / relative).unlink(missing_ok=True)
+            for folder in (directory / 'contents/code', directory / 'contents', directory):
+                folder.rmdir()
+        except (OSError, subprocess.SubprocessError):
+            pass  # Harmless when left: the script this version loads takes its place.
 
 
 def native_theme():

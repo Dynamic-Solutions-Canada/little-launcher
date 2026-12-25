@@ -4,8 +4,9 @@ from pathlib import Path
 import shlex
 from PySide6.QtCore import QEvent, QUrl, Qt, Signal
 from PySide6.QtGui import QDesktopServices, QIcon
-from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import  QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QMenu, QMessageBox, QVBoxLayout, QWidget
 
+from .elided_combo import ElidedComboBox
 from . import i18n
 from .catalog import DesktopCatalog
 from .desktop import ICON, launch_item
@@ -28,7 +29,7 @@ class ApplicationList(QWidget):
         self.search = QLineEdit()
         self.search.setPlaceholderText(i18n.t('itemEditor.searchApps'))
         search_row=QHBoxLayout();search_row.addWidget(self.search,1)
-        self.source=QComboBox();self.source.addItems([i18n.t('appPicker.source.all'),i18n.t('appPicker.source.applications'),i18n.t('appPicker.source.webApps')]);search_row.addWidget(self.source);layout.addLayout(search_row)
+        self.source=ElidedComboBox();self.source.addItems([i18n.t('appPicker.source.all'),i18n.t('appPicker.source.applications'),i18n.t('appPicker.source.webApps')]);search_row.addWidget(self.source);layout.addLayout(search_row)
         self.list = QListWidget()
         self.list.setFrameShape(QFrame.NoFrame)
         self.list.setMinimumHeight(180)

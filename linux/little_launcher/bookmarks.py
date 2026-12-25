@@ -83,7 +83,8 @@ class BookmarkActions:
         elif action == 'remove':
             collection, index, item = tree.resolve(path)
             text = i18n.t('webBookmarks.removePrompt.folder') if item.get('IsFolder') else i18n.t('webBookmarks.removePrompt.bookmark')
-            if QMessageBox.question(self.parent, i18n.t('webBookmarks.removePrompt.title'), text) != QMessageBox.Yes:
+            if QMessageBox.question(self.parent, i18n.t('webBookmarks.removePrompt.title'), text,
+                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                 return False
             collection.pop(index)
         elif action == 'step':

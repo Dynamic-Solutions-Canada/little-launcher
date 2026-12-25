@@ -4,15 +4,16 @@ import json
 import os
 from pathlib import Path
 
-from PySide6.QtCore import QUrl, QSize, Qt, Signal, QSignalBlocker
-from PySide6.QtGui import QDesktopServices, QFont, QIcon
+from PySide6.QtCore import QSize, Qt, Signal, QSignalBlocker
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QFileDialog, QFrame, QGroupBox, QHBoxLayout, QLabel, QListWidget, QMenu, QScrollArea, QToolButton,
-    QMainWindow, QGraphicsOpacityEffect, QMessageBox, QPushButton, QSizePolicy, QStackedWidget, QStyle, QVBoxLayout, QWidget,
+    QApplication, QDialog, QFileDialog, QGraphicsOpacityEffect, QHBoxLayout, QLabel,
+    QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from . import i18n
-from .desktop import ICON, application_version, set_autostart
+from .about_page import AboutPage
+from .desktop import set_autostart
 from .document import validate_document, DocumentError, launcher_hidden, launcher_supported, new_launcher, sync_envelope, web_address
 from .editor import ItemsEditor
 from .forms import BookmarkDialog, LauncherDialog
@@ -20,10 +21,19 @@ from .storage import atomic_write
 from .portable_icons import pack_icons
 from .bookmarks import BookmarkActions
 from .icons import LauncherIcons
-from .launcher_card import LauncherActionRow, LauncherCard, LauncherCardsColumn
+from .item_toolbar import ActionFlowLayout
+from .app_colors import AppColors
+from .elided_combo import ElidedComboBox
+from .symbols import show_symbol
+from .toggle_switch import ToggleSwitch
+from .launcher_card import Divider, LauncherActionRow, LauncherCard
+from .launcher_settings import SettingsRow, text_label
+from .other_apps_page import OtherAppsPage
+from .sandbox_prompt import SandboxPrompt
+from .settings_navigation import SettingsNavigation
+from .settings_page import CARD_MARGINS, SettingsPage, card
 from .update_controller import UpdateController
-from .update_page import UpdateControls
-from .updates import REPOSITORY
+from .web_presets import WEB_PRESETS
 
 
 class SettingsWindow(QMainWindow):
@@ -36,31 +46,26 @@ class SettingsWindow(QMainWindow):
         super().__init__()
         self.controller = controller
         self.integration = integration
+        self.sandbox = SandboxPrompt(self)
+        self.sandbox.changed.connect(self._show_sandbox)
         self.page_icon_for = lambda identifier: None
         self.bookmark_actions = BookmarkActions(controller, self)
         self.updates=UpdateController(controller,self)
         self.setWindowTitle(i18n.t('settings.windowTitle'))
         self.resize(900, 700)
+        self.navigation = SettingsNavigation()
+        self.pages = QStackedWidget()
+        self.page_widgets = {}
+        self._build_pages()
         body = QWidget()
         self.setCentralWidget(body)
         layout = QHBoxLayout(body)
-        self.navigation = QListWidget()
-        self.navigation.setFrameShape(QFrame.NoFrame)
-        self.navigation.addItems([i18n.t(key) for key in ('home.title', 'launchers.title', 'sync.title', 'settings.nav.system', 'about.title')])
-        for index in range(self.navigation.count()):
-            self.navigation.item(index).setSizeHint(QSize(150, 40))
-        self.navigation.setFixedWidth(180)
-        self.navigation.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         layout.addWidget(self.navigation)
-        self.pages = QStackedWidget()
-        layout.addWidget(self.pages)
-        self.navigation.currentRowChanged.connect(self.pages.setCurrentIndex)
-        self._home()
-        self._launchers()
-        self._sync()
-        self._system()
-        self._about()
-        self.navigation.setCurrentRow(0)
+        layout.addWidget(self.pages, 1)
+        self.navigation.page_selected.connect(self._show_page)
+        self.go_to('home')
         self.controller.changed.connect(self.refresh)
         self.controller.local_changed.connect(self.refresh)
         self.controller.hidden_notice.connect(self.hidden_notice)
@@ -68,42 +73,32 @@ class SettingsWindow(QMainWindow):
         self.editors = {}
         self.refresh()
 
-    def _page(self, title):
-        page = QWidget()
-        outer = QVBoxLayout(page)
-        outer.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea()
-        scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setWidgetResizable(True)
-        body = QWidget()
-        body.setMaximumWidth(1000)
-        layout = QVBoxLayout(body)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.setSpacing(8)
-        heading = QLabel(title)
-        font = heading.font()
-        font.setPixelSize(24)
-        font.setWeight(QFont.DemiBold)
-        heading.setFont(font)
-        layout.addWidget(heading)
-        scroll.setWidget(body)
-        outer.addWidget(scroll)
-        self.pages.addWidget(page)
-        return layout
+    def _build_pages(self):
+        """Create the pages in the family's order: this app's own, then the footer (UI-2)."""
+        def add(key, text, page, symbol):
+            self.navigation.add_page(key, i18n.t(text), symbol)
+            self.page_widgets[key] = page
+            self.pages.addWidget(page)
+        add('home', 'home.title', self._home(), 'home')
+        add('launchers', 'launchers.title', self._launchers(), 'launchers')
+        add('sync', 'sync.title', self._sync(), 'sync')
+        self.navigation.add_gap()
+        add('other-apps', 'kit.nav.other-apps', OtherAppsPage(self.controller.directory / 'promoted-apps'), 'puzzle')
+        add('about', 'kit.nav.about', AboutPage(self.updates), 'info')
+        add('settings', 'kit.settings.title', self._system(), 'settings')
+
+    def _show_page(self, key):
+        self.pages.setCurrentWidget(self.page_widgets[key])
+
+    def go_to(self, key):
+        """Open a page by its stable key: home, launchers, sync, other-apps, about or settings."""
+        self.navigation.go_to(key)
 
     @staticmethod
     def _text(layout, text):
-        label = QLabel(text)
-        label.setWordWrap(True)
+        label = text_label(text, muted=True)
         layout.addWidget(label)
         return label
-
-    @staticmethod
-    def _button(layout, label, callback):
-        button = QPushButton(label)
-        button.clicked.connect(callback)
-        layout.addWidget(button)
-        return button
 
     def hidden_notice(self, text):
         from PySide6.QtCore import Qt
@@ -112,64 +107,41 @@ class SettingsWindow(QMainWindow):
         box.exec()
 
     def _home(self):
-        layout = self._page('Little Launcher')
-        self._text(layout, i18n.t('home.title'))
-        launchers = LauncherActionRow(i18n.t('launchers.title'), i18n.t('home.launchersCard.description'))
-        launchers.clicked.connect(lambda: self.navigation.setCurrentRow(1))
-        layout.addWidget(launchers)
-        cloud = LauncherActionRow(i18n.t('sync.title'), i18n.t('home.syncCard.description'))
-        cloud.clicked.connect(lambda: self.navigation.setCurrentRow(2))
-        layout.addWidget(cloud)
-        self.summary = self._text(layout, '')
-        layout.addStretch()
+        page = SettingsPage('Little Launcher', i18n.t('about.trayDescription'))
+        page.add_section(i18n.t('home.title'))
+        for key, title, description, symbol in (
+                ('launchers', 'launchers.title', 'home.launchersCard.description', 'launchers'),
+                ('sync', 'sync.title', 'home.syncCard.linuxDescription', 'sync')):
+            row = LauncherActionRow(i18n.t(title), i18n.t(description), icon=symbol)
+            row.clicked.connect(lambda _=False, key=key: self.go_to(key))
+            page.content.addWidget(row)
+        self.summary = self._text(page.content, '')
+        return page
 
     def _launchers(self):
-        page = QWidget()
-        self.pages.addWidget(page)
-        outer = QVBoxLayout(page)
-        outer.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea()
-        scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setFocusPolicy(Qt.NoFocus)
-        scroll.setWidgetResizable(True)
-        body = QWidget()
-        body_layout = QVBoxLayout(body)
-        body_layout.setContentsMargins(16, 16, 16, 16)
-        self.launcher_content = LauncherCardsColumn()
-        content = QVBoxLayout(self.launcher_content)
-        content.setContentsMargins(0, 0, 0, 60)
-        content.setSpacing(0)
-        heading = QLabel(i18n.t('launchers.title'))
-        font = QFont(heading.font())
-        font.setPixelSize(24)
-        font.setWeight(QFont.DemiBold)
-        heading.setFont(font)
-        content.addWidget(heading)
-        content.addSpacing(8)
-        description = QLabel(i18n.t('launchers.description'))
-        description.setWordWrap(True)
-        font = QFont(description.font())
-        font.setPixelSize(13)
-        description.setFont(font)
-        content.addWidget(description)
-        content.addSpacing(20)
+        page = SettingsPage(i18n.t('launchers.title'), i18n.t('launchers.description'))
         add = QPushButton(i18n.t('launchers.addButton'))
         add.setObjectName('add-launcher')
-        add.setIcon(QIcon.fromTheme('list-add', self.style().standardIcon(QStyle.SP_FileIcon)))
+        show_symbol(add, 'add')
         menu = QMenu(add)
-        menu.addAction(i18n.t('launchers.addMenu.shortcuts'), lambda: self.add(False))
-        menu.addAction(i18n.t('launchers.addMenu.webPage'), lambda: self.add(True))
+        show_symbol(menu.addAction(i18n.t('launchers.addMenu.shortcuts'), lambda: self.add(False)), 'list')
+        show_symbol(menu.addAction(i18n.t('launchers.addMenu.webPage'), lambda: self.add(True)), 'globe')
+        menu.addSeparator()
+        menu.setToolTipsVisible(True)
+        for preset in WEB_PRESETS:
+            action = menu.addAction(preset.name, lambda preset=preset: self.add_preset(preset))
+            action.setToolTip(i18n.t('launchers.addMenu.messagingPresetHint'))
+            show_symbol(action, preset.symbol)
         add.setMenu(menu)
-        content.addWidget(add, 0, Qt.AlignLeft)
-        content.addSpacing(20)
+        add.setProperty('opensMenu', True)  # Room for the chevron; see app_style.py.
+        page.content.addSpacing(8)
+        page.content.addWidget(add, 0, Qt.AlignLeft)
+        page.content.addSpacing(8)
         self.launcher_cards = QVBoxLayout()
         self.launcher_cards.setContentsMargins(0, 0, 0, 0)
         self.launcher_cards.setSpacing(8)
-        content.addLayout(self.launcher_cards)
-        body_layout.addWidget(self.launcher_content, 0, Qt.AlignHCenter | Qt.AlignTop)
-        body_layout.addStretch()
-        scroll.setWidget(body)
-        outer.addWidget(scroll)
+        page.content.addLayout(self.launcher_cards)
+        return page
 
     @staticmethod
     def _item_count(items):
@@ -183,7 +155,7 @@ class SettingsWindow(QMainWindow):
         card.setObjectName('launcher-card-' + identifier)
         card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
         layout = QVBoxLayout(card)
-        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setContentsMargins(*CARD_MARGINS)
         layout.setSpacing(8)
         header = QHBoxLayout()
         header.setContentsMargins(0, 0, 0, 0)
@@ -208,11 +180,11 @@ class SettingsWindow(QMainWindow):
         controls.setSpacing(4)
         controls.setContentsMargins(0, 0, 0, 0)
         position = next(index for index, row in enumerate(self.controller.launchers) if row['Id'] == identifier)
-        def action(name, tooltip, accessible, theme, fallback, callback, enabled=True):
+        def action(name, tooltip, accessible, symbol, callback, enabled=True):
             button = QToolButton()
             button.setObjectName(name + '-' + identifier)
             button.setAutoRaise(True)
-            button.setIcon(QIcon.fromTheme(theme, self.style().standardIcon(fallback)))
+            show_symbol(button, symbol)
             button.setIconSize(QSize(12, 12))
             button.setFixedSize(24, 24)
             button.setToolTip(i18n.t(tooltip))
@@ -220,17 +192,13 @@ class SettingsWindow(QMainWindow):
             button.setEnabled(enabled)
             button.clicked.connect(callback)
             controls.addWidget(button)
-        action('move-up', 'common.moveUp', 'launchers.card.moveUpNamed', 'go-up', QStyle.SP_ArrowUp, lambda: self.move_launcher(identifier, -1), position > 0)
-        action('move-down', 'common.moveDown', 'launchers.card.moveDownNamed', 'go-down', QStyle.SP_ArrowDown, lambda: self.move_launcher(identifier, 1), position < len(self.controller.launchers) - 1)
-        action('delete-launcher', 'launchers.delete.title', 'launchers.card.deleteNamed', 'edit-delete', QStyle.SP_TrashIcon, lambda: self.remove_launcher(identifier))
+        action('move-up', 'common.moveUp', 'launchers.card.moveUpNamed', 'move-up', lambda: self.move_launcher(identifier, -1), position > 0)
+        action('move-down', 'common.moveDown', 'launchers.card.moveDownNamed', 'move-down', lambda: self.move_launcher(identifier, 1), position < len(self.controller.launchers) - 1)
+        action('delete-launcher', 'common.delete', 'launchers.card.deleteNamed', 'delete', lambda: self.remove_launcher(identifier))
         header.addWidget(self._enabled_switch(launcher))
         header.addLayout(controls)
         layout.addLayout(header)
-        divider = QFrame()
-        divider.setFrameShape(QFrame.HLine)
-        divider.setFrameShadow(QFrame.Plain)
-        divider.setFixedHeight(1)
-        layout.addWidget(divider)
+        layout.addWidget(Divider())
         # Visual-only dimming (matches Windows' 50% opacity) so a launcher disabled on this
         # device can still be edited; unsupported launchers keep their existing disabled look.
         def dim(widget):
@@ -289,10 +257,10 @@ class SettingsWindow(QMainWindow):
         return card
 
     def _enabled_switch(self, launcher):
-        """Header checkbox for "Enabled on this device"; greyed out and off when unsupported here."""
+        """Header switch for "Enabled on this device"; greyed out and off when unsupported here."""
         identifier = launcher['Id']
         name = i18n.t('launchers.card.enabledOnDevice', launcher=launcher.get('Name', 'Launcher'))
-        box = QCheckBox()
+        box = ToggleSwitch()
         box.setObjectName('launcher-enabled-' + identifier)
         box.setToolTip(name)
         box.setAccessibleName(name)
@@ -369,7 +337,7 @@ class SettingsWindow(QMainWindow):
             choice.setText(i18n.plural('launchers.bulk.foundItems', self._item_count(imported)))
             replace = choice.addButton(i18n.t('launchers.bulk.replace'), QMessageBox.AcceptRole)
             append = choice.addButton(i18n.t('common.add'), QMessageBox.ActionRole)
-            choice.addButton(QMessageBox.Cancel)
+            choice.setDefaultButton(choice.addButton(QMessageBox.Cancel))  # Replace discards the current items.
             choice.exec()
             if choice.clickedButton() is append:
                 candidate['Items'] = deepcopy(expected.get('Items', [])) + imported
@@ -383,12 +351,12 @@ class SettingsWindow(QMainWindow):
         from .sync import LauncherSync
         from .sync_page import CloudSyncPage
         self.sync = LauncherSync(self.controller)
-        page = CloudSyncPage(self.sync, self.download_cloud, self.upload_cloud, self.import_file, self.export_file)
-        self.pages.addWidget(page)
+        page = CloudSyncPage(self.sync, self.download_cloud, self.upload_cloud)
         self.sync_status = page.notice
         self.auto_sync = page.automatic
         self.sync.upload_review_ready.connect(self._review_upload)
         self.sync.manual_failed.connect(lambda message:QMessageBox.warning(self,i18n.t('sync.review.failedTitle'),message))
+        return page
 
     def download_cloud(self):
         if QMessageBox.question(self, i18n.t('sync.actions.download'), i18n.t('sync.review.downloadConfirm'),
@@ -417,31 +385,21 @@ class SettingsWindow(QMainWindow):
         elif download is not None and dialog.clickedButton()is download:self.sync.confirm_upload(review['token'],use_cloud=True)
         else:self.sync.cancel_upload_review(review['token'])
 
-    def _settings_row(self, layout, title, subtitle, control):
-        from .launcher_settings import SettingsRow
-        card = LauncherCard()
-        content = QVBoxLayout(card)
-        content.setContentsMargins(16, 16, 16, 16)
-        content.addWidget(SettingsRow(title, subtitle, control))
-        layout.addWidget(card)
-
-    def _language(self, layout):
-        """Add the interface language picker: Match device first, then each language in its own name.
+    def _language_row(self):
+        """The interface language picker: Match device first, then each language in its own name.
 
         The choice is device-local (linux.json), never synced. Windows already open keep their
-        text, so the row says a restart finishes the switch; new dialogs use it straight away.
+        text, so choosing shows ``language_note``; new dialogs use the language straight away.
         """
-        from PySide6.QtWidgets import QComboBox
-        combo = QComboBox()
+        combo = ElidedComboBox()
         combo.setMinimumWidth(200)
         combo.addItem(i18n.t('system.language.matchDevice', language=i18n.NATIVE_NAMES[i18n.device_locale()]), '')
         for identity in i18n.ORDERED:
             combo.addItem(i18n.NATIVE_NAMES[identity], identity)
         saved = i18n.normalize_override(self.controller.preferences.data.get('Language')) or ''
         combo.setCurrentIndex(max(0, combo.findData(saved)))
-        note = QLabel(i18n.t('system.language.restartNote'))
-        note.setWordWrap(True)
-        note.setVisible(False)
+        self.language_note = text_label(i18n.t('system.language.restartNote'))
+        self.language_note.setVisible(False)
 
         def choose(index):
             value = combo.itemData(index)
@@ -452,77 +410,83 @@ class SettingsWindow(QMainWindow):
             except OSError as error:
                 QMessageBox.warning(self, i18n.t('system.language.saveFailed'), str(error))
                 return
-            note.setVisible(True)
+            self.language_note.setVisible(True)
 
         combo.currentIndexChanged.connect(choose)
-        self._settings_row(layout, i18n.t('system.language.title'), i18n.t('system.language.description'), combo)
-        layout.addWidget(note)
+        return SettingsRow(i18n.t('kit.settings.language'), i18n.t('system.language.description'), combo)
 
-    def _system(self):
-        from PySide6.QtWidgets import QApplication, QComboBox
-        layout = self._page(i18n.t('common.settings'))
-        self._text(layout, i18n.t('system.appearance'))
-        theme = QComboBox()
-        theme.addItems([i18n.t('system.theme.systemDefault'), i18n.t('system.theme.light'), i18n.t('system.theme.dark')])
-        theme.setFixedWidth(160)
+    def _theme_row(self):
+        """The app theme picker, which also applies the saved choice at startup."""
+        theme = ElidedComboBox()
+        theme.addItems([i18n.t(key) for key in ('kit.settings.use-system-setting', 'kit.settings.light', 'kit.settings.dark')])
+        theme.setMinimumWidth(200)
         current = self.controller.preferences.data.get('AppTheme', 0)
         theme.setCurrentIndex(current if current in (0, 1, 2) else 0)
+
+        self.colors = AppColors(QApplication.instance(), self)
+
         def apply_theme(value, persist=True):
-            scheme = (Qt.ColorScheme.Unknown, Qt.ColorScheme.Light, Qt.ColorScheme.Dark)[value]
-            QApplication.instance().styleHints().setColorScheme(scheme)
+            self.colors.set_theme(value)
             if persist:
                 self.controller.preferences.set('AppTheme', value)
+
         apply_theme(theme.currentIndex(), False)
         theme.currentIndexChanged.connect(apply_theme)
-        self._settings_row(layout, i18n.t('system.theme.title'), i18n.t('system.theme.description'), theme)
-        self._language(layout)
-        start = QCheckBox()
-        self.startup_control = start
+        return SettingsRow(i18n.t('kit.settings.app-theme'), i18n.t('system.theme.description'), theme)
+
+    def _placement_row(self):
+        """KDE's tray positioning: a switch, with ``integration_status`` under the card saying what its state means."""
+        self.placement_control = ToggleSwitch()
+        self.placement_control.toggled.connect(self.set_placement)
+        self.integration_status = text_label('', 12, muted=True)
+        return SettingsRow(i18n.t('linuxDesktop.placement.title'), i18n.t('linuxDesktop.placement.description'),
+                           self.placement_control)
+
+    def _sandbox_row(self):
+        """Ubuntu only: the rule that lets web launchers run, to add or remove."""
+        self.sandbox_button = QPushButton()
+        self.sandbox_button.clicked.connect(self.sandbox.toggle)
+        self._show_sandbox()
+        return SettingsRow(i18n.t('linuxSandbox.title'), i18n.t('linuxSandbox.description'), self.sandbox_button)
+
+    def _show_sandbox(self):
+        if self.sandbox.permission.restricted():
+            self.sandbox_button.setText(i18n.t('common.remove' if self.sandbox.can_remove() else 'webPermissions.allow'))
+
+    def _system(self):
+        """The Settings page (UI-4), in the Windows order, plus what only Linux needs."""
+        page = SettingsPage(i18n.t('kit.settings.title'))
+        page.add_section(i18n.t('system.appearance'), first=True)
+        start = self.startup_control = ToggleSwitch()
         start.setChecked(self.controller.preferences.data.get('StartAtLogin', True))
         start.toggled.connect(self.autostart)
-        self._settings_row(layout, i18n.t('system.startup.title'), i18n.t('system.startup.description'), start)
-        launchers = QPushButton(i18n.t('system.launcherAppearance.manage'))
-        launchers.clicked.connect(lambda: self.navigation.setCurrentRow(1))
-        self._settings_row(layout, i18n.t('system.launcherAppearance.title'), i18n.t('system.launcherAppearance.description'), launchers)
-        self._text(layout, i18n.t('linuxDesktop.title'))
-        placement = QWidget()
-        placement_layout = QVBoxLayout(placement)
-        placement_layout.setContentsMargins(0, 0, 0, 0)
-        placement_layout.setSpacing(8)
-        self.integration_status = QLabel()
-        self.integration_status.setWordWrap(True)
-        placement_layout.addWidget(self.integration_status)
-        self.integration_button = QPushButton(i18n.t('linuxDesktop.enable'))
-        self.integration_button.clicked.connect(self.enable_integration)
-        placement_layout.addWidget(self.integration_button, 0, Qt.AlignRight)
-        self._settings_row(layout, i18n.t('linuxDesktop.placement.title'), i18n.t('linuxDesktop.placement.description'), placement)
-        self._text(layout, i18n.t('system.extensions.section'))
-        extensions=QPushButton(i18n.t('webExtensions.manage'))
-        extensions.clicked.connect(lambda:self.extensions_requested.emit(''))
-        self._settings_row(layout,i18n.t('system.extensions.title'),i18n.t('system.extensions.manageDescription'),extensions)
-        self._text(layout, i18n.t('system.backup.section'))
-        exports = QWidget()
-        from .item_toolbar import ActionFlowLayout
-        actions = ActionFlowLayout(exports)
-        for label, callback in [('system.backup.exportLaunchers', self.export_file), ('system.backup.importLaunchers', self.import_file)]:
+        page.content.addWidget(card(
+            SettingsRow(i18n.t('system.startup.title'), i18n.t('system.startup.description'), start),
+            self._language_row(), self._theme_row()))
+        page.content.addWidget(self.language_note)
+        page.content.addWidget(text_label(i18n.t('system.trayNote'), 12, muted=True))
+
+        page.add_section(i18n.t('linuxDesktop.title'))
+        page.content.addWidget(card(self._placement_row()))
+        page.content.addWidget(self.integration_status)
+        if self.sandbox.permission.restricted():
+            page.content.addWidget(card(self._sandbox_row()))
+
+        page.add_section(i18n.t('system.extensions.section'))
+        extensions = QPushButton(i18n.t('webExtensions.manage'))
+        extensions.clicked.connect(lambda: self.extensions_requested.emit(''))
+        page.add_row(i18n.t('system.extensions.title'), i18n.t('system.extensions.manageDescription'), extensions)
+
+        page.add_section(i18n.t('system.backup.section'))
+        backup = QWidget()
+        actions = ActionFlowLayout(backup)
+        for label, callback in (('system.backup.exportLaunchers', self.export_file), ('system.backup.importLaunchers', self.import_file)):
             button = QPushButton(i18n.t(label))
             button.clicked.connect(callback)
             actions.addWidget(button)
-        self._settings_row(layout, i18n.t('system.backup.launchersTitle'), i18n.t('system.backup.launchersDescription'), exports)
-        layout.addStretch()
-
-    def _about(self):
-        layout = self._page(i18n.t('about.title'))
-        icon = QLabel()
-        icon.setPixmap(QIcon(str(ICON)).pixmap(48, 48))
-        self._settings_row(layout, 'Little Launcher', application_version() + ' · ' + i18n.t('about.trayDescription'), icon)
-        built = QLabel('')
-        self._settings_row(layout, i18n.t('about.builtWith'), 'Qt Widgets · PySide6 · Python · Electron · Chromium', built)
-        repository = QPushButton(i18n.t('about.sourceCode.link'))
-        repository.clicked.connect(lambda: QDesktopServices.openUrl(QUrl('https://github.com/'+REPOSITORY)))
-        self._settings_row(layout, i18n.t('about.sourceCode.title'), i18n.t('about.sourceCode.description'), repository)
-        self._settings_row(layout,i18n.t('about.update.title'),i18n.t('linuxUpdates.description'),UpdateControls(self.updates))
-        layout.addStretch()
+        page.content.addWidget(card(SettingsRow(
+            i18n.t('system.backup.launchersTitle'), i18n.t('system.backup.launchersDescription'), backup, stacked=True)))
+        return page
 
     def refresh(self):
         while self.launcher_cards.count():
@@ -536,19 +500,25 @@ class SettingsWindow(QMainWindow):
         if not self.controller.launchers:
             self._text(self.launcher_cards, i18n.t('launchers.empty'))
         self.summary.setText(i18n.plural('home.summary.launchers', len(self.controller.launchers)) + ' ' + i18n.plural('home.summary.hiddenOnLinux', hidden))
+        self._show_placement()
+
+    def _show_placement(self):
+        """Show the tray positioning choice, and why launchers open as regular windows when they do."""
         self.integration.refresh()
-        kde = 'KDE' in os.environ.get('XDG_CURRENT_DESKTOP', '').upper().split(':')
         preview = bool(os.environ.get('LITTLE_LAUNCHER_PREVIEW_ID'))
+        supported = self.integration.supported()
+        wanted = self.controller.preferences.data.get('TrayPositioning', True) if supported else self.integration.enabled
         if self.integration.enabled:
-            self.integration_status.setText(i18n.t('linuxDesktop.status.onPreview') if preview else i18n.t('common.on'))
-            self.integration_button.setText(i18n.t('linuxDesktop.update'))
-        elif kde:
-            self.integration_status.setText(i18n.t('linuxDesktop.status.off'))
-            self.integration_button.setText(i18n.t('linuxDesktop.enable'))
+            status = i18n.t('linuxDesktop.status.onPreview') if preview else ''
+        elif not supported:
+            status = i18n.t('linuxDesktop.status.unavailable')
         else:
-            self.integration_status.setText(i18n.t('linuxDesktop.status.unavailable'))
-        self.integration_button.setEnabled(kde and not preview)
-        self.integration_button.setToolTip(i18n.t('linuxDesktop.enableTooltip') if kde else i18n.t('linuxDesktop.kdeOnly'))
+            status = i18n.t('linuxDesktop.integrationNotLoaded' if wanted else 'linuxDesktop.status.off')
+        with QSignalBlocker(self.placement_control):
+            self.placement_control.setChecked(wanted)
+        self.placement_control.setEnabled(supported)
+        self.integration_status.setText(status)
+        self.integration_status.setVisible(bool(status))
 
     def edit_items(self, identifier):
         launcher = self.controller.launcher(identifier)
@@ -573,10 +543,11 @@ class SettingsWindow(QMainWindow):
         editor.show()
         self.items_editor_opened.emit(identifier)
 
-    def configure(self, identifier, parent=None, section=None):
+    def configure(self, identifier, parent=None, section=None, setup=False):
+        """Open a launcher's settings, which save as they change. ``setup`` is for one that was just added."""
         launcher = self.controller.launcher(identifier)
         if launcher and launcher_supported(launcher):
-            dialog = LauncherDialog(launcher, parent or self, controller=self.controller, position_supported=self.integration.supports_launcher(identifier), page_icon=self.page_icon_for(identifier))
+            dialog = LauncherDialog(launcher, parent or self, controller=self.controller, position_supported=self.integration.supports_launcher(identifier), page_icon=self.page_icon_for(identifier), setup=setup)
             dialog.profile_action_requested.connect(lambda action: self.profile_action_requested.emit(identifier, action, dialog.original.get('WebSharedProfile', False)))
             if section:
                 dialog.show_section(section)
@@ -592,12 +563,26 @@ class SettingsWindow(QMainWindow):
                         editor.rebuild()
 
     def add(self, web):
-        launcher = new_launcher(i18n.t('launchers.defaultName.web' if web else 'launchers.defaultName.shortcuts'), web)
-        dialog = LauncherDialog(launcher, self)
-        if dialog.exec() == QDialog.Accepted:
-            value = dialog.value()
-            if self.controller.edit(lambda document: document['Launchers'].append(value)) and value.get('Kind', 0) != 1:
-                self.edit_items(value['Id'])
+        """Add a launcher as on Windows: save it, open its settings, then its items when it has any.
+
+        It exists from the start, so closing the settings in any way keeps it.
+        """
+        name = (i18n.t('launchers.defaultName.web') if web else
+                i18n.t('launchers.defaultName.items', number=len(self.controller.launchers) + 1))
+        launcher = new_launcher(name, web)
+        launcher['ShowTitle'] = True
+        if not self.controller.edit(lambda document: document['Launchers'].append(launcher)):
+            return
+        self.configure(launcher['Id'], setup=True)
+
+        configured = self.controller.launcher(launcher['Id'])
+        if configured and configured.get('Kind', 0) != 1:
+            self.edit_items(configured['Id'])
+
+    def add_preset(self, preset):
+        """Add a ready-made web launcher. Nothing opens: it is complete, and its card and tray icon show it is there."""
+        launcher = preset.create(item.get('Name', '') for item in self.controller.launchers)
+        self.controller.edit(lambda document: document['Launchers'].append(launcher))
 
     def remove_launcher(self, identifier):
         launcher = self.controller.launcher(identifier)
@@ -609,6 +594,7 @@ class SettingsWindow(QMainWindow):
         box.setTextFormat(Qt.PlainText)
         # Linux keeps the launcher's device-local browser sessions; say so, as before.
         box.setInformativeText(i18n.t('launchers.delete.sessionsKept'))
+        box.setDefaultButton(QMessageBox.No)
         if box.exec() == QMessageBox.Yes:
             self.controller.edit(lambda document: document['Launchers'].remove(launcher))
 
@@ -652,9 +638,12 @@ class SettingsWindow(QMainWindow):
             with QSignalBlocker(self.startup_control):self.startup_control.setChecked(previous)
             QMessageBox.warning(self,i18n.t('linuxDesktop.autostartFailed'),str(error))
 
-    def enable_integration(self):
+    def set_placement(self, wanted):
+        """Turn tray positioning on or off. A choice KWin refuses is not saved."""
         try:
-            self.integration.enable()
+            self.integration.set_wanted(wanted)
+            self.controller.preferences.set('TrayPositioning', wanted)
         except OSError as error:
+            self.integration.wanted = self.controller.preferences.data.get('TrayPositioning', True)
             QMessageBox.warning(self, i18n.t('linuxDesktop.title'), str(error))
-        self.refresh()
+        self._show_placement()

@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "Autoriser les lanceurs web",
+  "linuxSandbox.description": "Ce système bloque le bac à sable du navigateur dont les lanceurs web ont besoin. Une règle de sécurité propre à Little Launcher l’autorise. Son ajout ou sa suppression nécessite un mot de passe administrateur.",
+  "linuxSandbox.askTitle": "Autoriser les lanceurs web ?",
+  "linuxSandbox.askMessage": "Ce système bloque le bac à sable du navigateur, qui isole les pages web. Les lanceurs web ne peuvent donc pas encore s’ouvrir.\n\nLittle Launcher peut ajouter une règle de sécurité qui l’autorise pour cette application uniquement. Un mot de passe administrateur vous sera demandé, puis Little Launcher redémarrera. Vous pouvez supprimer la règle dans les paramètres.",
+  "linuxSandbox.notNow": "Pas maintenant",
+  "linuxSandbox.addFailed": "Impossible d’ajouter la règle de sécurité. Un administrateur doit autoriser les lanceurs web sur ce système.",
+  "linuxSandbox.restartTitle": "Redémarrer Little Launcher ?",
+  "linuxSandbox.restartMessage": "Les lanceurs web seront autorisés sur ce système après le redémarrage de Little Launcher.",
+  "linuxSandbox.restart": "Redémarrer",
+  "linuxSandbox.removeTitle": "Supprimer la règle de sécurité ?",
+  "linuxSandbox.removeMessage": "Les lanceurs web ne fonctionneront plus au prochain démarrage de Little Launcher.",
+  "linuxSandbox.removeFailed": "Impossible de supprimer la règle de sécurité."
+}

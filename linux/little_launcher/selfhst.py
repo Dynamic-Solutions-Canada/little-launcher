@@ -1,10 +1,11 @@
 """Bounded, credential-free selfh.st catalog and raster browsing cache."""
 import json,re,time
 from pathlib import Path
-from PySide6.QtCore import QObject,QTimer,QUrl,Signal,Slot,QBuffer,QIODevice,QByteArray
+from PySide6.QtCore import QObject,QTimer,Signal,Slot,QBuffer,QIODevice,QByteArray
 from PySide6.QtGui import QImageReader
 from PySide6.QtNetwork import QNetworkAccessManager,QNetworkRequest,QNetworkReply
 from . import i18n
+from .public_request import public_request
 from .storage import atomic_write
 INDEX='https://raw.githubusercontent.com/selfhst/icons/refs/heads/main/index.json'
 PNG='https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/'
@@ -66,9 +67,7 @@ class SelfhStCatalog(QObject):
             reference=self.queue.pop(0);self.active+=1;self.fetch(reference,PNG+reference+'.png',256*1024)
     def fetch(self,key,url,limit):
         if self.closed:return
-        request=QNetworkRequest(QUrl(url));request.setAttribute(QNetworkRequest.RedirectPolicyAttribute,QNetworkRequest.ManualRedirectPolicy)
-        for attribute in (QNetworkRequest.CookieLoadControlAttribute,QNetworkRequest.CookieSaveControlAttribute,QNetworkRequest.AuthenticationReuseAttribute):request.setAttribute(attribute,QNetworkRequest.Manual)
-        reply=self.manager.get(request);timer=QTimer(reply);timer.setSingleShot(True);timer.timeout.connect(reply.abort);timer.start(10000)
+        reply=self.manager.get(public_request(url));timer=QTimer(reply);timer.setSingleShot(True);timer.timeout.connect(reply.abort);timer.start(10000)
         self.pending[reply]={'key':key,'raw':bytearray(),'limit':limit,'timer':timer}
         reply.readyRead.connect(self.read);reply.finished.connect(self.finish)
     @Slot()

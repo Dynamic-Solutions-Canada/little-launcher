@@ -3,11 +3,12 @@ from copy import deepcopy
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+    QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
     QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QFrame,
-    QSpinBox, QTabWidget, QVBoxLayout, QWidget, QMessageBox,
+    QSizePolicy, QSpinBox, QTabWidget, QVBoxLayout, QWidget, QMessageBox,
 )
 
+from .elided_combo import ElidedComboBox
 from . import i18n
 from .document import DocumentError, is_heading, normalize_web_address, new_shortcut
 
@@ -24,16 +25,28 @@ class FormDialog(QDialog):
         scroll = QScrollArea()
         self.form_scroll = scroll
         scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setFocusPolicy(Qt.NoFocus)
         scroll.setWidgetResizable(True)
         body = QWidget()
-        self.sections = QVBoxLayout(body)
-        self.sections.setAlignment(Qt.AlignTop)
+        # Spare height goes below the sections, which keep their natural size (as in LauncherDialog).
+        column = QVBoxLayout(body)
+        self.sections = QVBoxLayout()
+        column.addLayout(self.sections)
+        column.addStretch(1)
         scroll.setWidget(body)
         outer.addWidget(scroll)
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        self.save_button = buttons.button(QDialogButtonBox.Save)
+        self.save_button.setDefault(True)
+        self.buttons = buttons
         outer.addWidget(buttons)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not event.spontaneous():
+            fields_before_buttons(self, self.layout(), self.buttons)
 
     def validate(self):
         """Domain forms override this hook; failure keeps the form open without saving."""
@@ -82,7 +95,7 @@ class ShortcutDialog(FormDialog):
         custom_form.setRowWrapPolicy(QFormLayout.WrapAllRows)
         self.source_tabs.addTab(custom, i18n.t('itemEditor.tab.fileOrLink').replace('&', '&&'))
         form = self.section('Details', plain=True)
-        self.kind = QComboBox()
+        self.kind = ElidedComboBox()
         self.kind.addItems([i18n.t(key) for key in self.TYPE_KEYS])
         index = 0
         if self.original.get('IsColumnBreak'):
@@ -118,21 +131,37 @@ class ShortcutDialog(FormDialog):
         icon_button.clicked.connect(self._pick_icon)
         icon_layout.addWidget(icon_button)
         form.addRow(i18n.t('common.icon'), icon_row)
-        form.addRow(i18n.t('itemEditor.arguments'), self.arguments)
-        self.app_window = QCheckBox(i18n.t('itemEditor.appWindow.header').replace('&', '&&'))
+        self.app_window = ToggleSwitch(i18n.t('itemEditor.appWindow.header').replace('&', '&&'))
         self.app_window.setChecked(self.original.get('OpenInAppWindow', False))
         self.app_window.setEnabled(index == 1)
-        form.addRow(self.app_window)
+        custom_form.addRow(i18n.t('itemEditor.arguments'), self.arguments)
+        custom_form.addRow(self.app_window)
+        self.custom_form = custom_form
         self.target.textChanged.connect(self._target_changed)
         self.kind.currentIndexChanged.connect(self._kind_changed)
         self.target.setEnabled(index < 2)
         self._target_changed()
+        self._show_type_fields(index)
+        for field in (self.name, self.arguments):
+            field.setPlaceholderText(i18n.t('itemEditor.optional'))
+        if not item:
+            self.save_button.setText(i18n.t('common.add'))
         self.catalog.selected.connect(self._application_selected)
         self.catalog.activated.connect(self.accept)
+        self.source_tabs.currentChanged.connect(self._fit_source_tab)
         self.source_tabs.setCurrentIndex(1 if item else 0)
+        self._fit_source_tab(self.source_tabs.currentIndex())
         self.icon_path.textChanged.connect(self._refresh_icon)
         self.target.textChanged.connect(self._refresh_icon)
         self._refresh_icon()
+
+    def _fit_source_tab(self, current):
+        """Give the tabs the height of the one on show, not of the tallest."""
+        for index in range(self.source_tabs.count()):
+            vertical = QSizePolicy.Preferred if index == current else QSizePolicy.Ignored
+            self.source_tabs.widget(index).setSizePolicy(QSizePolicy.Preferred, vertical)
+        listing = self.source_tabs.widget(current) is self.catalog
+        self.source_tabs.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding if listing else QSizePolicy.Maximum)
 
     def _application_selected(self, entry):
         self.kind.setCurrentIndex(0)
@@ -165,6 +194,12 @@ class ShortcutDialog(FormDialog):
         self.target.setEnabled(not structural)
         self._target_changed()
         self.app_window.setEnabled(index == 1)
+        self._show_type_fields(index)
+
+    def _show_type_fields(self, index):
+        """Arguments belong to applications and the app window to websites, as on Windows."""
+        self.custom_form.setRowVisible(self.arguments, index == 0)
+        self.custom_form.setRowVisible(self.app_window, index == 1)
 
     def validate(self):
         value = self.value()
@@ -216,8 +251,10 @@ class BookmarkDialog(FormDialog):
 
     def __init__(self, name, address, parent=None, editing=False):
         super().__init__(i18n.t('webBookmarks.prompt.editBookmark') if editing else i18n.t('webBookmarks.prompt.addBookmark'), parent)
-        self.resize(480, 240)
-        form = self.section(i18n.t('webBookmarks.prompt.section'))
+        self.resize(400, 230)
+        if not editing:
+            self.save_button.setText(i18n.t('common.add'))
+        form = self.section(None, plain=True)
         self.name = QLineEdit(name)
         self.address = QLineEdit(address)
         form.addRow(i18n.t('common.name'), self.name)
@@ -302,4 +339,6 @@ class BookmarkFolderDialog(NameDialog):
 
 
 # Preserve callers while launcher-specific sections and rows live in their own module.
+from .toggle_switch import ToggleSwitch
+from .dialog_focus import fields_before_buttons
 from .launcher_settings import LauncherDialog

@@ -1,11 +1,5 @@
 {
-  "about.title": "À propos",
   "about.description": "Un lanceur d’applications et de sites web personnalisable, intégré à votre barre des tâches Windows.",
-  "about.builtWith": "Conçu avec",
-  "about.sourceCode.title": "Code source",
-  "about.sourceCode.description": "Voir le projet sur GitHub",
-  "about.sourceCode.link": "Dépôt GitHub",
-  "about.update.title": "Mises à jour",
   "about.update.checkButton": "Rechercher des mises à jour",
   "about.update.checkingStatus": "Recherche de mises à jour…",
   "about.update.availableTitle": "Mise à jour disponible",

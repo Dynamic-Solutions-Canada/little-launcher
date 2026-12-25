@@ -3,7 +3,7 @@ from uuid import uuid4
 from dataclasses import replace
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QFont, QFontMetricsF
+from PySide6.QtGui import QFont, QFontMetricsF, QPalette
 from PySide6.QtWidgets import QLabel, QMenu, QToolButton, QWidget
 
 from . import i18n
@@ -11,6 +11,14 @@ from .item_button import ItemButton, MIME_TYPE
 from .item_geometry import LauncherGeometry
 from .item_drag import ItemDropArea
 from .item_group import ItemGroup
+from .launcher_card import surface_colors
+
+
+def _mute(label):
+    """Show a label in the secondary text colour."""
+    palette = label.palette()
+    palette.setColor(QPalette.WindowText, surface_colors().secondary)
+    label.setPalette(palette)
 
 
 class LauncherItemsView(QWidget):
@@ -33,6 +41,7 @@ class LauncherItemsView(QWidget):
         self.editing = editing
         self.move_destinations = lambda path: []
         self.show_other = bool(editing and show_other)
+        self.grows_both_ways = False  # Set by a host that keeps this view centred; see item_resize.py.
         self.session = str(uuid4())
         self.rendered_paths = set()
         self.group_containers = {}
@@ -47,6 +56,7 @@ class LauncherItemsView(QWidget):
             font.setPixelSize(12)
             font.setWeight(QFont.DemiBold)
             label.setFont(font)
+            _mute(label)
             label.setGeometry(16, top, self.width() - 32, 24)
             top += 32
         if editing and len(self.metrics.columns) > 1:
@@ -105,7 +115,11 @@ class LauncherItemsView(QWidget):
             label = QLabel(text, self)
             label.setWordWrap(True)
             label.setAlignment(Qt.AlignCenter)
-            label.setGeometry(16, top, max(1, self.width() - 32), 56)
+            font = QFont(label.font())
+            font.setPixelSize(12)
+            label.setFont(font)
+            _mute(label)
+            label.setGeometry(16, top + 1, max(1, self.width() - 32), 34)
         self.resize_grips = []
         self.resize_preview = None
         if editing and self.metrics.mode != 1 and resize_grips:

@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "Allow web launchers",
+  "linuxSandbox.description": "This system blocks the browser sandbox that web launchers need. A security rule for Little Launcher only allows it. Adding or removing it needs an administrator password.",
+  "linuxSandbox.askTitle": "Allow web launchers?",
+  "linuxSandbox.askMessage": "This system blocks the browser sandbox that keeps web pages isolated, so web launchers can't open yet.\n\nLittle Launcher can add a security rule that allows it for this app only. You will be asked for an administrator password, and Little Launcher then restarts. You can remove the rule in Settings.",
+  "linuxSandbox.notNow": "Not now",
+  "linuxSandbox.addFailed": "The security rule couldn't be added. An administrator has to allow web launchers on this system.",
+  "linuxSandbox.restartTitle": "Restart Little Launcher?",
+  "linuxSandbox.restartMessage": "Web launchers are allowed on this system once Little Launcher restarts.",
+  "linuxSandbox.restart": "Restart",
+  "linuxSandbox.removeTitle": "Remove the security rule?",
+  "linuxSandbox.removeMessage": "Web launchers will stop working when Little Launcher next starts.",
+  "linuxSandbox.removeFailed": "The security rule couldn't be removed."
+}

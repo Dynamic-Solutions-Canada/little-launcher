@@ -178,6 +178,50 @@
         });
     }
 
+    // Tray flyouts are kept above ordinary windows, so a settings window or prompt opened from one would end up
+    // behind it. These are the app's own windows that are put above for that reason, until the last flyout closes.
+    var raised = [];
+
+    function isAppWindow(window) {
+        return String(window.resourceClass) === 'io.github.RyanEwen.LittleLauncher' && !window.popupWindow &&
+            !protocol(window) && window.caption.indexOf('LittleLauncherToolbar:') !== 0;
+    }
+
+    function isFlyout(window) {
+        return Boolean(protocol(window)) && window.caption.indexOf('LittleLauncherFlyout:') === 0;
+    }
+
+    function keepAppWindowsAboveFlyouts(active) {
+        if (!active) return;
+        if (isFlyout(active)) {
+            // Clicking the flyout brings it forward; the window opened from it stays in front.
+            raised.forEach(function (window) {
+                window.keepAbove = true;
+                workspace.raiseWindow(window);
+            });
+        } else if (isAppWindow(active)) {
+            if (active.keepAbove || !workspace.windowList().some(isFlyout)) return;
+            active.keepAbove = true;
+            if (raised.indexOf(active) < 0) raised.push(active);
+        } else if (!raised.some(function (window) { return belongsTo(active, window); })) {
+            // Another application is in use. A pinned flyout can stay open for hours, and these must not cover it.
+            raised.forEach(function (window) { window.keepAbove = false; });
+        }
+    }
+
+    function focusAppWindow(window) {
+        // KWin can refuse the focus to a window of another process than the flyout it was opened from.
+        var active = workspace.activeWindow;
+        if (active && isFlyout(active) && isAppWindow(window)) workspace.activeWindow = window;
+    }
+
+    function releaseAppWindows(removed) {
+        raised = raised.filter(function (window) { return window !== removed; });
+        if (workspace.windowList().some(function (window) { return window !== removed && isFlyout(window); })) return;
+        raised.forEach(function (window) { window.keepAbove = false; });
+        raised = [];
+    }
+
     function watchShortcutState(window) {
         if (!protocol(window) || String(window.resourceClass) !== 'io.github.RyanEwen.LittleLauncher') return;
         function changed() {
@@ -221,4 +265,7 @@
     // Focus changes dismiss only. Never reposition an existing window after an owned dialog.
     workspace.windowActivated.connect(restoreToolbarOwner);
     workspace.windowActivated.connect(dismissOnFocus);
+    workspace.windowActivated.connect(keepAppWindowsAboveFlyouts);
+    workspace.windowAdded.connect(focusAppWindow);
+    workspace.windowRemoved.connect(releaseAppWindows);
 })();

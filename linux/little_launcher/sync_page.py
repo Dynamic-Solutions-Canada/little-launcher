@@ -1,26 +1,27 @@
 """Native Cloud Sync page following the Windows provider/card/section layout."""
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton,
-    QScrollArea, QSizePolicy, QSpinBox, QToolButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QHBoxLayout, QLabel, QPushButton,
+    QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 from . import i18n
-from .launcher_card import LauncherCard
+from .launcher_card import DisclosureButton, LauncherCard
+from .symbols import show_symbol
+from .toggle_switch import ToggleSwitch
 from .item_toolbar import ActionFlowLayout
-from .launcher_settings import SettingsRow, text_label
+from .launcher_settings import text_label
+from .settings_page import CARD_MARGINS, SettingsPage
 
 
 class Destination(LauncherCard):
     def __init__(self, title, status, icon, supported=True, parent=None):
         super().__init__(parent)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 16)
+        layout.setContentsMargins(*CARD_MARGINS)
         layout.setSpacing(8)
         header = QHBoxLayout()
         header.setSpacing(12)
         image = QLabel()
-        image.setPixmap(QIcon.fromTheme(icon).pixmap(20, 20))
         image.setFixedSize(20, 20)
+        show_symbol(image, icon)
         header.addWidget(image)
         labels = QWidget()
         labels.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
@@ -31,15 +32,11 @@ class Destination(LauncherCard):
         self.status = text_label(status, 12, True)
         text.addWidget(self.status)
         header.addWidget(labels, 1)
-        self.enabled = QCheckBox()
+        self.enabled = ToggleSwitch()
         self.enabled.setAccessibleName(i18n.t('sync.destination.enableNamed', destination=title))
         self.enabled.setEnabled(supported)
         header.addWidget(self.enabled)
-        self.expand = QToolButton()
-        self.expand.setAutoRaise(True)
-        self.expand.setCheckable(True)
-        self.expand.setChecked(False)
-        self.expand.setArrowType(Qt.RightArrow)
+        self.expand = DisclosureButton()
         self.expand.setAccessibleName(i18n.t('sync.destination.expandNamed', destination=title))
         header.addWidget(self.expand)
         layout.addLayout(header)
@@ -53,33 +50,18 @@ class Destination(LauncherCard):
 
     def _expanded(self, expanded):
         self.body.setVisible(expanded)
-        self.expand.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
 
 
-class CloudSyncPage(QWidget):
-    def __init__(self, sync, download, upload, import_file, export_file, parent=None):
-        super().__init__(parent)
+class CloudSyncPage(SettingsPage):
+    """Destinations, automatic sync and manual actions, in the Windows page's order."""
+
+    def __init__(self, sync, download, upload, parent=None):
+        super().__init__(i18n.t('sync.title'), i18n.t('sync.description'), parent)
         self.sync = sync
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea()
-        scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setWidgetResizable(True)
-        body = QWidget()
-        body.setMaximumWidth(1000)
-        layout = QVBoxLayout(body)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.setSpacing(4)
-        title = text_label(i18n.t('sync.title'), 24)
-        font = title.font(); font.setBold(True); title.setFont(font)
-        layout.addWidget(title)
-        layout.addSpacing(4)
-        layout.addWidget(text_label(i18n.t('sync.description'), 14, True))
-        layout.addSpacing(12)
-        layout.addWidget(text_label(i18n.t('sync.destinations.title')))
+        layout = self.content
+        self.add_section(i18n.t('sync.destinations.title'), first=True)
         layout.addWidget(text_label(i18n.t('sync.destinations.linuxDescription'), 12, True))
-        layout.addSpacing(4)
-        self.onedrive = Destination('OneDrive', '', 'folder-cloud')
+        self.onedrive = Destination('OneDrive', '', 'cloud')
         self.onedrive.enabled.setChecked(sync.state.get('Enabled', True))
         self.onedrive.enabled.toggled.connect(sync.set_enabled)
         self.hint = text_label('', 12, True)
@@ -98,25 +80,28 @@ class CloudSyncPage(QWidget):
         accounts.addStretch()
         self.onedrive.content.addLayout(accounts)
         layout.addWidget(self.onedrive)
-        for name, icon in [('Google Drive', 'folder-cloud'), (i18n.t('sync.webDav.title'), 'network-server'),
-                           (i18n.t('sync.folder.title'), 'folder-network'), (i18n.t('sync.sftp.title'), 'network-server')]:
-            destination = Destination(name, i18n.t('sync.status.notAvailable'), icon, supported=False)
+        for name, icon in (('Google Drive', 'cloud'),
+                            (i18n.t('sync.webDav.title'), 'globe'),
+                            (i18n.t('sync.folder.title'), 'folder'),
+                            (i18n.t('sync.sftp.title'), 'server')):
+            destination = Destination(name, i18n.t('sync.status.notAvailableOnLinux'), icon, supported=False)
             destination.content.addWidget(text_label(i18n.t('sync.destinations.notImplemented'), 12, True))
             layout.addWidget(destination)
-        layout.addSpacing(12)
-        layout.addWidget(text_label(i18n.t('sync.auto.section')))
-        self.automatic = QCheckBox()
+        self.add_section(i18n.t('sync.auto.section'))
+        self.automatic = ToggleSwitch()
         self.automatic.setChecked(sync.state.get('Automatic', False))
         self.automatic.toggled.connect(self._automatic)
-        self.automatic_row = self._row(layout, i18n.t('sync.auto.title'), i18n.t('sync.auto.description'), self.automatic)
+        self.automatic_row = self.add_row(
+            i18n.t('sync.auto.title'), i18n.t('sync.auto.description'), self.automatic,
+            icon='sync')
         self.interval = QSpinBox()
         self.interval.setRange(1, 1440)
         self.interval.setFixedWidth(140)
         self.interval.setValue(sync.state.get('IntervalMinutes', 5))
         self.interval.valueChanged.connect(sync.set_interval)
-        self._row(layout, i18n.t('sync.auto.interval'), i18n.t('sync.auto.intervalDescription'), self.interval)
-        layout.addSpacing(12)
-        layout.addWidget(text_label(i18n.t('sync.actions.title')))
+        self.add_row(i18n.t('sync.auto.interval'), i18n.t('sync.auto.intervalDescription'), self.interval,
+                     icon='clock')
+        self.add_section(i18n.t('sync.actions.title'))
         action_body = QWidget()
         actions = ActionFlowLayout(action_body)
         self.test = QPushButton(i18n.t('sync.actions.testAll'))
@@ -130,33 +115,11 @@ class CloudSyncPage(QWidget):
         self.notice = text_label('', 12)
         self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(self.notice)
-        layout.addSpacing(12)
-        layout.addWidget(text_label(i18n.t('sync.importExport.title')))
-        local_body = QWidget()
-        local = ActionFlowLayout(local_body)
-        for label, callback in [('system.backup.importLaunchers', import_file), ('system.backup.exportLaunchers', export_file)]:
-            button = QPushButton(i18n.t(label))
-            button.clicked.connect(callback)
-            local.addWidget(button)
-        layout.addWidget(local_body)
-        layout.addStretch()
-        scroll.setWidget(body)
-        outer.addWidget(scroll)
         sync.account_changed.connect(lambda *_: self.update_state())
         sync.state_changed.connect(self.update_state)
         sync.busy_changed.connect(lambda *_: self.update_state())
         sync.status.connect(self.notice.setText)
         self.update_state()
-
-    @staticmethod
-    def _row(layout, title, subtitle, control):
-        card = LauncherCard()
-        content = QVBoxLayout(card)
-        content.setContentsMargins(16, 16, 16, 16)
-        row = SettingsRow(title, subtitle, control)
-        content.addWidget(row)
-        layout.addWidget(card)
-        return row
 
     def _automatic(self, enabled):
         if not self.sync.set_automatic(enabled):

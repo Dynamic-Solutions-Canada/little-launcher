@@ -35,7 +35,8 @@ class ItemDrag:
         painter.drawText(QRect(6, 0, width - 12, 20), Qt.AlignVCenter,
                          painter.fontMetrics().elidedText(caption, Qt.ElideRight, width - 12))
         from .desktop import item_icon
-        icon = QIcon.fromTheme('folder') if group else item_icon(item)
+        from .symbols import symbol_icon
+        icon = symbol_icon('folder') if group else item_icon(item)
         icon.paint(painter, QRect(6, 24 + (body_height - 18) // 2, 18, 18))
         font.setWeight(QFont.DemiBold)
         painter.setFont(font)

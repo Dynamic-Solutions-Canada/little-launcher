@@ -1,0 +1,14 @@
+{
+  "linuxSandbox.title": "Permitir lanzadores web",
+  "linuxSandbox.description": "Este sistema bloquea el entorno aislado del navegador que necesitan los lanzadores web. Una regla de seguridad solo para Little Launcher lo permite. Para añadirla o quitarla se necesita una contraseña de administrador.",
+  "linuxSandbox.askTitle": "¿Permitir lanzadores web?",
+  "linuxSandbox.askMessage": "Este sistema bloquea el entorno que mantiene aisladas las páginas web, por lo que los lanzadores web aún no se pueden abrir.\n\nLittle Launcher puede añadir una regla de seguridad que lo permite solo para esta aplicación. Se te pedirá una contraseña de administrador y Little Launcher se reiniciará. Puedes quitar la regla en Configuración.",
+  "linuxSandbox.notNow": "Ahora no",
+  "linuxSandbox.addFailed": "No se pudo añadir la regla de seguridad. Un administrador debe permitir los lanzadores web en este sistema.",
+  "linuxSandbox.restartTitle": "¿Reiniciar Little Launcher?",
+  "linuxSandbox.restartMessage": "Los lanzadores web se permitirán en este sistema cuando se reinicie Little Launcher.",
+  "linuxSandbox.restart": "Reiniciar",
+  "linuxSandbox.removeTitle": "¿Quitar la regla de seguridad?",
+  "linuxSandbox.removeMessage": "Los lanzadores web dejarán de funcionar la próxima vez que se inicie Little Launcher.",
+  "linuxSandbox.removeFailed": "No se pudo quitar la regla de seguridad."
+}

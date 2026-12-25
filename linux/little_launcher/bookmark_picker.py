@@ -1,10 +1,18 @@
 """Native single-bookmark picker matching the Windows browser/profile/search/confirm flow."""
 from pathlib import Path
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox,QDialog,QDialogButtonBox,QFileDialog,QHBoxLayout,QLabel,QLineEdit,QTreeWidget,QTreeWidgetItem,QVBoxLayout,QPushButton
+from PySide6.QtWidgets import QStyledItemDelegate,QDialog,QDialogButtonBox,QFileDialog,QHBoxLayout,QLabel,QLineEdit,QTreeWidget,QTreeWidgetItem,QVBoxLayout,QPushButton
+from .dialog_focus import claim_default
+from .elided_combo import ElidedComboBox
 from . import i18n
 from .browser_bookmarks import BookmarkSource,read_bookmarks,sources
 from .document import DocumentError
+
+class RoomyRows(QStyledItemDelegate):
+    """Rows tall enough for a check box; Qt ignores the style sheet's height in a tree."""
+    def sizeHint(self,option,index):
+        size=super().sizeHint(option,index);size.setHeight(max(28,size.height()));return size
+
 
 class BookmarkPicker(QDialog):
     def __init__(self,parent=None,catalog=None,*,multiple=False):
@@ -16,10 +24,10 @@ class BookmarkPicker(QDialog):
         self.catalog=sources() if catalog is None else catalog
         self.records=[]
         layout=QVBoxLayout(self);layout.setContentsMargins(20,16,20,16);layout.setSpacing(12)
-        row=QHBoxLayout();self.browser=QComboBox();self.profile=QComboBox()
+        row=QHBoxLayout();self.browser=ElidedComboBox();self.profile=ElidedComboBox()
         row.addWidget(self.browser,1);row.addWidget(self.profile,1);layout.addLayout(row)
         self.search=QLineEdit();self.search.setPlaceholderText(i18n.t('bookmarkPicker.search'));layout.addWidget(self.search)
-        self.list=QTreeWidget();self.list.setColumnCount(2);self.list.setHeaderLabels([i18n.t('common.name'),i18n.t('common.address')]);self.list.setRootIsDecorated(False)
+        self.list=QTreeWidget();self.list.setColumnCount(2);self.list.setHeaderLabels([i18n.t('common.name'),i18n.t('common.address')]);self.list.setRootIsDecorated(False);self.list.setItemDelegate(RoomyRows(self.list));self.list.setAllColumnsShowFocus(True)
         self.list.setColumnWidth(0,220);layout.addWidget(self.list,1)
         if multiple:
             actions=QHBoxLayout();select=QPushButton(i18n.t('bookmarkPicker.selectVisible'));clear=QPushButton(i18n.t('bookmarkPicker.clearSelection'))
@@ -36,6 +44,10 @@ class BookmarkPicker(QDialog):
         self.browser.addItems(list(dict.fromkeys(source.browser for source in self.catalog)))
         if not self.catalog:self.status.setText(i18n.t('bookmarkPicker.noSources'))
         self.search.setFocus()
+
+    def showEvent(self,event):
+        super().showEvent(event)
+        if not event.spontaneous():claim_default(self,self.confirm)
 
     def populate_profiles(self):
         self.profile.clear()

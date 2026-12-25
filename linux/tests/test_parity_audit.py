@@ -134,7 +134,7 @@ class NativeParityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             controller=LauncherController(Path(temporary))
             sync=LauncherSync(controller,Transport())
-            page=CloudSyncPage(sync,lambda:None,lambda:None,lambda:None,lambda:None)
+            page=CloudSyncPage(sync, lambda:None, lambda:None)
             sync.check_account(); self.wait(sync)
             self.assertEqual(page.onedrive.status.text(),'Synthetic Account')
             self.assertTrue(page.sign_in.isHidden())

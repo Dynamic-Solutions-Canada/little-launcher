@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "{{count}} Launcher.",
   "home.summary.launchers.other": "{{count}} Launcher.",
   "home.summary.hiddenOnLinux.one": "{{count}} unter Linux deaktiviert, da er zu einem anderen Betriebssystem gehört.",
-  "home.summary.hiddenOnLinux.other": "{{count}} unter Linux deaktiviert, da sie zu einem anderen Betriebssystem gehören."
+  "home.summary.hiddenOnLinux.other": "{{count}} unter Linux deaktiviert, da sie zu einem anderen Betriebssystem gehören.",
+  "home.syncCard.linuxDescription": "Halte deine Launcher über OneDrive synchron"
 }

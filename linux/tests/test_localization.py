@@ -95,6 +95,22 @@ class CodeReferenceTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class KitWordingTests(unittest.TestCase):
+    """Linux takes the family's shared wording from winui-app-kit's own catalogs (LOC-7)."""
+    KIT_KEY = re.compile(r"""['"](kit\.[a-z0-9.-]+)['"]""")
+
+    def test_every_kit_key_linux_names_exists_in_every_language(self):
+        named = {key for path in (ROOT / 'linux/little_launcher').glob('*.py')
+                 for key in self.KIT_KEY.findall(path.read_text(encoding='utf-8'))}
+        self.assertIn('kit.nav.other-apps', named)
+        for catalog in set(i18n.CATALOGS.values()):
+            kit = json.loads((i18n.kit_catalog_directory() / (catalog + '.json')).read_text(encoding='utf-8'))
+            self.assertEqual(sorted(named - set(kit)), [], catalog)
+
+    def test_shared_catalogs_never_define_kit_keys(self):
+        self.assertNotIn('kit.json', area_files('en-US'))
+
+
 class LanguageListTests(unittest.TestCase):
     def test_python_list_matches_app_languages_cs(self):
         source = (ROOT / 'Shared' / 'AppLanguages.cs').read_text(encoding='utf-8')

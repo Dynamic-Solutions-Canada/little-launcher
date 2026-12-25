@@ -31,9 +31,11 @@ jobs:
     # The Debian 12 builder container, the Electron download and the extraction check.
     timeout-minutes: 30
     steps:
+      # Submodules too: the package carries the kit's wording and the apps-promo catalogue.
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.source_ref || github.ref }}
+          submodules: true
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -55,6 +57,10 @@ jobs:
             --user "$(id -u):$(id -g)" -e QT_QPA_PLATFORM=offscreen \
             -v "$PWD/squashfs-root:/app:ro" little-launcher-appimage-builder:local \
             /app/usr/bin/python3.11 -I -c "import sys;sys.path.insert(0,'/app/usr/lib/python3.11/site-packages');from PySide6 import QtWidgets,QtNetwork,QtDBus;import dbus_next"
+          # With no network, the packaged app must still have its shared wording and a readable app list.
+          docker run --rm --network none --memory 256m --memory-swap 256m --cpus 1 --pids-limit 64 \
+            --user "$(id -u):$(id -g)" -v "$PWD/squashfs-root:/app:ro" little-launcher-appimage-builder:local \
+            /app/usr/bin/python3.11 -I -c "import sys;sys.path.insert(0,'/app/usr/lib/little-launcher');from little_launcher import i18n,promo_catalog;copy=promo_catalog.CatalogCopy(promo_catalog.bundled_directory());assert copy.apps() and all(copy.icon(app.icon).is_file() for app in copy.apps());assert 'kit.nav.other-apps' in i18n.read_catalog('en-US')"
       # The Release writes one SHA256SUMS (DIST-5), so the per-file .sha256 is not carried over.
       - uses: actions/upload-artifact@v7
         with:

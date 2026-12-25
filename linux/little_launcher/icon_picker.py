@@ -4,8 +4,9 @@ import hashlib
 import re
 from pathlib import Path
 from PySide6.QtCore import QSize, Qt, QTimer, QUrl, QBuffer, QIODevice
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (QButtonGroup,QColorDialog,QDialog,QDialogButtonBox,QFileDialog,QGridLayout,QHBoxLayout,QLabel,QLineEdit,QPushButton,QSizePolicy,QMessageBox,QTabWidget,QToolButton,QVBoxLayout,QWidget,QScrollArea)
+from .dialog_focus import claim_default
 from . import i18n
 from .document import DocumentError
 from .icon_glyphs import PRESETS,PRESET_NAME_KEYS,canonical_mode,glyph_icon,glyph_parts
@@ -69,12 +70,13 @@ class IconPicker(QDialog):
             label=QLabel(text);font=label.font();font.setBold(True);label.setFont(font);target.addWidget(label)
         def tile(target,label,mode,index,columns=5,symbol=False,search=None):
             button=QToolButton();button.setCheckable(True);button.setToolButtonStyle(Qt.ToolButtonIconOnly if symbol else Qt.ToolButtonTextUnderIcon)
-            button.setText(label);button.setToolTip(label);button.setAccessibleName(label);button.setIcon(self.render_icon({**launcher,'TrayIconMode':mode}));button.setIconSize(QSize(28 if symbol else 36,28 if symbol else 36));button.setFixedSize(40 if symbol else 60,40 if symbol else 72)
+            button.setText(label);button.setToolTip(label);button.setAccessibleName(label);button.setIcon(self.render_icon({**launcher,'TrayIconMode':mode}));button.setIconSize(QSize(28 if symbol else 36,28 if symbol else 36));button.setFixedSize(40 if symbol else 72,40 if symbol else 72)
+            if not symbol:self.fit_label(button,label)
             button.clicked.connect(lambda checked=False,value=mode:self.choose(value));self.buttons.addButton(button);self.tiles.append((button,mode));self.search_tiles.append((button,search or label.casefold()));target.addWidget(button,index//columns,index%columns)
         preset_layout=page(i18n.t('icons.tab.launcherPresets') if self.item is None else i18n.t('icons.tab.appIcons'))
         heading(preset_layout,i18n.t('icons.launcherIconsHeading') if self.item is None else i18n.t('icons.tab.appIcons'))
         grid=QGridLayout();grid.setSpacing(4);grid.setAlignment(Qt.AlignTop|Qt.AlignLeft);preset_layout.addLayout(grid)
-        choices=[(self.preset_label_key(mode),mode) for mode in ([] if launcher.get('Kind')==1 else ['Composite'])+[*LauncherIcons.COLORS,*PRESETS]] if self.item is None else [('common.automatic','Composite'),*[(PRESET_NAME_KEYS[name],'Glyph:'+glyph) for name,(glyph,_) in PRESETS.items()]]
+        choices=[(self.preset_label_key(mode),mode) for mode in ([] if launcher.get('Kind')==1 else ['Composite'])+[*LauncherIcons.COLORS,*PRESETS]] if self.item is None else [('common.automatic','Composite'),*[(PRESET_NAME_KEYS[name],'Glyph:'+glyph) for name,glyph in PRESETS.items()]]
         for index,(key,mode) in enumerate(choices):tile(grid,i18n.t(key),mode,index,search=self.search_text(key,mode))
         try:site_available=self.cache_directory is not None and bool(favicon_url(website))
         except DocumentError:site_available=False
@@ -105,7 +107,7 @@ class IconPicker(QDialog):
             button.clicked.connect(lambda checked=False,value=color:self.set_color(value));palette.addWidget(button);self.swatches.append((button,color))
         palette.addStretch();symbols.addLayout(palette)
         heading(symbols,i18n.t('icons.tab.symbols'));symbol_grid=QGridLayout();symbol_grid.setAlignment(Qt.AlignTop|Qt.AlignLeft);symbol_grid.setSpacing(4);symbols.addLayout(symbol_grid)
-        for index,(name,(glyph,_)) in enumerate(PRESETS.items()):tile(symbol_grid,i18n.t(PRESET_NAME_KEYS[name]),'Glyph:'+glyph,index,8,True,self.search_text(PRESET_NAME_KEYS[name],name))
+        for index,(name,glyph) in enumerate(PRESETS.items()):tile(symbol_grid,i18n.t(PRESET_NAME_KEYS[name]),'Glyph:'+glyph,index,8,True,self.search_text(PRESET_NAME_KEYS[name],name))
         self.text=QLineEdit();self.text.setMaxLength(32);self.text.setPlaceholderText(i18n.t('icons.characterPlaceholder'));self.text.setAccessibleName(i18n.t('icons.characterAccessibleName'))
         row=QHBoxLayout();row.addWidget(self.text,1);self.color_button=QPushButton(i18n.t('icons.chooseColorButton'));self.color_button.clicked.connect(self.choose_color);row.addWidget(self.color_button);symbols.addLayout(row);symbols.addStretch()
         emoji_layout=page(i18n.t('icons.tab.emoji'));heading(emoji_layout,i18n.t('icons.tab.emoji'));emoji_grid=QGridLayout();emoji_grid.setSpacing(4);emoji_grid.setAlignment(Qt.AlignTop|Qt.AlignLeft);emoji_layout.addLayout(emoji_grid)
@@ -140,8 +142,15 @@ class IconPicker(QDialog):
             if match:self.selfhst_selected=match[1];self.tabs.setCurrentIndex(self.selfhst_tab)
         self.refresh()
 
+    @staticmethod
+    def fit_label(button,label):
+        """Use the Windows gallery's caption size and shorten a label that would be cut off mid-letter."""
+        font=QFont(button.font());font.setPixelSize(11);button.setFont(font)
+        button.setText(QFontMetrics(font).elidedText(label,Qt.ElideRight,button.width()-8))
+
     def showEvent(self,event):
         super().showEvent(event);QTimer.singleShot(0,self.reveal_selection)
+        if not event.spontaneous():claim_default(self,self.confirm)
 
     def reveal_selection(self):
         if not self.isVisible():return
@@ -169,7 +178,7 @@ class IconPicker(QDialog):
     def choose(self,mode):
         self.cancel_site()
         parts=glyph_parts(mode)
-        if parts and parts[1] is None and self.color and parts[0] in [value[0] for value in PRESETS.values()]:mode='Glyph:'+self.color+':'+parts[0]
+        if parts and parts[1] is None and self.color and parts[0] in PRESETS.values():mode='Glyph:'+self.color+':'+parts[0]
         self.mode=mode
         parts=glyph_parts(mode)
         if parts:self.text.setText(parts[0]);self.color=parts[1]
@@ -205,7 +214,7 @@ class IconPicker(QDialog):
         self.buttons.setExclusive(False)
         for button,mode in self.tiles:
             other=glyph_parts(mode)
-            if other and other[0] in [value[0] for value in PRESETS.values()]:button.setIcon(glyph_icon(mode,color_override=self.color))
+            if other and other[0] in PRESETS.values():button.setIcon(glyph_icon(mode,color_override=self.color))
             button.setChecked(mode==self.mode or bool(parts and other and parts[0]==other[0]))
         self.buttons.setExclusive(True)
 

@@ -80,12 +80,12 @@
   "sync.review.keepCloud": "Baixar do OneDrive",
   "sync.destination.enableNamed": "Habilitar {{destination}}",
   "sync.destination.expandNamed": "Expandir {{destination}}",
-  "sync.destinations.linuxDescription": "O OneDrive está disponível nesta prévia para Linux. Os outros destinos são mostrados abaixo e ainda não estão disponíveis.",
+  "sync.destinations.linuxDescription": "No Linux, os inicializadores são sincronizados pelo OneDrive. Os outros destinos funcionam no aplicativo para Windows e ainda não estão disponíveis no Linux.",
   "sync.destinations.notImplemented": "Este destino ainda não foi implementado no Linux.",
   "sync.oneDrive.linuxSignInHint": "Entre com uma conta Microsoft pessoal. O destino de pasta para contas corporativas ou de estudante ainda não está disponível no Linux.",
   "sync.cancelSignIn": "Cancelar login",
   "sync.auto.tooltip": "Sincronizar ao iniciar, quando os inicializadores forem alterados e no intervalo selecionado.",
   "sync.actions.uploadTooltip": "Enviar as configurações dos inicializadores para o OneDrive",
-  "sync.importExport.title": "Importar e exportar",
-  "sync.status.hostKeyPaused": "{{host}}: em pausa até você confirmar a chave do servidor. Escolha Testar todos."
+  "sync.status.hostKeyPaused": "{{host}}: em pausa até você confirmar a chave do servidor. Escolha Testar todos.",
+  "sync.status.notAvailableOnLinux": "Ainda não disponível no Linux"
 }

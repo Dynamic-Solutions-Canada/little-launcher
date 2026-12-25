@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import stat
 import tempfile
 import time
@@ -115,6 +116,11 @@ def current_appimage():
     try:image_identity(path)
     except UpdateError:return None
     return path
+
+
+def start_again(image,directory):
+    """Start the AppImage once more, for this copy to be replaced by. Call it when nothing is left to save."""
+    subprocess.Popen([str(image),'--background','--data-dir',str(directory)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
 
 
 def hash_file(path):

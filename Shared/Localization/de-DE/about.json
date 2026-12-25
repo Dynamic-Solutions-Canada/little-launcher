@@ -1,11 +1,5 @@
 {
-  "about.title": "Info",
   "about.description": "Ein anpassbarer Launcher für Anwendungen und Websites, der in deiner Windows-Taskleiste wohnt.",
-  "about.builtWith": "Entwickelt mit",
-  "about.sourceCode.title": "Quellcode",
-  "about.sourceCode.description": "Projekt auf GitHub ansehen",
-  "about.sourceCode.link": "GitHub-Repository",
-  "about.update.title": "Updates",
   "about.update.checkButton": "Nach Updates suchen",
   "about.update.checkingStatus": "Es wird nach Updates gesucht…",
   "about.update.availableTitle": "Update verfügbar",

@@ -47,6 +47,18 @@ def catalog_directory() -> Path:
     return package_root.parent / 'Shared' / 'Localization'
 
 
+def kit_catalog_directory() -> Path:
+    """winui-app-kit's own catalogs: the wording every Windows page of the family shares (LOC-7).
+
+    One ``<catalog>.json`` per language, holding only ``kit.`` keys, which our catalogs never define.
+    """
+    package_root = Path(__file__).resolve().parents[1]
+    bundled = package_root / 'kit-localization'
+    if bundled.is_dir():
+        return bundled
+    return package_root.parent / 'external' / 'winui-app-kit' / 'WinUIAppKit' / 'Localization' / 'Catalogs'
+
+
 def configure(language_override: Callable[[], str | None], device_preferences: Callable[[], Iterable[str]] | None = None) -> None:
     """Connect the saved choice and the desktop's ordered display languages.
 
@@ -142,12 +154,13 @@ def locale() -> str:
 
 
 def read_catalog(catalog: str) -> dict[str, str]:
-    """Merge every area file of one catalog. A broken file is skipped; lookups fall back to English."""
+    """Merge every area file of one catalog, and the kit's file for it. A broken file is skipped; lookups fall back to English."""
     if catalog in _catalogs:
         return _catalogs[catalog]
     merged: dict[str, str] = {}
     directory = catalog_directory() / catalog
-    for path in sorted(directory.glob('*.json')) if directory.is_dir() else ():
+    areas = sorted(directory.glob('*.json')) if directory.is_dir() else []
+    for path in (kit_catalog_directory() / (catalog + '.json'), *areas):
         try:
             entries = json.loads(path.read_text(encoding='utf-8'))
         except (OSError, UnicodeError, ValueError):

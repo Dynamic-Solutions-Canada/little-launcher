@@ -28,9 +28,10 @@ class Integration:
  enabled=False;available=True;supported=True;reason=''
  def refresh(self):pass
  def supports_launcher(self,identifier):return False
+ def supported(self): return False
 transport=Transport()
 with patch('little_launcher.sync.OneDrive',return_value=transport):window=SettingsWindow(controller,Integration())
-window.navigation.setCurrentRow(2);window.show();result={};phase=0;dialogs=0;deadline=time.monotonic()+15
+window.go_to('sync');window.show();result={};phase=0;dialogs=0;deadline=time.monotonic()+15
 
 def tick():
  global phase,dialogs

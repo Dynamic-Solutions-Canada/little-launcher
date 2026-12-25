@@ -9,9 +9,9 @@
             <TextBlock Text="{l:Str Key=launchers.description}" TextWrapping="Wrap"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
-            <!-- Keep creation in one menu above the cards. The messaging presets are
+            <!-- Keep creation in one menu above the cards. The messaging and mail presets are
                  inserted between custom creation and shared-link creation in code,
-                 so choosing a service creates and opens it in two clicks. -->
+                 so choosing a service adds it in two clicks. -->
             <Button x:Name="AddLauncherButton" HorizontalAlignment="Left" Margin="0,8,0,8"
                     AutomationProperties.Name="{l:Str Key=launchers.addButton}">
                 <StackPanel Style="{StaticResource IconLabelStyle}">

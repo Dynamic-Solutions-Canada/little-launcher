@@ -12,5 +12,6 @@
   "home.summary.launchers.one": "{{count}} lanzador.",
   "home.summary.launchers.other": "{{count}} lanzadores.",
   "home.summary.hiddenOnLinux.one": "{{count}} deshabilitado en Linux porque pertenece a otro sistema operativo.",
-  "home.summary.hiddenOnLinux.other": "{{count}} deshabilitados en Linux porque pertenecen a otro sistema operativo."
+  "home.summary.hiddenOnLinux.other": "{{count}} deshabilitados en Linux porque pertenecen a otro sistema operativo.",
+  "home.syncCard.linuxDescription": "Mantén tus lanzadores sincronizados mediante OneDrive"
 }

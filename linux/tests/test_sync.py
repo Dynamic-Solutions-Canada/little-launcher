@@ -226,7 +226,7 @@ class NativeSyncTests(unittest.TestCase):
         sync = LauncherSync(self.controller, object())
         sync.signed_in = True
         sync.save_state(Enabled=True, Baseline='known', ETag='known', Compatible=False)
-        page = CloudSyncPage(sync, lambda:None, lambda:None, lambda:None, lambda:None)
+        page = CloudSyncPage(sync, lambda:None, lambda:None)
         self.assertFalse(page.automatic.isEnabled())
         self.assertIn('Windows', page.automatic_row.subtitle.text())
         self.assertFalse(page.upload.isEnabled())
@@ -406,7 +406,7 @@ class NativeSyncTests(unittest.TestCase):
     def test_destination_collapse_does_not_disable_sync_or_hide_header_state(self):
         from little_launcher.sync_page import CloudSyncPage,Destination
         sync=LauncherSync(self.controller,object());sync.signed_in=True;sync.account_name='Synthetic account';sync.save_state(Enabled=True)
-        page=CloudSyncPage(sync,lambda:None,lambda:None,lambda:None,lambda:None)
+        page=CloudSyncPage(sync, lambda:None, lambda:None)
         for destination in page.findChildren(Destination):self.assertFalse(destination.expand.isChecked());self.assertTrue(destination.body.isHidden())
         self.assertTrue(page.onedrive.enabled.isChecked());self.assertEqual(page.onedrive.status.text(),'Synthetic account')
         page.onedrive.expand.click();self.assertFalse(page.onedrive.body.isHidden());page.onedrive.expand.click();self.assertTrue(sync.state['Enabled'])

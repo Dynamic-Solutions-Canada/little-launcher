@@ -6,8 +6,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetricsF, QIcon, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QApplication
 
-PRESETS={'Pin':('\ue840','pin'),'Star':('\ue734','starred'),'Heart':('\ueb51','emblem-favorite'),
-         'Lightning':('\ue945','flash'),'Search':('\ue721','edit-find'),'Globe':('\ue774','globe')}
+# Each preset's Fluent character. The pictures are painted here, so they look the same on every desktop.
+PRESETS={'Pin':'\ue840','Star':'\ue734','Heart':'\ueb51','Lightning':'\ue945','Search':'\ue721','Globe':'\ue774'}
 # Display names shared with the Windows icon gallery; PRESETS keys stay the saved mode identity.
 PRESET_NAME_KEYS={'Pin':'iconNames.pinned','Star':'iconNames.star','Heart':'iconNames.heart',
                   'Lightning':'iconNames.lightning','Search':'iconNames.search','Globe':'iconNames.globe'}
@@ -32,9 +32,6 @@ def glyph_parts(mode):
     return (payload,color) if visible and payload.strip() else None
 
 def preset_icon(name,color=None):
-    if color is None:
-        themed=QIcon.fromTheme(PRESETS[name][1])
-        if not themed.isNull():return themed
     image=QPixmap(64,64);image.fill(Qt.transparent)
     painter=QPainter(image);painter.setRenderHint(QPainter.Antialiasing);painter.scale(4,4)
     foreground=QColor(color) if color else QApplication.palette().color(QPalette.WindowText)
@@ -59,7 +56,7 @@ def glyph_icon(mode, color_override=None):
     if parts is None:return None
     glyph,color=parts
     if isinstance(color_override,str) and re.fullmatch(r'#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?',color_override):color=color_override
-    for name,(character,_) in PRESETS.items():
+    for name,character in PRESETS.items():
         if glyph==character:return preset_icon(name,color)
     private=any(0xe000<=ord(char)<=0xf8ff or 0xf0000<=ord(char)<=0xffffd or 0x100000<=ord(char)<=0x10fffd for char in glyph)
     family=next((name for name in QFontDatabase.families() if name.casefold()=='segoe fluent icons'),None) if private else None

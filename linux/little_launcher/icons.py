@@ -11,6 +11,7 @@ from .icon_glyphs import PRESETS, canonical_mode, glyph_icon, preset_icon
 
 class LauncherIcons:
     COLORS = ['Blue', 'Green', 'Teal', 'Red', 'Orange', 'Purple']
+    page_icons = None  # The PageIcons store, set by the browser host; without one, web launchers show the app icon.
 
     @classmethod
     def resolve(cls, launcher):
@@ -32,6 +33,10 @@ class LauncherIcons:
         if mode == 'Custom' and Path(launcher.get('CustomTrayIconPath', '')).is_file():
             icon = QIcon(launcher['CustomTrayIconPath'])
             if not icon.isNull():
+                return icon
+        if mode == 'Composite' and launcher.get('Kind') == 1 and cls.page_icons is not None:
+            icon = cls.page_icons.icon(launcher)
+            if icon is not None:
                 return icon
         if mode == 'Composite':
             entries = []

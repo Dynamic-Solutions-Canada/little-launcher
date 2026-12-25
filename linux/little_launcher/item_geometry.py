@@ -96,7 +96,7 @@ class LauncherGeometry:
         self.width = 2 * self.OUTER + len(retained) * self.column_width
         self.height = max(minimum, top + tallest + self.OUTER + (2 if self.mode == 1 else 0))
         if not self.entries:
-            self.height = max(self.height, top + 56 + self.OUTER)
+            self.height = max(self.height, top + 58 + self.OUTER)
 
     @property
     def cell_width(self):

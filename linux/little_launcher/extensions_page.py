@@ -1,7 +1,9 @@
 """Native extension management; packages are global, vault/sign-in data stays profile-local."""
 from pathlib import Path
 from PySide6.QtCore import QThread,Signal,Qt
-from PySide6.QtWidgets import QComboBox,QDialog,QDialogButtonBox,QFileDialog,QHBoxLayout,QLabel,QListWidget,QMessageBox,QPushButton,QVBoxLayout
+from PySide6.QtWidgets import QDialog,QDialogButtonBox,QFileDialog,QHBoxLayout,QLabel,QListWidget,QMessageBox,QPushButton,QVBoxLayout
+from .dialog_focus import claim_default
+from .elided_combo import ElidedComboBox
 from . import i18n
 from .extension_packages import extract_package,import_folder,manifest
 
@@ -18,7 +20,7 @@ class ExtensionsDialog(QDialog):
         self.setWindowTitle(i18n.t('system.extensions.section'));self.resize(620,520)
         layout=QVBoxLayout(self);layout.setContentsMargins(24,20,24,20);layout.setSpacing(12)
         intro=QLabel(i18n.t('webExtensions.profilesIntro'));intro.setWordWrap(True);layout.addWidget(intro)
-        self.profile=QComboBox()
+        self.profile=ElidedComboBox()
         for launcher in controller.launchers:
             if launcher.get('Kind')==1 and controller.enabled(launcher['Id']):
                 label=i18n.t('webExtensions.profile.shared' if launcher.get('WebSharedProfile') else 'webExtensions.profile.private')
@@ -36,6 +38,9 @@ class ExtensionsDialog(QDialog):
         buttons=QDialogButtonBox(QDialogButtonBox.Close);buttons.rejected.connect(self.reject);layout.addWidget(buttons)
         browser.extensions_state.connect(self.receive);self.profile.currentIndexChanged.connect(self.refresh);self.finished.connect(lambda *_:self.disconnect_browser())
         self.refresh()
+    def showEvent(self,event):
+        super().showEvent(event)
+        if not event.spontaneous():claim_default(self,None)
     def disconnect_browser(self):
         try:self.browser.extensions_state.disconnect(self.receive)
         except RuntimeError:pass

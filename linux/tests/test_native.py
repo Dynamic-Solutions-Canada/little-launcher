@@ -20,6 +20,15 @@ except ImportError:
     HAS_QT = False
 
 
+class Integration:
+    """A desktop that cannot place windows."""
+    enabled = False
+
+    def refresh(self): pass
+    def supported(self): return False
+    def supports_launcher(self, identifier): return False
+
+
 @unittest.skipUnless(HAS_QT, 'Run native checks in the Linux development image')
 class NativeEditorTests(unittest.TestCase):
     @classmethod
@@ -168,9 +177,6 @@ class NativeEditorTests(unittest.TestCase):
     def test_card_bulk_export_retains_hidden_rows_for_read_only_launchers(self):
         from unittest.mock import patch
         from little_launcher.settings import SettingsWindow
-        class Integration:
-            enabled = False
-            def refresh(self): pass
         self.controller.edit(lambda doc: doc['Launchers'][0].update(IsShared=True, IsSharedOwner=False))
         window = SettingsWindow(self.controller, Integration())
         self.addCleanup(window.close)
@@ -186,9 +192,6 @@ class NativeEditorTests(unittest.TestCase):
         from unittest.mock import patch
         from PySide6.QtWidgets import QCheckBox, QMessageBox, QWidget
         from little_launcher.settings import SettingsWindow
-        class Integration:
-            enabled = False
-            def refresh(self): pass
         identifier = self.launcher['Id']
         window = SettingsWindow(self.controller, Integration())
         self.addCleanup(window.close)
@@ -220,9 +223,6 @@ class NativeEditorTests(unittest.TestCase):
     def test_card_enabled_switch_is_off_and_disabled_for_unsupported_launchers(self):
         from PySide6.QtWidgets import QCheckBox
         from little_launcher.settings import SettingsWindow
-        class Integration:
-            enabled = False
-            def refresh(self): pass
         self.controller.edit(lambda doc: doc['Launchers'].append(
             {'Id': 'foreign', 'Platform': 'windows', 'Name': 'Foreign', 'Items': [{'Name': 'App', 'Path': 'C:\\app.exe'}]}))
         window = SettingsWindow(self.controller, Integration())
@@ -234,9 +234,6 @@ class NativeEditorTests(unittest.TestCase):
     def test_card_bulk_append_keeps_source_metadata_and_rejects_stale_replace(self):
         from unittest.mock import patch
         from little_launcher.settings import SettingsWindow
-        class Integration:
-            enabled = False
-            def refresh(self): pass
         window = SettingsWindow(self.controller, Integration())
         self.addCleanup(window.close)
         source = Path(self.temporary.name) / 'import.json'
@@ -382,15 +379,144 @@ class NativeEditorTests(unittest.TestCase):
         preview = editor.scroll.widget()
         self.assertEqual(preview.width(), editor.view.width() + 2)
         self.assertLess(preview.width(), editor.scroll.viewport().width())
-        self.assertLess(preview.height(), editor.scroll.viewport().height())
+        self.assertLessEqual(preview.height(), editor.scroll.viewport().height())
         self.assertEqual(editor.layout().contentsMargins().left(), 24)
         self.assertEqual(editor.layout().contentsMargins().bottom(), 24)
         self.assertEqual(len(editor.view.findChildren(QGroupBox)), 0)
         self.assertFalse(hasattr(editor,'foreign'))
+        # Centred, in a window no taller than it needs, with Done as the button Enter presses.
+        room = editor.scroll.viewport().size()
+        self.assertAlmostEqual(preview.x(), (room.width() - preview.width()) / 2, delta=1)
+        self.assertLess(editor.height(), editor.MAX_HEIGHT)
+        self.assertLessEqual(room.height() - preview.height(), 2)
+        self.assertTrue(editor.done_button.isDefault())
+        self.assertFalse(editor.toolbar.buttons[0].isDefault())
         editor.resize(300, 620)
         self.app.processEvents()
         self.assertGreater(editor.toolbar.buttons[2].y(), editor.toolbar.buttons[0].y())
         self.assertLessEqual(editor.toolbar.buttons[-1].geometry().right(), editor.toolbar.width())
+
+    def test_adding_a_launcher_saves_it_then_opens_settings_then_items(self):
+        from unittest.mock import patch
+        from little_launcher.settings import SettingsWindow
+        window = SettingsWindow(self.controller, Integration())
+        self.addCleanup(window.close)
+        seen = []
+
+        def settings(kind):
+            """Stand in for the open dialog: note it, set the type, and leave with Escape."""
+            def run(dialog):
+                saved = self.controller.launcher(dialog.original['Id'])
+                seen.append((saved['Name'], saved['ShowTitle'], dialog.done_button.text()))
+                dialog.kind.setCurrentIndex(dialog.kind.findData(kind))
+                seen.append(dialog.done_button.text())
+                dialog.reject()
+                return dialog.result()
+            return run
+
+        def add(web, kind):
+            seen.clear()
+            with patch.object(LauncherDialog, 'exec', settings(kind), create=True), patch.object(window, 'edit_items') as edit:
+                window.add(web)
+            return self.controller.launchers[-1], edit
+
+        count = len(self.controller.launchers)
+        launcher, edit = add(False, 0)
+        self.assertEqual(seen[0], (f'Launcher {count + 1}', True, 'Next: add items'))
+        edit.assert_called_once_with(launcher['Id'])
+
+        launcher, edit = add(False, 1)  # Changed to a web launcher in its settings.
+        self.assertEqual(seen[1], 'Done')
+        self.assertEqual(launcher['Kind'], 1)
+        edit.assert_not_called()
+
+        launcher, edit = add(True, 1)
+        self.assertEqual(seen[0], ('Web launcher', True, 'Done'))
+        edit.assert_not_called()
+        self.assertEqual(len(self.controller.launchers), count + 3)
+
+    def test_a_preset_in_the_add_menu_is_added_without_opening_anything(self):
+        from unittest.mock import patch
+        from PySide6.QtWidgets import QPushButton
+        from little_launcher.settings import SettingsWindow
+        from little_launcher.web_presets import WEB_PRESETS
+        window = SettingsWindow(self.controller, Integration())
+        self.addCleanup(window.close)
+        opened = []
+        window.open_requested.connect(opened.append)
+        actions = window.findChild(QPushButton, 'add-launcher').menu().actions()
+        names = [action.text() for action in actions if action.toolTip().startswith('Add this launcher')]
+        self.assertEqual(names, [preset.name for preset in WEB_PRESETS])
+
+        with patch.object(window, 'configure') as configure:
+            next(action for action in actions if action.text() == 'Outlook').trigger()
+        configure.assert_not_called()
+        launcher = self.controller.launchers[-1]
+        self.assertEqual((launcher['Name'], opened), ('Outlook', []))
+
+    def test_items_window_has_the_sizes_and_positions_of_windows(self):
+        from little_launcher.app_style import style_sheet
+        from little_launcher.launcher_card import surface_colors
+        launcher = {'Id': 'sizes', 'Name': 'Launcher 11', 'Platform': 'linux', 'ShowTitle': True, 'Items': []}
+        self.addCleanup(self.app.setStyleSheet, self.app.styleSheet())
+        self.app.setStyleSheet(style_sheet(surface_colors()))
+        editor = ItemsEditor(self.controller, launcher)
+        self.addCleanup(editor.close)
+        editor.show()
+        self.app.processEvents()
+        def area(widget):
+            return widget.mapTo(editor, widget.rect().topLeft()), widget.size()
+        self.assertEqual(editor.windowTitle(), 'Launcher items')
+        spots = [area(button) for button in editor.toolbar.buttons]
+        self.assertEqual({size.height() for _, size in spots}, {32})
+        self.assertEqual({spot.y() for spot, _ in spots}, {8})
+        self.assertEqual(spots[0][0].x(), 24)
+        self.assertEqual(spots[1][0].x() - spots[0][0].x() - spots[0][1].width(), 8)
+        self.assertEqual(spots[3][0].x() + spots[3][1].width(), 560 - 24)
+        spot, size = area(editor.scroll.widget())
+        self.assertAlmostEqual(spot.x() + size.width() / 2, 280, delta=1)
+        self.assertAlmostEqual(size.height(), 108, delta=1)
+        self.assertAlmostEqual(size.width(), 278, delta=5)
+        spot, size = area(editor.done_button)
+        self.assertEqual((spot.x() + size.width(), size.height()), (560 - 24, 32))
+        self.assertEqual(spot.y() + size.height(), editor.height() - 24)
+
+    def test_regular_editor_grows_with_its_items_until_the_user_picks_a_height(self):
+        launcher = {'Id': 'grows', 'Name': 'Grows', 'Platform': 'linux', 'ViewMode': 1, 'Items': [{'Name': 'One'}]}
+        editor = ItemsEditor(self.controller, launcher)
+        self.addCleanup(editor.close)
+        opened = editor.height()
+        editor.original['Items'] += [{'Name': str(number)} for number in range(5)]
+        editor.rebuild()
+        self.assertGreater(editor.height(), opened)
+        editor.original['Items'] += [{'Name': str(number)} for number in range(50)]
+        editor.rebuild()
+        self.assertEqual(editor.height(), editor.MAX_HEIGHT)
+        editor.resize(560, 400)
+        editor.rebuild()
+        self.assertEqual(editor.height(), 400)
+
+    def test_a_centred_launchers_edge_stays_under_the_pointer_while_it_is_resized(self):
+        from PySide6.QtCore import QEvent, QPointF, Qt
+        from PySide6.QtGui import QMouseEvent
+        launcher = {'Id': 'edge', 'Name': 'Edge', 'Platform': 'linux', 'ViewMode': 0, 'IconModeIconsPerRow': 2,
+                    'Items': [{'Name': str(number)} for number in range(6)]}
+        editor = ItemsEditor(self.controller, launcher)
+        self.addCleanup(editor.close)
+        editor.show()
+        self.app.processEvents()
+        view = editor.view
+        grip = view.resize_grips[1]
+        edge = view.mapToGlobal(view.rect().topRight()).x()
+        def mouse(kind, distance):
+            point = QPointF(edge + distance, 0)
+            grip.event(QMouseEvent(kind, QPointF(), point, Qt.LeftButton, Qt.LeftButton, Qt.NoModifier))
+        mouse(QEvent.MouseButtonPress, 0)
+        mouse(QEvent.MouseMove, view.metrics.cell_width)
+        self.app.processEvents()
+        self.assertEqual(view.resize_preview.metrics.per_row, 4)
+        self.assertAlmostEqual(view.mapToGlobal(view.rect().topRight()).x(), edge + view.metrics.cell_width, delta=2)
+        view.preview_icon_count(None, False)
 
     def test_flyout_editing_stays_in_place_and_keeps_hidden_rows_during_live_save(self):
         from little_launcher.flyout import ShortcutFlyout
