@@ -107,7 +107,7 @@ Linux `browser/i18n.cjs` owns interface text for the Electron main process: it r
 | `linux/little_launcher/updates.py` | Stable GitHub release/asset policy, verified staging, atomic AppImage replacement and recovery backup |
 | `linux/little_launcher/update_controller.py` | UpdateJob/UpdateController worker lifetime, local check preference and normal-quit restart intent |
 | `linux/little_launcher/update_page.py` | Native About UpdateControls with wrapping actions |
-| `linux/packaging/` | Sole Linux format: private-runtime x64 AppImage, baseline Debian12, locked type-2 runtime and relocated bootstrap |
+| `linux/packaging/` | Sole Linux format: private-runtime x64 AppImage, baseline Debian12, locked type-2 runtime and relocated bootstrap. `check-systems.sh` starts it on the oldest supported systems before a release |
 
 Settings About owns UpdateControls; the Settings page retains default-on user login startup. AppImage desktop entries point to the stable file; temporary previews never install startup. `app.py` releases the single-instance server/lock before invoking update installation/restart. See [installer.md](installer.md#native-linux-appimage-delivery) and [linux.md](linux.md).
 

@@ -42,7 +42,9 @@ Since 24.04, Ubuntu and the systems based on it let only programs named in an Ap
 
 Unit tests and the private fixture don't prove the tray, sign-in, the password prompt or restarting. Before a release, check these on the `linux` test VM of `windows-build-tools` (its README has the commands), on KDE and on GNOME, with the AppImage built from the commit being released. Never use the maintainer's own desktop.
 
-Use separate settings for the test (set `XDG_CONFIG_HOME` and `XDG_DATA_HOME` to an empty folder), and leave the VM's own `~/.config/little-launcher` alone. Changing desktop with `vm/linux/desktop.sh` closes the apps open in the VM. Afterwards, remove the test files, return to the desktop it was on, and start again what the change closed.
+Give the test copy its own data with `--data-dir <empty folder>`, and stop the VM's installed copy first, so its icons and KWin script don't mix with the test. Don't set `XDG_CONFIG_HOME` instead: it also hides KDE's own settings from the app, which then no longer follows a change of theme. Leave the VM's `~/.config/little-launcher` alone.
+
+The test copy still changes three things outside its folder, so save them first and put them back: the entries in `~/.config/autostart/` and `~/.local/share/applications/` (`--no-autostart` is lost when the app restarts itself), and the AppArmor rule, of which each user has one. Changing desktop with `vm/linux/desktop.sh` closes the apps open in the VM. Afterwards, remove the test files, return to the desktop it was on, and start again what the change closed. If the VM stops at its sign-in screen, run the script again.
 
 | Check | KDE | GNOME |
 | --- | --- | --- |
@@ -56,9 +58,13 @@ Use separate settings for the test (set `XDG_CONFIG_HOME` and `XDG_DATA_HOME` to
 | Sign out and in | The app starts by itself, with no window | The same |
 | Update from an older version | It installs the latest release and restarts with the same settings | The same |
 
-For the restart after allowing web launchers, start the app as the desktop does or with `systemd-run --user -p ExitType=cgroup`; as a plain service, systemd ends the new copy together with the old one. For the update, build once with `<Version>` temporarily set below the latest release. That proves this build's updater, not the new release itself.
+For the restart after allowing web launchers, start the app as the desktop does or with `systemd-run --user -p ExitType=cgroup`; as a plain service, systemd ends the new copy together with the old one. For the update, start the AppImage of the release before the latest one, from the releases page. That tests the update people get now. When the updater itself changed, also build once with `<Version>` temporarily set below the latest release, which tests the new updater.
 
-Last checked on Ubuntu 26.04 on 2026-12-25, for 1.47.0, before this list existed. On GNOME: the tray menu and its Open entry, the Settings page, light and dark, allowing web launchers with the password, and starting at sign-in. The list has not been gone through in full on either desktop, and the update was not checked.
+Last checked in full on Ubuntu 26.04 on 2026-12-25, with a build of the commit after 1.47.0 (same app code) and the published 1.46.0 updating to 1.47.0: every line passed on KDE and on GNOME. Not checked: a screen with scaling, several screens, X11, Fedora and other desktops.
+
+### The oldest supported systems
+
+After `npm run package:linux`, `linux/packaging/check-systems.sh` starts the AppImage in Debian 12 and Ubuntu 24.04 containers, without a screen. It fails when a library is missing, when the app doesn't finish starting, or when its web engine doesn't run. It takes about 40 seconds and needs Docker and the network. It proves nothing about how the app looks or behaves.
 
 ## Permanent application ID
 

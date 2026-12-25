@@ -39,7 +39,7 @@ For a clean Electron 45 install, download the engine explicitly with `node linux
 
 ## How to release
 
-Use the `release` skill; it holds the full procedure (REL-8, REL-12). In short: check the Linux version on KDE and GNOME ([the list](linux.md#checking-on-a-real-desktop)), write and approve the notes, bump `<Version>` and commit it with the notes as `Bump version to vX.Y.Z`, create the annotated tag `vX.Y.Z`, push the branch and the tag together, verify the Release and the Store draft, submit the draft, then do the post-release steps.
+Use the `release` skill; it holds the full procedure (REL-8, REL-12). In short: check the Linux version on the oldest supported systems and on KDE and GNOME ([the list](linux.md#checking-on-a-real-desktop)), write and approve the notes, bump `<Version>` and commit it with the notes as `Bump version to vX.Y.Z`, create the annotated tag `vX.Y.Z`, push the branch and the tag together, verify the Release and the Store draft, submit the draft, then do the post-release steps.
 
 ## Version bump guidance
 
