@@ -34,6 +34,7 @@ Since 24.04, Ubuntu and the systems based on it let only programs named in an Ap
 
 - `sandbox_permission.py` finds out by trying what the sandbox does, only where the restriction is on, before the browser starts. `BrowserHost` then emits `permission_needed` when the user opened something; preloading stays silent.
 - `sandbox_prompt.py` asks. **Allow** adds `/etc/apparmor.d/little-launcher-<user ID>` through `pkexec`, and the app restarts, because a rule only counts for programs started after it. Settings has a row to add or remove it, shown only on these systems.
+- **The password window's sentence belongs to `pkexec`** ("Authentication is needed to run '…' as the super user"). An app only chooses the command shown in it, unless it first installs a file as administrator. So the script goes in as the shell's input, and the command shown is `/bin/sh -s Little Launcher: Allow web launchers`, in the app's language and short enough not to be cut.
 - **The rule names one file**, the AppImage at its present path, so it survives updates but not a move. It keeps the permission for the app's own parts; programs started from shortcuts run without it. Anything that can replace the AppImage gets the same permission, as with every rule for a file in the home folder.
 - Deleting the AppImage leaves the rule behind, naming a file that no longer exists. [installer.md](installer.md#uninstall-cleanup) lists everything the app leaves behind.
 - The rule must load on Ubuntu 24.04's AppArmor 4.0, which has no rule priorities, so `others()` spells out "everything else".

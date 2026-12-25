@@ -1,6 +1,5 @@
 {
   "items.editItems": "Edit items",
-  "items.regularWindowTitle": "{{launcher}} · Regular window",
   "items.openFailed": "Could not open shortcut",
   "items.appSettings": "App settings",
   "items.emptyEditing": "This launcher is empty.\nAdd your first item with + above.",

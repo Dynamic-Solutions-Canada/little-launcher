@@ -1,6 +1,5 @@
 {
   "items.editItems": "Einträge bearbeiten",
-  "items.regularWindowTitle": "{{launcher}} · Normales Fenster",
   "items.openFailed": "Verknüpfung konnte nicht geöffnet werden",
   "items.appSettings": "App-Einstellungen",
   "items.emptyEditing": "Dieser Launcher ist leer.\nFüge oben mit + deinen ersten Eintrag hinzu.",

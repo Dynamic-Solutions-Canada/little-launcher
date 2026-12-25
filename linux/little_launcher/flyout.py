@@ -81,7 +81,7 @@ class ShortcutFlyout(QDialog):
             self._protocol_title = f"LittleLauncherFlyout:{launcher['Id']}:{anchor[0]}:{anchor[1]}" + (":native" if len(anchor) > 2 and anchor[2] == "native" else "")
             self.update_protocol_title()
         else:
-            self.setWindowTitle(i18n.t('items.regularWindowTitle', launcher=launcher.get('Name', 'Launcher')))
+            self.setWindowTitle(launcher.get('Name', 'Launcher'))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         self.scroll = QScrollArea()

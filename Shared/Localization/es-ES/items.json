@@ -1,6 +1,5 @@
 {
   "items.editItems": "Editar elementos",
-  "items.regularWindowTitle": "{{launcher}} · Ventana normal",
   "items.openFailed": "No se pudo abrir el acceso directo",
   "items.appSettings": "Configuración de la aplicación",
   "items.emptyEditing": "Este lanzador está vacío.\nAñade tu primer elemento con el + de arriba.",

@@ -1,6 +1,5 @@
 {
   "items.editItems": "编辑项目",
-  "items.regularWindowTitle": "{{launcher}} · 常规窗口",
   "items.openFailed": "无法打开快捷方式",
   "items.appSettings": "应用设置",
   "items.emptyEditing": "此启动器为空。\n使用上方的 + 添加第一个项目。",

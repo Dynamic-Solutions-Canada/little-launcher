@@ -8,6 +8,7 @@
   "linuxSandbox.restartTitle": "Little Launcher を再起動しますか？",
   "linuxSandbox.restartMessage": "Little Launcher を再起動すると、このシステムで Web ランチャーを使えるようになります。",
   "linuxSandbox.restart": "再起動",
+  "linuxSandbox.removeRule": "セキュリティ規則を削除",
   "linuxSandbox.removeTitle": "セキュリティ規則を削除しますか？",
   "linuxSandbox.removeMessage": "次回 Little Launcher を起動すると、Web ランチャーは動作しなくなります。",
   "linuxSandbox.removeFailed": "セキュリティ規則を削除できませんでした。"

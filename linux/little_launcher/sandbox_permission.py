@@ -6,12 +6,15 @@ this adds one for this AppImage. The sandbox itself is never turned off.
 """
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
 import time
 
 from PySide6.QtCore import QObject, QProcess, Signal
+
+from . import i18n
 
 RESTRICTION = Path('/proc/sys/kernel/apparmor_restrict_unprivileged_userns')
 RULES = Path('/etc/apparmor.d')
@@ -29,6 +32,15 @@ PROBE = ('import ctypes,os,sys\n'
 ADD = ('umask 022; printf "%s" "$2" > "/etc/apparmor.d/$1"; '
        'apparmor_parser -r "/etc/apparmor.d/$1" || { rm -f "/etc/apparmor.d/$1"; exit 1; }')
 REMOVE = 'apparmor_parser -R "/etc/apparmor.d/$1" || true; rm -f "/etc/apparmor.d/$1"'
+
+
+def shell_input(script, *arguments):
+    """The text that makes a shell run ``script`` with ``arguments`` when it reads its commands from its input.
+
+    The braces make the shell read everything before it starts, so input that was cut off runs nothing.
+    """
+    values = ' '.join(shlex.quote(argument) for argument in arguments)
+    return f'{{\nset -- {values}\n{script}\nexit\n}}\n'
 
 
 def quoted_path(path):
@@ -133,13 +145,18 @@ class SandboxPermission(QObject):
         return (RULES / self.name).exists()
 
     def allow(self):
-        self._as_administrator(ADD, self.name, self.text())
+        self._as_administrator('linuxSandbox.title', ADD, self.name, self.text())
 
     def remove(self):
-        self._as_administrator(REMOVE, self.name)
+        self._as_administrator('linuxSandbox.removeRule', REMOVE, self.name)
 
-    def _as_administrator(self, script, *arguments):
-        """Run a fixed script after the desktop asked for a password. ``finished`` tells how it went."""
+    def _as_administrator(self, purpose, script, *arguments):
+        """Run a fixed script after the desktop asked for a password. ``finished`` tells how it went.
+
+        The password window shows the command it is for, in a sentence no app can change, and cuts the middle out of
+        one over 80 bytes. So the script goes in as input, and the command only says what it is for: ``purpose``
+        names that text. The shell ignores it, and the script replaces it with its own arguments.
+        """
         if self.process:
             return
         pkexec = shutil.which('pkexec')
@@ -149,7 +166,9 @@ class SandboxPermission(QObject):
         self.process = QProcess(self)
         self.process.finished.connect(self._done)
         self.process.errorOccurred.connect(self._failed)
-        self.process.start(pkexec, ['/bin/sh', '-c', script, 'sh', *arguments])
+        self.process.start(pkexec, ['/bin/sh', '-s', f'Little Launcher: {i18n.t(purpose)}'])
+        self.process.write(shell_input(script, *arguments).encode())
+        self.process.closeWriteChannel()
 
     def _done(self, code, _status):
         self.process.deleteLater()

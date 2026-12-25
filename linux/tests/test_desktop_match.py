@@ -374,3 +374,12 @@ class TrayMenuTests(unittest.TestCase):
         self.assertEqual(self.labels('ubuntu:GNOME'), ['open'] + rest)
         self.assertEqual(self.labels('KDE'), rest)
         self.assertEqual(self.labels('ubuntu:GNOME', 'settings'), ['settings', 'quit'])
+
+
+@unittest.skipUnless(HAS_QT, 'A launcher window needs Qt')
+class LauncherWindowTests(unittest.TestCase):
+    def test_a_launcher_in_its_own_window_is_titled_with_its_name_only(self):
+        from little_launcher.flyout import ShortcutFlyout
+        window = ShortcutFlyout({'Id': 'a', 'Name': 'Tools', 'Kind': 0, 'Items': []})
+        self.addCleanup(window.close)
+        self.assertEqual(window.windowTitle(), 'Tools')

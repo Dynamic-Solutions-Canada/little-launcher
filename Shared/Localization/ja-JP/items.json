@@ -1,6 +1,5 @@
 {
   "items.editItems": "項目を編集",
-  "items.regularWindowTitle": "{{launcher}} · 通常のウィンドウ",
   "items.openFailed": "ショートカットを開けませんでした",
   "items.appSettings": "アプリの設定",
   "items.emptyEditing": "このランチャーは空です。\n上の + から最初の項目を追加してください。",

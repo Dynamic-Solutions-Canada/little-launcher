@@ -8,6 +8,7 @@
   "linuxSandbox.restartTitle": "Restart Little Launcher?",
   "linuxSandbox.restartMessage": "Web launchers are allowed on this system once Little Launcher restarts.",
   "linuxSandbox.restart": "Restart",
+  "linuxSandbox.removeRule": "Remove the security rule",
   "linuxSandbox.removeTitle": "Remove the security rule?",
   "linuxSandbox.removeMessage": "Web launchers will stop working when Little Launcher next starts.",
   "linuxSandbox.removeFailed": "The security rule couldn't be removed."

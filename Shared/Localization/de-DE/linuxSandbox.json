@@ -8,6 +8,7 @@
   "linuxSandbox.restartTitle": "Little Launcher neu starten?",
   "linuxSandbox.restartMessage": "Web-Launcher sind auf diesem System zugelassen, sobald Little Launcher neu gestartet ist.",
   "linuxSandbox.restart": "Neu starten",
+  "linuxSandbox.removeRule": "Sicherheitsregel entfernen",
   "linuxSandbox.removeTitle": "Sicherheitsregel entfernen?",
   "linuxSandbox.removeMessage": "Web-Launcher funktionieren nicht mehr, wenn Little Launcher das nächste Mal startet.",
   "linuxSandbox.removeFailed": "Die Sicherheitsregel konnte nicht entfernt werden."

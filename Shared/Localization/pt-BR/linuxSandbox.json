@@ -8,6 +8,7 @@
   "linuxSandbox.restartTitle": "Reiniciar o Little Launcher?",
   "linuxSandbox.restartMessage": "Os inicializadores web serão permitidos neste sistema quando o Little Launcher for reiniciado.",
   "linuxSandbox.restart": "Reiniciar",
+  "linuxSandbox.removeRule": "Remover a regra de segurança",
   "linuxSandbox.removeTitle": "Remover a regra de segurança?",
   "linuxSandbox.removeMessage": "Os inicializadores web deixarão de funcionar na próxima vez que o Little Launcher for iniciado.",
   "linuxSandbox.removeFailed": "Não foi possível remover a regra de segurança."

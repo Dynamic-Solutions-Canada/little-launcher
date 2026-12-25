@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -10,7 +11,8 @@ from unittest.mock import Mock, patch
 try:
     from PySide6.QtWidgets import QApplication, QMessageBox, QWidget
     from little_launcher import sandbox_permission
-    from little_launcher.sandbox_permission import SandboxPermission, others, quoted_path, rule_text
+    from little_launcher.sandbox_permission import SandboxPermission, others, quoted_path, rule_text, shell_input
+    from little_launcher import i18n
     from little_launcher.sandbox_prompt import SandboxPrompt
     HAS_QT = True
 except ImportError:
@@ -42,6 +44,33 @@ class RuleTests(unittest.TestCase):
         text = rule_text('little-launcher-1', '/home/a/L.AppImage', '/tmp')
         self.assertIn('profile little-launcher-1 "/home/a/L.AppImage"', text)
         self.assertIn('allow "/tmp/.mount_**" ix,', text)
+
+
+@unittest.skipUnless(HAS_QT, 'The permission needs Qt')
+class PasswordWindowTests(unittest.TestCase):
+    """What pkexec is given: its password window shows the command, and the script goes in as input."""
+
+    def run_shell(self, text):
+        return subprocess.run(['/bin/sh', '-s', 'Little Launcher: a purpose'], input=text, capture_output=True, text=True, timeout=5)
+
+    def test_the_script_gets_its_own_arguments_unchanged(self):
+        value = 'a "b" $HOME `id` \\ \'c\'\n}\nlast'
+        done = self.run_shell(shell_input('printf "%s|%s" "$1" "$2"', 'name', value))
+        self.assertEqual((done.returncode, done.stdout), (0, f'name|{value}'))
+
+    def test_a_failure_is_reported(self):
+        self.assertEqual(self.run_shell(shell_input('false || { true; exit 1; }', 'x')).returncode, 1)
+        self.assertEqual(self.run_shell(shell_input('false', 'x')).returncode, 1)
+
+    def test_input_that_was_cut_off_runs_nothing(self):
+        text = shell_input('echo ran', 'x')
+        self.assertEqual(self.run_shell(text[:-3]).stdout, '')
+
+    def test_the_command_is_short_enough_to_be_shown_whole_in_every_language(self):
+        for purpose in ('linuxSandbox.title', 'linuxSandbox.removeRule'):
+            for identity in ('en-US', 'es-ES', 'fr-FR', 'de-DE', 'zh-CN', 'pt-BR', 'ja-JP'):
+                command = '/bin/sh -s Little Launcher: ' + i18n.read_catalog(identity)[purpose]
+                self.assertLessEqual(len(command.encode()), 80, (identity, purpose))
 
 
 @unittest.skipUnless(HAS_QT, 'The permission needs Qt')
