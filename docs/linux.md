@@ -38,6 +38,28 @@ Since 24.04, Ubuntu and the systems based on it let only programs named in an Ap
 - Deleting the AppImage leaves the rule behind, naming a file that no longer exists. [installer.md](installer.md#uninstall-cleanup) lists everything the app leaves behind.
 - The rule must load on Ubuntu 24.04's AppArmor 4.0, which has no rule priorities, so `others()` spells out "everything else".
 
+## Checking on a real desktop
+
+Unit tests and the private fixture don't prove the tray, sign-in, the password prompt or restarting. Before a release, check these on the `linux` test VM of `windows-build-tools` (its README has the commands), on KDE and on GNOME, with the AppImage built from the commit being released. Never use the maintainer's own desktop.
+
+Use separate settings for the test (set `XDG_CONFIG_HOME` and `XDG_DATA_HOME` to an empty folder), and leave the VM's own `~/.config/little-launcher` alone. Changing desktop with `vm/linux/desktop.sh` closes the apps open in the VM. Afterwards, remove the test files, return to the desktop it was on, and start again what the change closed.
+
+| Check | KDE | GNOME |
+| --- | --- | --- |
+| Click a launcher's tray icon | It opens beside the icon, without a title bar; a second click closes it | The menu opens, starting with **Open**, which opens the launcher as a regular window |
+| Open the tray icon's menu | The Windows menu, without **Open** | As above |
+| Turn tray positioning off in Settings, then on | The launcher opens as a regular window, then beside its icon again | No such switch |
+| Open Settings, launcher settings and the item editor | Readable, and above an open launcher | Readable, with a title bar |
+| Change the desktop between light and dark while the app runs | Open windows follow | Open windows follow |
+| Add a web launcher from a ready-made one | It does not open by itself, and shows its site's icon once opened | The same |
+| Open a web launcher without the AppArmor rule | It offers to allow it, asks for the password, restarts, and the page then opens | The same |
+| Sign out and in | The app starts by itself, with no window | The same |
+| Update from an older version | It installs the latest release and restarts with the same settings | The same |
+
+For the restart after allowing web launchers, start the app as the desktop does or with `systemd-run --user -p ExitType=cgroup`; as a plain service, systemd ends the new copy together with the old one. For the update, build once with `<Version>` temporarily set below the latest release. That proves this build's updater, not the new release itself.
+
+Last checked on Ubuntu 26.04 on 2026-12-25, for 1.47.0, before this list existed. On GNOME: the tray menu and its Open entry, the Settings page, light and dark, allowing web launchers with the password, and starting at sign-in. The list has not been gone through in full on either desktop, and the update was not checked.
+
 ## Permanent application ID
 
 The Linux application ID `io.github.RyanEwen.LittleLauncher`, and `io.github.RyanEwen.LittleLauncher.Web` for the browser process, never change, although they predate the move to the Dynamic Solutions organisation. The menu and autostart `.desktop` file names, `StartupWMClass`, the KWin helper's window matching and the OneDrive wallet entry's attribute are all keyed to them, so a rename would orphan installed menu entries and the stored OneDrive sign-in. They are recorded as permanent identifiers in the shared standards' BRAND-10 registry, like the Windows package identity.
