@@ -30,7 +30,7 @@ Windows source is the reference for layout, sizes, section order, wording and ac
 - **The Launcher items window** opens only as tall as its launcher needs, up to the 620 pixels Windows always uses. It grows with added items until the user resizes it.
 - **Keyboard focus** is an accent line around a button or dropdown, not Windows' double outline. A mouse click shows it too, because Qt style sheets cannot tell the two apart. Rows, switches and the page list show it only for the keyboard.
 - **Dialog buttons** keep the desktop's order.
-- **Tray behaviour.** GNOME has no tray of its own, so launchers open as regular windows there.
+- **Tray behaviour.** GNOME has no tray of its own, so launchers open as regular windows there. A click on a tray icon shows its menu on GNOME, so the menu starts with Open there; on KDE the click opens the launcher and the menu is the Windows one.
 - **The font** is the desktop's.
 
 ## Verification

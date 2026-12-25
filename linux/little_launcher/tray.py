@@ -4,6 +4,7 @@ Each icon owns a bus connection: disconnecting it removes the icon from the host
 when other launchers remain. Qt signals transfer actions back to the GUI thread.
 """
 import asyncio
+import os
 import threading
 
 from dbus_next import Variant
@@ -25,13 +26,16 @@ class LauncherMenu(ServiceInterface):
     """Small desktop-owned menu; action IDs retain their meaning across layout reads."""
 
     # Catalog keys, looked up when the menu is read so labels follow the language in effect.
-    ACTIONS = {5: ("tray.menu.editLauncherSettings", "launcher-settings"),
+    ACTIONS = {1: ("common.open", "open"), 5: ("tray.menu.editLauncherSettings", "launcher-settings"),
                3: ("tray.menu.settings", "settings"), 4: ("tray.menu.exit", "quit")}
 
     def __init__(self, identifier, events):
         super().__init__("com.canonical.dbusmenu")
         self.identifier = identifier
         self.order = (5, 10, 3, 11, 4) if identifier != 'settings' else (3, 11, 4)
+        # Only KDE opens the launcher on a click. Elsewhere the click shows this menu, so opening comes first (TRAY-14).
+        if identifier != 'settings' and 'KDE' not in os.environ.get('XDG_CURRENT_DESKTOP', '').upper().split(':'):
+            self.order = (1, 12) + self.order
         self.events = events
 
     @dbus_property(access=PropertyAccess.READ)
@@ -53,7 +57,7 @@ class LauncherMenu(ServiceInterface):
     def _properties(self, identifier):
         if identifier == 0:
             return {"children-display": Variant('s', 'submenu')}
-        if identifier in (10, 11):
+        if identifier in (10, 11, 12):
             return {'type': Variant('s', 'separator'), 'visible': Variant('b', True)}
         key = self.ACTIONS.get(identifier, ("", ""))[0]
         return {"label": Variant('s', i18n.t(key) if key else ''), "enabled": Variant('b', True),

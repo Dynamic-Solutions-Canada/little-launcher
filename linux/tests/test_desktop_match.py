@@ -359,3 +359,18 @@ class TrayPositioningTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+@unittest.skipUnless(HAS_QT, 'The tray menu needs Qt')
+class TrayMenuTests(unittest.TestCase):
+    def labels(self, desktop, identifier='a'):
+        from little_launcher.tray import LauncherMenu
+        with patch.dict(os.environ, {'XDG_CURRENT_DESKTOP': desktop}):
+            menu = LauncherMenu(identifier, None)
+        return [LauncherMenu.ACTIONS[key][1] for key in menu.order if key in LauncherMenu.ACTIONS]
+
+    def test_the_menu_can_open_the_launcher_where_a_click_does_not(self):
+        rest = ['launcher-settings', 'settings', 'quit']
+        self.assertEqual(self.labels('ubuntu:GNOME'), ['open'] + rest)
+        self.assertEqual(self.labels('KDE'), rest)
+        self.assertEqual(self.labels('ubuntu:GNOME', 'settings'), ['settings', 'quit'])
