@@ -46,7 +46,7 @@ docker exec -e LITTLE_LAUNCHER_PRIVATE_FIXTURE=1 CONTAINER /work/in-session.sh p
 Then run the Python/Node suites, then the actual engine and compositor drivers in the authorized isolated Fedora fixture:
 
 ```bash
-QT_QPA_PLATFORM=offscreen PYTHONPATH=linux python3 -m unittest discover -s linux/tests -v
+linux/tests/run.sh
 node --test --test-isolation=none linux/tests/*.test.cjs
 docker exec CONTAINER /work/in-session-fedora.sh python3 /source/linux/dev/verify_placement.py
 docker exec CONTAINER /work/in-session-fedora.sh /opt/electron/electron /source/linux/dev/verify_web_ui.cjs

@@ -48,7 +48,7 @@ jobs:
         run: npm ci --prefix linux/browser --no-audit --no-fund
 
       # format:check, notices, check:gitignore, check:kit-ref, check:icons, check:l10n, check:listing,
-      # check:screenshots, check:hero, then the .NET harnesses and the Linux tests.
+      # check:screenshots, check:hero, then the .NET harnesses and the Linux tests, whose container is built here.
       - name: Validate
         run: npm run validate
 

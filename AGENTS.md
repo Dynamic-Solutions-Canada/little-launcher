@@ -38,7 +38,7 @@ Source is authoritative in WSL, with submodules initialised (`git submodule upda
 | `npm run install:desktop` | The dev package updates the installed copy and launches | Behaviour |
 | `npm run package:desktop` | An unsigned Store package builds | Signing; that it runs |
 | `npm test` | Every .NET harness under `tests/` and `test:linux` pass, on Linux | Anything needing a window or the installed package (see each harness README) |
-| `npm run test:linux` | The Linux portable checks and Node suites pass | Native Qt behaviour, which is skipped without PySide6 |
+| `npm run test:linux` | The Linux Python tests, native Qt ones included, pass in the packaging container (needs Docker), and the Node suites pass | Anything on a real desktop: tray, KWin placement, the browser |
 | `npm run validate` | The Linux gate: format, notices, ignore block, kit workflow tag, icons, l10n, listing, screenshots and hero checks, then `npm test` (screenshot commands are in `store-assets/README.md`) | A Windows compile; also run `verify:desktop` |
 | `npm run icons` | Writes every Windows app icon from `assets/brand/` (devkit; checked by `check:icons`) | How the icon looks on light and dark taskbars |
 | `npm run hero` | Draws the first Store screenshot in every listing locale (devkit; checked by `check:hero`) | That the text reads well; the maintainer approves new heroes |
