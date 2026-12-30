@@ -13,6 +13,7 @@ from . import i18n
 from .storage import atomic_write
 from .catalog import DesktopCatalog
 from .icon_glyphs import glyph_icon
+from .menu_entries import is_in_menu_already
 
 ROOT = Path(__file__).resolve().parents[1]
 ICON = ROOT / 'resources' / 'little-launcher.png'
@@ -105,7 +106,12 @@ def desktop_argument(path):
 
 
 def register_appimage():
-    """Register only this user's app entry/icon; no OS package or KWin modification."""
+    """Register only this user's app entry/icon; no OS package or KWin modification.
+
+    When an AppImage manager already put the app in the menu, this entry is hidden instead of left out. The
+    manager's may not say which windows are its own, and KDE would then tie them to the entry inside the AppImage's
+    temporary mount. Without StartupWMClass the hidden entry leaves the windows to the manager's where that does say it.
+    """
     if not os.environ.get('APPIMAGE'):return
     data=Path(os.environ.get('XDG_DATA_HOME',Path.home()/'.local/share'))
     icon=data/'icons/hicolor/256x256/apps/io.github.RyanEwen.LittleLauncher.png'
@@ -114,9 +120,13 @@ def register_appimage():
              f'Exec={desktop_argument(desktop_executable())}\n'
              'Icon=io.github.RyanEwen.LittleLauncher\nTerminal=false\nCategories=Utility;\n'
              'StartupWMClass=io.github.RyanEwen.LittleLauncher\n')
-    atomic_write(data/'applications/io.github.RyanEwen.LittleLauncher.desktop',content.encode())
+    own,web_name='io.github.RyanEwen.LittleLauncher.desktop','io.github.RyanEwen.LittleLauncher.Web.desktop'
+    main=content
+    if is_in_menu_already((own,web_name),data/'applications',desktop_executable()):
+        main=content.replace('StartupWMClass=io.github.RyanEwen.LittleLauncher\n','NoDisplay=true\n')
+    atomic_write(data/'applications'/own,main.encode())
     web=content.replace('Name=Little Launcher\n','Name=Little Launcher Web\n').replace('StartupWMClass=io.github.RyanEwen.LittleLauncher\n','StartupWMClass=io.github.RyanEwen.LittleLauncher.Web\n')+'NoDisplay=true\n'
-    atomic_write(data/'applications/io.github.RyanEwen.LittleLauncher.Web.desktop',web.encode())
+    atomic_write(data/'applications'/web_name,web.encode())
 
 
 def set_autostart(enabled):

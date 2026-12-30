@@ -62,7 +62,7 @@ The Store handles any update and restart prompt after the page opens.
 
 Run it *before* deleting the folder: it lives in that folder, and it does not remove the folder itself.
 
-**Linux:** the AppImage has no uninstaller either. With the app quit, delete the AppImage file and what it wrote under the home folder. The OneDrive sign-in is kept in the desktop wallet, not in a file.
+**Linux:** the AppImage has no uninstaller either. With the app quit, delete the AppImage file (or remove it in Gear Lever, which leaves the rest) and what it wrote under the home folder. The OneDrive sign-in is kept in the desktop wallet, not in a file.
 
 | What | Where |
 |---|---|

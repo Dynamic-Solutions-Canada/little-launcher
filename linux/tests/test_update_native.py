@@ -63,6 +63,20 @@ class NativeUpdateTests(unittest.TestCase):
                 set_autostart(False);self.assertFalse(startup.exists())
             with self.assertRaises(ValueError):desktop_argument('/tmp/path\nInjected=true')
 
+    def test_app_entry_is_hidden_while_an_appimage_manager_has_one(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary);path=root/'little_launcher.appimage';path.write_bytes(image());path.chmod(0o755)
+            applications=root/'data/applications';own=applications/'io.github.RyanEwen.LittleLauncher.desktop'
+            manager=applications/'little_launcher.desktop'
+            with patch.dict('os.environ',{'APPIMAGE':str(path),'XDG_DATA_HOME':str(root/'data')}):
+                register_appimage();self.assertNotIn('NoDisplay',own.read_text())
+                for command in (f'env DESKTOPINTEGRATION=1 {path}',f'"{path}" %U'):
+                    manager.write_text(f'[Desktop Entry]\nType=Application\nName=Little Launcher\nExec={command}\n')
+                    register_appimage();self.assertIn('NoDisplay=true',own.read_text());self.assertNotIn('StartupWMClass',own.read_text())
+                    self.assertIn('LittleLauncher.Web\n',own.with_name('io.github.RyanEwen.LittleLauncher.Web.desktop').read_text())
+                manager.write_text(f'[Desktop Entry]\nExec=editor {path}\n')
+                register_appimage();self.assertNotIn('NoDisplay',own.read_text())
+
     def test_failed_automatic_check_preference_restores_checkbox(self):
         with tempfile.TemporaryDirectory() as temporary:
             controller=LauncherController(Path(temporary))
