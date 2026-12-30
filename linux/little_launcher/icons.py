@@ -5,6 +5,7 @@ from PySide6.QtCore import QBuffer, QIODevice, QRect, Qt
 from PySide6.QtGui import QIcon, QImage, QPainter, QPixmap
 
 from .desktop import ICON, ROOT, item_icon
+from .portable_icons import is_local_file
 from .document import is_heading, visible_items
 from .icon_glyphs import PRESETS, canonical_mode, glyph_icon, preset_icon
 
@@ -30,7 +31,7 @@ class LauncherIcons:
             return glyph
         if mode in cls.COLORS:
             return QIcon(str(ROOT / 'resources/app-icons' / (mode + '.png')))
-        if mode == 'Custom' and Path(launcher.get('CustomTrayIconPath', '')).is_file():
+        if mode == 'Custom' and is_local_file(launcher.get('CustomTrayIconPath', '')):
             icon = QIcon(launcher['CustomTrayIconPath'])
             if not icon.isNull():
                 return icon

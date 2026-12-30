@@ -11,6 +11,7 @@ from . import i18n
 from .document import DocumentError
 from .icon_glyphs import PRESETS,PRESET_NAME_KEYS,canonical_mode,glyph_icon,glyph_parts
 from .icons import LauncherIcons
+from .portable_icons import is_local_file
 from .site_icon import SiteIconPreview, favicon_url, normalized_png
 from .storage import atomic_write
 from .document import web_address
@@ -202,7 +203,7 @@ class IconPicker(QDialog):
         self.preview.setPixmap(self.render_icon(candidate).pixmap(32,32))
         self.file_label.setText(Path(self.path).name if self.path else i18n.t('icons.noImageFile'));self.file_label.setToolTip(self.path)
         available=(self.mode in ('Site','SelfhSt') and bool(self.site_png) or self.mode in ['Composite',*LauncherIcons.COLORS,*PRESETS] or
-                   self.mode=='Custom' and Path(self.path).is_file() and not QIcon(self.path).isNull() or glyph_icon(self.mode) is not None)
+                   self.mode=='Custom' and is_local_file(self.path) and not QIcon(self.path).isNull() or glyph_icon(self.mode) is not None)
         self.confirm.setEnabled(bool(available))
         self.status.setText(i18n.t('icons.chooseThenConfirm') if available else i18n.t('icons.savedUnavailable'))
         self.status.setVisible(not available)

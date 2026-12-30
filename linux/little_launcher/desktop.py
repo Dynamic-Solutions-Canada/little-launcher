@@ -14,6 +14,7 @@ from .storage import atomic_write
 from .catalog import DesktopCatalog
 from .icon_glyphs import glyph_icon
 from .menu_entries import is_in_menu_already
+from .portable_icons import is_local_file
 
 ROOT = Path(__file__).resolve().parents[1]
 ICON = ROOT / 'resources' / 'little-launcher.png'
@@ -21,9 +22,9 @@ ICON = ROOT / 'resources' / 'little-launcher.png'
 
 def item_icon(item):
     """Use native theme/application icons, falling back safely from foreign cached paths."""
-    custom = Path(item.get('IconPath') or '/nonexistent')
-    if custom.is_file():
-        icon=QIcon(str(custom))
+    custom = item.get('IconPath') or ''
+    if is_local_file(custom):
+        icon=QIcon(custom)
         if not icon.isNull():return icon
     glyph=item.get('IconGlyph','')
     glyph={'Globe24':'\ue774','Open24':'\ue8e5'}.get(glyph,glyph) if isinstance(glyph,str) else ''
@@ -37,7 +38,7 @@ def item_icon(item):
         entry = desktop_entry(target)
         if entry:
             return QIcon.fromTheme(entry.get('Icon', ''), QIcon(str(ICON)))
-    if target and Path(target).exists():
+    if target and os.path.exists(target):
         icon = QFileIconProvider().icon(QFileInfo(target))
         if not icon.isNull():
             return icon
@@ -76,7 +77,7 @@ def launch_item(item):
 
     else:
         executable = shutil.which(target) if not Path(target).is_absolute() else target
-        if not executable or not Path(executable).exists():
+        if not executable or not os.path.exists(executable):
             raise FileNotFoundError(i18n.t('linuxDesktop.launch.targetMissing'))
         if Path(executable).is_dir() or not os.access(executable, os.X_OK):
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(executable)):

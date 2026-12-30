@@ -2,6 +2,7 @@
 import base64
 from copy import deepcopy
 import hashlib
+import os
 from pathlib import Path
 
 from . import i18n
@@ -9,6 +10,15 @@ from .document import DocumentError
 from .storage import atomic_write
 
 MAX_ICON_BYTES = 1024 * 1024
+
+
+def is_local_file(path):
+    """Whether a path from the launcher document is a file on this computer.
+
+    A synced Windows path is one single name here, which can be longer than Linux allows. Path.is_file() then raises
+    OSError in the packaged Python 3.11; os.path.isfile() says no.
+    """
+    return os.path.isfile(path)
 
 
 def icon_bytes(value):
@@ -51,7 +61,7 @@ def pack_icons(document, render_glyph=None):
             launcher.pop('CustomTrayIconData', None)
             continue
         path = Path(launcher.get('CustomTrayIconPath', ''))
-        if path.is_file():
+        if is_local_file(path):
             if path.stat().st_size > MAX_ICON_BYTES:
                 raise DocumentError(i18n.t('icons.synced.customTooLarge'))
             encoded = base64.b64encode(path.read_bytes()).decode('ascii')
@@ -83,9 +93,9 @@ def preserve_icons(existing,incoming):
     """An older peer's unresolved paths must not erase an available local image."""
     result=deepcopy(incoming);mode=result.get('TrayIconMode')
     if mode==existing.get('TrayIconMode'):
-        if mode=='Custom' and not result.get('CustomTrayIconData') and not Path(result.get('CustomTrayIconPath','')).is_file():
+        if mode=='Custom' and not result.get('CustomTrayIconData') and not is_local_file(result.get('CustomTrayIconPath','')):
             old_path=existing.get('CustomTrayIconPath','')
-            if Path(old_path).is_file()or existing.get('CustomTrayIconData'):
+            if is_local_file(old_path) or existing.get('CustomTrayIconData'):
                 result['CustomTrayIconPath']=old_path
                 if existing.get('CustomTrayIconData'):result['CustomTrayIconData']=existing['CustomTrayIconData']
         if isinstance(mode,str) and mode.startswith('Glyph:') and not result.get('TrayIconPreviewData') and existing.get('TrayIconPreviewMode')==mode:

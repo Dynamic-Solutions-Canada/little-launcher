@@ -107,6 +107,18 @@ class NativeParityTests(unittest.TestCase):
         self.assertEqual(dialog.value()['CustomTrayIconPath'],launcher['CustomTrayIconPath'])
         dialog.hide()
 
+    def test_windows_path_longer_than_a_linux_file_name_counts_as_missing(self):
+        from little_launcher.desktop import item_icon, launch_item
+        from little_launcher.icons import LauncherIcons
+        from little_launcher.portable_icons import pack_icons, preserve_icons
+        path='C:\\Users\\someone\\'+'LongFolder'*30+'\\chosen.png'
+        launcher={'Id':'imported','Kind':1,'TrayIconMode':'Custom','CustomTrayIconPath':path}
+        self.assertFalse(LauncherIcons.resolve(launcher).isNull())
+        self.assertFalse(item_icon({'IconPath':path,'Path':path}).isNull())
+        self.assertEqual(pack_icons({'Launchers':[launcher]})['Launchers'][0],launcher)
+        self.assertEqual(preserve_icons(launcher,launcher),launcher)
+        with self.assertRaises(FileNotFoundError):launch_item({'Path':path})
+
     def test_added_browser_settings_preserve_unrelated_data_and_wire_values(self):
         original={'Id':'web', 'Kind':1, 'WebHomeUrl':'https://example.com', 'Future': {'keep':9},
                   'WebBookmarks':[{'Name':'Kept','Url':'https://example.com'}], 'WebAnchor':10}
